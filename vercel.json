@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm --prefix long-son-demo ci",
+  "buildCommand": "npm --prefix long-son-demo run build",
+  "outputDirectory": "long-son-demo/dist",
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 30,
+      "includeFiles": "long-son-demo/public/data/destinations.json"
+    }
+  },
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/maps/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+    }
+  ]
+}

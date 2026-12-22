@@ -1,0 +1,385 @@
+/* Tro ly du lich Long Son: tong mau giay kem + dat nung + xanh rung duoc (giong trang chu). */
+.travel-chat-launcher {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #9c422b;
+  color: #fffdf8;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  box-shadow: 0 10px 28px rgba(60, 28, 18, 0.28);
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.travel-chat-launcher:hover {
+  background: #7d3322;
+  transform: translateY(-2px);
+}
+
+.travel-chat-launcher.is-hidden {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+
+.travel-chat-launcher {
+  transition: transform 0.2s ease, background 0.2s ease, opacity 0.25s ease;
+}
+
+.travel-chat-launcher:focus-visible,
+.travel-chat button:focus-visible,
+.travel-chat a:focus-visible {
+  outline: 2px solid #9c422b;
+  outline-offset: 2px;
+}
+
+.travel-chat {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 1500;
+  width: min(400px, calc(100vw - 28px));
+  height: min(640px, calc(100vh - 44px));
+  height: min(640px, calc(100dvh - 44px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(25, 27, 25, 0.12);
+  border-radius: 18px;
+  background: #fffdf8;
+  box-shadow: 0 22px 60px rgba(25, 27, 25, 0.24);
+  color: #191b19;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.travel-chat__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  background: #23392f;
+  color: #f5f1e8;
+}
+
+.travel-chat__avatar {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(245, 241, 232, 0.14);
+}
+
+.travel-chat__heading {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.travel-chat__heading strong {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.travel-chat__heading small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: rgba(245, 241, 232, 0.78);
+}
+
+.travel-chat__header button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #f5f1e8;
+  cursor: pointer;
+}
+
+.travel-chat__header button:hover {
+  background: rgba(245, 241, 232, 0.14);
+}
+
+.travel-chat__messages {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  background: #f5f1e8;
+}
+
+.travel-chat__scope {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  border: 1px solid rgba(156, 66, 43, 0.18);
+  border-radius: 10px;
+  background: #fbf3ea;
+  color: #7d3322;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.travel-chat__row {
+  display: flex;
+  gap: 7px;
+  margin: 12px 0;
+  align-items: flex-end;
+}
+
+.travel-chat__row.is-user {
+  justify-content: flex-end;
+}
+
+.travel-chat__mini-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  border-radius: 9px;
+  background: #e2e9e1;
+  color: #23392f;
+}
+
+.travel-chat__bubble {
+  max-width: 85%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fffdf8;
+  border: 1px solid rgba(25, 27, 25, 0.09);
+  box-shadow: 0 2px 6px rgba(25, 27, 25, 0.04);
+  font-size: 13.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.travel-chat__row.is-user .travel-chat__bubble {
+  background: #23392f;
+  border-color: #23392f;
+  color: #f5f1e8;
+  border-bottom-right-radius: 4px;
+}
+
+.travel-chat__row.is-assistant .travel-chat__bubble {
+  border-bottom-left-radius: 4px;
+}
+
+.travel-chat__bubble p {
+  margin: 0 0 6px;
+}
+
+.travel-chat__bubble p:last-child {
+  margin-bottom: 0;
+}
+
+.travel-chat__bubble ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+
+.travel-chat__bubble li {
+  margin: 2px 0;
+}
+
+.travel-chat__bubble strong {
+  font-weight: 600;
+}
+
+.travel-chat__bubble a {
+  color: #9c422b;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.travel-chat__notice {
+  margin-top: 8px !important;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #fbf3ea;
+  color: #7d3322;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.travel-chat__mode {
+  display: block;
+  margin-top: 7px;
+  color: #858981;
+  font-size: 10.5px;
+}
+
+.travel-chat__typing {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 12px 0;
+  color: #5a5e58;
+  font-size: 11.5px;
+}
+
+.travel-chat__typing span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #9c422b;
+  animation: travel-chat-pulse 0.9s infinite alternate;
+}
+
+.travel-chat__typing span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.travel-chat__typing span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes travel-chat-pulse {
+  to {
+    opacity: 0.25;
+    transform: translateY(-3px);
+  }
+}
+
+.travel-chat__suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 12px 0 4px 32px;
+}
+
+.travel-chat__suggestions button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 10px;
+  border: 1px solid rgba(25, 27, 25, 0.12);
+  border-radius: 10px;
+  background: #fffdf8;
+  color: #23392f;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.travel-chat__suggestions button:hover {
+  border-color: rgba(156, 66, 43, 0.4);
+  color: #9c422b;
+}
+
+.travel-chat__form {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid rgba(25, 27, 25, 0.08);
+  background: #fffdf8;
+}
+
+.travel-chat__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid rgba(25, 27, 25, 0.16);
+  border-radius: 11px;
+  outline: none;
+  background: #fff;
+  color: #191b19;
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.travel-chat__form input:focus {
+  border-color: #9c422b;
+  box-shadow: 0 0 0 3px rgba(156, 66, 43, 0.14);
+}
+
+.travel-chat__form button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  border: 0;
+  border-radius: 11px;
+  background: #9c422b;
+  color: #fffdf8;
+  cursor: pointer;
+}
+
+.travel-chat__form button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.travel-chat__footnote {
+  margin: 0;
+  padding: 0 12px 10px;
+  background: #fffdf8;
+  color: #858981;
+  text-align: center;
+  font-size: 10.5px;
+}
+
+.travel-chat__sources {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(25, 27, 25, 0.08);
+  font-size: 11px;
+}
+
+.travel-chat__sources strong {
+  color: #5a5e58;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.travel-chat__sources a {
+  line-height: 1.35;
+}
+
+@media (max-width: 520px) {
+  .travel-chat {
+    right: 10px;
+    bottom: 10px;
+    width: calc(100vw - 20px);
+    height: min(620px, calc(100dvh - 20px));
+  }
+
+  .travel-chat-launcher {
+    right: 14px;
+    bottom: 14px;
+    padding: 12px 15px;
+  }
+
+  .travel-chat-launcher span {
+    display: none;
+  }
+}

@@ -1,0 +1,172 @@
+[
+  {
+    "id": "nha-lon-long-son",
+    "slug": "nha-lon-long-son",
+    "name": "Nhà Lớn Long Sơn",
+    "category": "di-tich-tam-linh",
+    "address": "Sườn Đông núi Nứa, xã Long Sơn, TP. Hồ Chí Minh",
+    "lat": 10.454398,
+    "lng": 107.096236,
+    "shortDesc": "Quần thể kiến trúc cổ rộng khoảng 2 ha bên sườn Đông núi Nứa, người dân quen gọi là Đền Ông Trần; di tích lịch sử – văn hóa cấp quốc gia từ năm 1991.",
+    "coverImage": "/images/nha-lon.jpg",
+    "openingHours": "Mở cửa tự do cả ngày, không thu vé",
+    "bestTime": "Buổi sáng, trước khi nắng gắt",
+    "highlights": [
+      "Ông Trần (Lê Văn Mưu) cho xây dựng từ năm 1910, hoàn thành năm 1929",
+      "Di tích lịch sử – văn hóa cấp quốc gia theo Quyết định 1371/QĐ-VH ngày 03/8/1991",
+      "Gồm khu đền thờ, khu lăng mộ Ông Trần và các nhà hội, trường học, chợ",
+      "Lễ giỗ Ông Trần (20/2 âm lịch) và Tết Trùng cửu (9/9 âm lịch) thu hút đông người về dự"
+    ],
+    "article": [
+      "Nắng sớm chưa kịp gắt thì khoảng sân trước Nhà Lớn đã quét sạch bóng. Quần thể rộng gần hai hecta nép mình dưới triền Đông núi Nứa, nối liền nhau bằng những mái ngói âm dương nhuốm màu thời gian và dãy cột cao đều tăm tắp.",
+      "Người dân trên đảo gọi nơi này bằng hai tiếng thân thương: Đền Ông Trần. Không hàng quán chèo kéo, không vé vào cổng — chỉ có mùi nhang trầm thoang thoảng và nếp sống cộng đồng giữ nguyên vẹn suốt hơn một thế kỷ.",
+      "Theo Wikipedia, Nhà Lớn do Ông Trần (tên thật Lê Văn Mưu, người Hà Tiên, đến đảo khai hoang lập nghiệp khoảng năm 1900) cho khởi công từ năm 1910 và hoàn thành năm 1929, bằng tiền của và công sức tự nguyện của ông cùng những người tin theo. Vì các công trình nằm chung một khu nên người dân gọi là Nhà Lớn; sau khi Ông Trần qua đời và được thờ tại đây, khu di tích có thêm tên Đền Ông Trần.",
+      "Quần thể gồm nhiều nhà có lối kiến trúc tựa đình làng Việt Nam, nhà lầu và nhà trệt xen kẽ, chia thành ba khu: khu nhà thờ, khu lăng mộ Ông Trần và cụm nhà phục vụ sinh hoạt cộng đồng như nhà hội, trường học, chợ. Bên trong lưu giữ nhiều hoành phi, câu đối và bao lam chạm trổ sơn son thếp vàng."
+    ],
+    "tips": "Mặc trang phục kín đáo (qua gối), bước chân nhẹ và giữ yên lặng khi đi qua khu chánh điện. Có bãi đỗ ô tô và xe máy rộng ngay trước cổng tam quan.",
+    "sources": [
+      { "label": "Nội dung giới thiệu của website (longSonStory.js)" },
+      { "label": "Wikipedia – Nhà Lớn Long Sơn", "url": "https://vi.wikipedia.org/wiki/Nh%C3%A0_L%E1%BB%9Bn_Long_S%C6%A1n" },
+      { "label": "Tọa độ: OpenStreetMap (way 614449966)", "url": "https://www.openstreetmap.org/way/614449966" }
+    ]
+  },
+  {
+    "id": "di-chi-giong-lon",
+    "slug": "di-chi-giong-lon",
+    "name": "Di chỉ khảo cổ Giồng Lớn",
+    "category": "di-tich-tam-linh",
+    "address": "Thôn 3, xã Long Sơn, TP. Hồ Chí Minh",
+    "lat": 10.449422,
+    "lng": 107.070176,
+    "shortDesc": "Nơi khai quật 80 mộ táng khoảng 2.000 năm tuổi trên một giồng cát giữa vùng ngập mặn; ba mặt nạ vàng tìm thấy ở đây đã được công nhận bảo vật quốc gia.",
+    "coverImage": "/covers/longson-default.svg",
+    "openingHours": "Chưa có thông tin mở cửa tham quan",
+    "bestTime": "",
+    "highlights": [
+      "Hai đợt khai quật năm 2003 và 2005 trên diện tích 544 m², tìm thấy 80 mộ táng (72 mộ đất, 8 mộ nồi)",
+      "Ba mặt nạ vàng hình chữ nhật, được công nhận bảo vật quốc gia",
+      "Niên đại từ thế kỷ I trước Công nguyên đến thế kỷ II sau Công nguyên",
+      "Có vị trí nổi bật trong quá trình hình thành văn hóa Óc Eo ở ven biển Đông Nam Bộ"
+    ],
+    "article": [
+      "Theo VnExpress (14/2/2022), hơn 20 năm trước, người dân đào cát ở thôn 3 xã đảo Long Sơn nhặt được hai vòng đeo tay cùng một số mảnh gốm và báo cho chính quyền địa phương. Khu di tích nằm trên một cồn cát cao khoảng 3–4 m, rộng chừng 100 m, giữa vùng sinh thái ngập mặn kéo dài khoảng một km, cách bờ biển khoảng một km.",
+      "Năm 2003 và 2005, Bảo tàng Lịch sử quốc gia Việt Nam và Bảo tàng Bà Rịa – Vũng Tàu khai quật hai đợt trên diện tích 544 m², tìm thấy 80 mộ táng gồm 72 mộ đất và 8 mộ nồi. Ba ngôi mộ đất có mặt nạ vàng; ngoài ra còn có khuyên tai, hạt chuỗi, lá vàng, đồ gốm, công cụ và vũ khí.",
+      "Di chỉ có niên đại từ thế kỷ I trước Công nguyên đến thế kỷ II sau Công nguyên. Theo tiến sĩ Trương Đắc Chiến (Bảo tàng Lịch sử quốc gia Việt Nam), Giồng Lớn có vị trí nổi bật trong quá trình hình thành văn hóa Óc Eo ở vùng ven biển Đông Nam Bộ, là cầu nối giữa luồng thương mại trên biển và cư dân trong nội địa."
+    ],
+    "tips": "Hiện vật quý do bảo tàng quản lý: theo VnExpress (2/2022), Bảo tàng tỉnh Bà Rịa – Vũng Tàu dự kiến giới thiệu ba mặt nạ vàng với công chúng. Nguồn hiện có chưa nói về việc tham quan tại khu di chỉ.",
+    "sources": [
+      { "label": "VnExpress – Ba mặt nạ vàng dưới mộ cổ (14/2/2022)", "url": "https://vnexpress.net/ba-mat-na-vang-duoi-mo-co-4427189.html" },
+      { "label": "Tọa độ: OpenStreetMap (node 6961186104)", "url": "https://www.openstreetmap.org/node/6961186104" }
+    ]
+  },
+  {
+    "id": "lang-be-song-cha-va",
+    "slug": "lang-be-song-cha-va",
+    "name": "Làng bè sông Chà Và",
+    "category": "lang-be-am-thuc",
+    "address": "Sông Chà Và, gần chân cầu Chà Và, xã Long Sơn, TP. Hồ Chí Minh",
+    "lat": 10.44895,
+    "lng": 107.122166,
+    "shortDesc": "Hai dãy nhà bè nổi trên sông Chà Và, nơi nuôi hàu sữa nức tiếng; khách đi đò ra bè ăn trưa ngay trên sàn gỗ lộng gió.",
+    "coverImage": "/images/be-hau.jpg",
+    "openingHours": "Buổi trưa (lịch trình gợi ý: đi đò ra bè khoảng 11:30)",
+    "bestTime": "Tháng 11 – tháng 4 (mùa khô), hàu chắc thịt và đậm vị nhất",
+    "highlights": [
+      "Hàu sữa nướng mỡ hành, hàu sống mù tạt chanh ớt, cháo hàu đậu xanh",
+      "Sò huyết nướng mọi, bạch tuộc nhúng lá me non",
+      "Gửi xe ở bến đò chân cầu, tàu gỗ của nhà bè đưa ra khoảng 5 phút"
+    ],
+    "article": [
+      "Gần trưa, nước từ cửa biển dâng đầy lòng sông Chà Và. Đứng từ mũi chiếc đò gỗ sơn xanh đỏ, trước mắt mở ra hai dãy nhà bè san sát nổi bập bềnh trên mặt nước xanh ngọc — nơi nuôi loại hàu sữa béo ngọt nức tiếng khắp vùng Đông Nam Bộ.",
+      "Bữa trưa trên đảo không cần bàn ghế cầu kỳ. Ngồi trên sàn gỗ lộng gió, nghe tiếng sóng vỗ đều dưới chân và chờ những vỉ hàu vừa kéo từ lồng lên bếp than hồng.",
+      "Nên gửi xe ở bến đò rồi đi tàu nhỏ ra bè; hải sản thường cân theo ký kèm công chế biến, cứ hỏi nhẹ chủ bè trước khi gọi."
+    ],
+    "tips": "Dọc hai đầu cầu Chà Và có nhiều bến đò nhỏ đưa khách miễn phí ra nhà bè. Nên hỏi giá cân ký và công chế biến trước khi gọi món.",
+    "sources": [
+      { "label": "Nội dung giới thiệu của website (longSonStory.js)" },
+      { "label": "Tọa độ: OpenStreetMap (node 6959910470)", "url": "https://www.openstreetmap.org/node/6959910470" }
+    ]
+  },
+  {
+    "id": "nui-nua",
+    "slug": "nui-nua",
+    "name": "Núi Nứa",
+    "category": "sinh-thai-canh-quan",
+    "address": "Giữa đảo Long Sơn, xã Long Sơn, TP. Hồ Chí Minh",
+    "lat": 10.455012,
+    "lng": 107.090508,
+    "shortDesc": "Ngọn núi cao khoảng 183 m mà đảo chính Long Sơn trải dài theo triền; quần thể Nhà Lớn nằm ở sườn phía Đông.",
+    "coverImage": "/images/nha-lon-gate.jpg",
+    "openingHours": "",
+    "bestTime": "",
+    "highlights": [
+      "Cao khoảng 183 m, còn có tên gọi Bà Trao (theo OpenStreetMap)",
+      "Là đoạn cuối của dãy núi Phước Hòa đâm ra biển (theo Wikipedia)",
+      "Nhà Lớn Long Sơn tựa lưng vào sườn phía Đông của núi"
+    ],
+    "article": [
+      "Theo Wikipedia, xã Long Sơn gồm một đảo chính nằm men theo triền núi Nứa – đoạn cuối của dãy núi Phước Hòa đâm ra biển – và đảo nhỏ Gò Găng. Trên OpenStreetMap, đỉnh núi được ghi cao 183 m, kèm tên gọi khác là Bà Trao.",
+      "Tên núi gắn với lịch sử địa phương: dưới thời Pháp thuộc, vùng đất này thuộc làng Núi Nứa, sau đổi thành làng Sơn Long; ngày 1/2/1960, xã Sơn Long được đổi tên thành xã Long Sơn. Quần thể Nhà Lớn – Đền Ông Trần nằm ở sườn phía Đông của núi."
+    ],
+    "tips": "",
+    "sources": [
+      { "label": "Wikipedia – Long Sơn", "url": "https://vi.wikipedia.org/wiki/Long_S%C6%A1n" },
+      { "label": "Độ cao và tọa độ: OpenStreetMap (node 5825261704)", "url": "https://www.openstreetmap.org/node/5825261704" }
+    ]
+  },
+  {
+    "id": "rung-duoc-ngap-man",
+    "slug": "rung-duoc-ngap-man",
+    "name": "Rừng đước ngập mặn",
+    "category": "sinh-thai-canh-quan",
+    "address": "Ven các rạch quanh đảo; ghim đặt tại đoạn rừng đước ven đường Hoàng Sa, gần cầu Bà Nanh",
+    "lat": 10.47438,
+    "lng": 107.09095,
+    "shortDesc": "Những con rạch nhỏ dẫn vào vùng rừng ngập mặn tách biệt phố thị; đẹp nhất từ 15:30 đến hoàng hôn khi nắng dịu.",
+    "coverImage": "/images/rung-duoc.jpg",
+    "openingHours": "Khu vực ngoài trời",
+    "bestTime": "Từ 15:30 đến hoàng hôn",
+    "highlights": [
+      "Tán đước soi bóng xuống mặt nước lặng khi triều lên",
+      "Bộ rễ đước lộ ra trên bãi phù sa mỗi lần nước ròng",
+      "Lớp áo giáp lọc nước tự nhiên, nuôi sống bè hàu và vựa sò huyết quanh đảo"
+    ],
+    "article": [
+      "Rời trục đường chính, những con rạch nhỏ dẫn vào vùng rừng ngập mặn hoàn toàn tách biệt với phố thị. Gió từ phía biển thổi qua tầng lá đước dày mang theo mùi mặn nhè nhẹ của phù sa và bùn non.",
+      "Chính dải rừng ngập mặn này là lớp áo giáp lọc nước tự nhiên, nuôi sống cả những bè hàu, vựa sò huyết lẫn nhịp sống chậm rãi của xóm chài quanh đảo."
+    ],
+    "tips": "Đẹp nhất từ 15:30 đến hoàng hôn khi nắng dịu và gió biển thổi mát qua tán đước; đoạn đường ven sông rất vắng và thoáng.",
+    "sources": [
+      { "label": "Nội dung giới thiệu của website (longSonStory.js)" },
+      { "label": "Vùng rừng ngập mặn: OpenStreetMap (way 616052313)", "url": "https://www.openstreetmap.org/way/616052313" }
+    ]
+  },
+  {
+    "id": "cau-cha-va",
+    "slug": "cau-cha-va",
+    "name": "Cầu Chà Và",
+    "category": "cau-ngam-canh",
+    "address": "Đường Trường Sa (ĐT.994), nối đảo Gò Găng với đảo Long Sơn",
+    "lat": 10.451889,
+    "lng": 107.117724,
+    "shortDesc": "Cây cầu dài 1.152 m nối đảo Gò Găng với đảo Long Sơn, khánh thành ngày 12/11/2011; hai đầu cầu có bến đò ra làng bè.",
+    "coverImage": "/images/sunset-rafts.jpg",
+    "openingHours": "Cầu đường bộ, lưu thông tự do",
+    "bestTime": "Chiều muộn, lúc hoàng hôn trên sông Chà Và",
+    "highlights": [
+      "Dài 1.152 m, gồm 17 nhịp (7 nhịp chính, 10 nhịp dẫn)",
+      "Khởi công đầu tháng 6/2009, khánh thành sáng 12/11/2011, tổng vốn đầu tư 850 tỷ đồng",
+      "Thuộc dự án đường và cầu từ đảo Gò Găng sang đảo Long Sơn"
+    ],
+    "article": [
+      "Theo Wikipedia, cầu Chà Và là công trình nối đảo Gò Găng sang Long Sơn với Quốc lộ 51, thuộc địa phận xã Long Sơn. Cầu khởi công đầu tháng 6/2009 và khánh thành sáng 12/11/2011 sau 27 tháng thi công, dài 1.152 m với 17 nhịp (7 nhịp chính, 10 nhịp dẫn), tổng vốn đầu tư 850 tỷ đồng.",
+      "Với du khách, cây cầu là cửa ngõ vào đảo: dọc hai đầu cầu có nhiều bến đò nhỏ đưa khách ra nhà bè ăn trưa, còn chiều muộn là lúc ngắm hoàng hôn buông xuống sông Chà Và."
+    ],
+    "tips": "Dọc hai đầu cầu có nhiều bến đò nhỏ đưa khách ra nhà bè; nên hỏi giá trước khi gọi món.",
+    "sources": [
+      { "label": "Wikipedia – Cầu Chà Và (Vũng Tàu)", "url": "https://vi.wikipedia.org/wiki/C%E1%BA%A7u_Ch%C3%A0_V%C3%A0_(V%C5%A9ng_T%C3%A0u)" },
+      { "label": "Nội dung giới thiệu của website (longSonStory.js)" },
+      { "label": "Tọa độ: OpenStreetMap (way 241414214)", "url": "https://www.openstreetmap.org/way/241414214" }
+    ]
+  }
+]

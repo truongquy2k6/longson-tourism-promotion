@@ -1,0 +1,19 @@
+node_modules/
+
+# Build output (long-son-demo/dist)
+dist/
+
+# pmtiles.exe downloaded by scripts/extract-map.mjs
+bin/
+
+.DS_Store
+.vercel
+
+# Secrets: never commit API keys (GEMINI_API_KEY...)
+.env
+.env.*
+!.env.example
+
+# Chatbot runtime log (written by server/chatbot/ChatbotController.js)
+server/data/chatbot-log.jsonl
+*.log

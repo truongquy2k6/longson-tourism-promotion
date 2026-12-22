@@ -1,0 +1,17 @@
+{
+  "name": "long-son-tourism",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Website quang ba du lich xa dao Long Son: trang gioi thieu, ban do so (MapLibre + PMTiles) va tro ly du lich AI (Gemini)",
+  "scripts": {
+    "setup": "npm --prefix long-son-demo install && npm --prefix server install",
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "node server/index.js",
+    "dev:site": "npm --prefix long-son-demo run dev",
+    "build": "npm --prefix long-son-demo run build",
+    "start": "node server/index.js",
+    "extract-map": "node scripts/extract-map.mjs",
+    "check:chatbot": "node scripts/check-chatbot.mjs"
+  }
+}

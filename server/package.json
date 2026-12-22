@@ -1,0 +1,13 @@
+{
+  "name": "long-son-tourism-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "description": "API tro ly du lich (Gemini) + phuc vu ban build website Long Son"
+}

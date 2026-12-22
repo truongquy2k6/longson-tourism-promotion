@@ -1,0 +1,214 @@
+import { useEffect } from 'react';
+import {
+  BookOpen,
+  Check,
+  Clock,
+  Compass,
+  ExternalLink,
+  MapPin,
+  Navigation,
+  Plus,
+  Sparkles,
+  Sun,
+  X,
+} from 'lucide-react';
+import { CategoryIcon, getCategoryMeta } from './CategoryIcon';
+
+const EMPTY = 'Chưa có thông tin';
+
+export default function ArticleDrawer({
+  article,
+  loading,
+  itineraryIndex = -1,
+  onClose,
+  onToggleItinerary,
+}) {
+  const isOpen = Boolean(article || loading);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const meta = article ? getCategoryMeta(article.category) : null;
+  const inItinerary = itineraryIndex >= 0;
+
+  return (
+    <div className="drawer-backdrop" onClick={onClose} role="presentation">
+      <article
+        className="article-drawer"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Bài viết chi tiết điểm đến"
+      >
+        <div className="article-drawer__topbar">
+          <div className="article-drawer__topbar-label">
+            <BookOpen size={15} strokeWidth={1.8} />
+            <span>Hồ sơ điểm đến · Xã đảo Long Sơn</span>
+          </div>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onClose}
+            aria-label="Đóng bài viết"
+          >
+            <X size={18} strokeWidth={1.9} />
+          </button>
+        </div>
+
+        {loading ? (
+          <div className="article-drawer__loading">
+            <div className="skeleton-hero" />
+            <div className="skeleton-line wide" />
+            <div className="skeleton-line" />
+            <div className="skeleton-line medium" />
+          </div>
+        ) : (
+          <div className="article-drawer__scroll">
+            <div className="article-drawer__hero">
+              <img
+                src={article.coverImage}
+                alt={article.name}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = '/covers/longson-default.svg';
+                }}
+              />
+            </div>
+
+            <div className="article-drawer__content">
+              <div className="article-drawer__kicker">
+                <span
+                  className="category-pill"
+                  style={{ color: meta.color, backgroundColor: meta.softBg }}
+                >
+                  <CategoryIcon category={article.category} size={13} />
+                  <span>{article.categoryLabel || meta.label}</span>
+                </span>
+                <span className="meta-muted">{article.readingTime}</span>
+              </div>
+
+              <h1 className="article-drawer__title">{article.name}</h1>
+              <p className="article-drawer__lead">{article.shortDesc}</p>
+
+              <div className="article-drawer__route-bar">
+                <button
+                  type="button"
+                  className={`btn-route-toggle is-wide ${inItinerary ? 'is-added' : ''}`}
+                  onClick={() => onToggleItinerary(article.id)}
+                >
+                  {inItinerary ? <Check size={15} /> : <Plus size={15} />}
+                  <span>
+                    {inItinerary
+                      ? `Đã trong lịch trình (Chặng ${itineraryIndex + 1}) — Bấm để gỡ`
+                      : 'Thêm điểm này vào lịch trình'}
+                  </span>
+                </button>
+              </div>
+
+              <div className="fact-grid">
+                <div className="fact-item">
+                  <MapPin size={15} strokeWidth={1.8} />
+                  <div>
+                    <span className="fact-item__label">Địa chỉ</span>
+                    <span className="fact-item__value">{article.address || EMPTY}</span>
+                  </div>
+                </div>
+                <div className="fact-item">
+                  <Clock size={15} strokeWidth={1.8} />
+                  <div>
+                    <span className="fact-item__label">Giờ tham quan</span>
+                    <span className="fact-item__value">{article.openingHours || EMPTY}</span>
+                  </div>
+                </div>
+                <div className="fact-item">
+                  <Sun size={15} strokeWidth={1.8} />
+                  <div>
+                    <span className="fact-item__label">Thời điểm đẹp</span>
+                    <span className="fact-item__value">{article.bestTime || EMPTY}</span>
+                  </div>
+                </div>
+                <div className="fact-item">
+                  <Compass size={15} strokeWidth={1.8} />
+                  <div>
+                    <span className="fact-item__label">Tọa độ</span>
+                    <span className="fact-item__value">
+                      {article.lat}, {article.lng}
+                      {article.distanceKm >= 0.2 && (
+                        <span className="fact-item__sub">{article.distanceLabel} (đường chim bay)</span>
+                      )}
+                    </span>
+                    <a
+                      className="fact-item__link"
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${article.lat},${article.lng}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Navigation size={12} strokeWidth={2} /> Chỉ đường bằng Google Maps
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {article.highlights?.length > 0 && (
+                <section className="article-section">
+                  <h2 className="article-section__heading">Điểm nhấn nổi bật</h2>
+                  <ul className="highlight-list">
+                    {article.highlights.map((point, index) => (
+                      <li key={index}>{point}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              <section className="article-section">
+                <h2 className="article-section__heading">Câu chuyện & Trải nghiệm</h2>
+                <div className="article-prose">
+                  {(article.article || []).map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+                </div>
+              </section>
+
+              {article.tips && (
+                <aside className="tips-callout">
+                  <div className="tips-callout__title">
+                    <Sparkles size={15} strokeWidth={1.85} />
+                    <span>Kinh nghiệm địa phương</span>
+                  </div>
+                  <p>{article.tips}</p>
+                </aside>
+              )}
+
+              {article.sources?.length > 0 && (
+                <section className="article-sources" aria-label="Nguồn thông tin">
+                  <h2 className="article-sources__heading">Nguồn thông tin</h2>
+                  <ul>
+                    {article.sources.map((source, index) => (
+                      <li key={index}>
+                        {source.url ? (
+                          <a href={source.url} target="_blank" rel="noopener noreferrer">
+                            {source.label} <ExternalLink size={11} strokeWidth={2} />
+                          </a>
+                        ) : (
+                          source.label
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
+          </div>
+        )}
+      </article>
+    </div>
+  );
+}
