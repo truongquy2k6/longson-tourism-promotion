@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  BadgeCheck,
   Box,
   ChevronUp,
   Compass,
@@ -23,10 +24,17 @@ import PopupCard from './components/PopupCard';
 import ArticleDrawer from './components/ArticleDrawer';
 import AdminStudio from './components/AdminStudio';
 import ItineraryPanel from './components/ItineraryPanel';
+import CheckInPanel from './components/CheckInPanel';
 import ChatAssistant from '../components/ChatAssistant';
 import { CATEGORY_CONFIG, CategoryIcon } from './components/CategoryIcon';
 import { getDestinationDetail, listDestinations } from './services/destinationStore';
 import { loadItineraryIds, saveItineraryIds } from './services/itineraryStore';
+import {
+  loadCheckIns,
+  saveCheckIns,
+  toggleCheckInEntry,
+  updateCheckInNoteEntry,
+} from './services/checkinStore';
 import { filterDestinations } from './services/clusterUtils';
 
 // Synthesize gentle ocean surf + soft pentatonic ambient coastal breeze via Web Audio API (zero external audio files)
@@ -182,10 +190,13 @@ export default function MapApp() {
   const [showDirectory, setShowDirectory] = useState(false);
   const [itineraryIds, setItineraryIds] = useState([]);
   const [showItinerary, setShowItinerary] = useState(false);
+  const [checkIns, setCheckIns] = useState({});
+  const [showCheckIn, setShowCheckIn] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [showFilters, setShowFilters] = useState(true);
   const [is3D, setIs3D] = useState(true);
+  const [timeOfDay, setTimeOfDay] = useState('day');
   const [soundOn, setSoundOn] = useState(false);
   const [tourActive, setTourActive] = useState(false);
   const [tourPaused, setTourPaused] = useState(false);
@@ -253,6 +264,7 @@ export default function MapApp() {
       const validIds = new Set(items.map((item) => item.id));
       const { ids, fromShareLink } = loadItineraryIds(validIds);
       setItineraryIds(ids);
+      setCheckIns(loadCheckIns(validIds));
       if (fromShareLink) {
         setShowItinerary(true);
       }
@@ -282,6 +294,11 @@ export default function MapApp() {
     const byId = new Map(destinations.map((item) => [item.id, item]));
     return itineraryIds.map((id) => byId.get(id)).filter(Boolean);
   }, [destinations, itineraryIds]);
+
+  const checkedInIds = useMemo(
+    () => destinations.filter((item) => Boolean(checkIns[item.id])).map((item) => item.id),
+    [destinations, checkIns]
+  );
 
   const tourList = filteredDestinations.length > 0 ? filteredDestinations : destinations;
 
@@ -320,6 +337,7 @@ export default function MapApp() {
     setIs3D(true);
     setShowDirectory(false);
     setShowItinerary(false);
+    setShowCheckIn(false);
     setTourIndex(0);
     setTourPaused(false);
     setTourActive(true);
@@ -336,6 +354,23 @@ export default function MapApp() {
   function updateItinerary(nextIds) {
     setItineraryIds(nextIds);
     saveItineraryIds(nextIds);
+  }
+
+  function updateCheckIns(nextCheckIns) {
+    setCheckIns(nextCheckIns);
+    saveCheckIns(nextCheckIns);
+  }
+
+  function handleToggleCheckIn(id) {
+    updateCheckIns(toggleCheckInEntry(checkIns, id));
+  }
+
+  function handleUpdateCheckInNote(id, note) {
+    updateCheckIns(updateCheckInNoteEntry(checkIns, id, note));
+  }
+
+  function handleResetCheckIns() {
+    updateCheckIns({});
   }
 
   function handleToggleItinerary(id) {
@@ -369,6 +404,7 @@ export default function MapApp() {
       setArticleDetail(null);
       setShowDirectory(false);
       setShowItinerary(false);
+      setShowCheckIn(false);
     } else {
       setPickedCoords(null);
     }
@@ -378,12 +414,21 @@ export default function MapApp() {
     const items = await loadInitialData();
     const validIds = new Set(items.map((item) => item.id));
     updateItinerary(itineraryIds.filter((id) => validIds.has(id)));
+    const nextCheckIns = Object.fromEntries(
+      Object.entries(checkIns).filter(([id]) => validIds.has(id))
+    );
+    updateCheckIns(nextCheckIns);
     setSelectedSummary(savedItem);
   }
 
   async function handleAdminDeleted(deletedId) {
     await loadInitialData();
     updateItinerary(itineraryIds.filter((id) => id !== deletedId));
+    if (checkIns[deletedId]) {
+      const nextCheckIns = { ...checkIns };
+      delete nextCheckIns[deletedId];
+      updateCheckIns(nextCheckIns);
+    }
     if (selectedSummary?.id === deletedId) {
       setSelectedSummary(null);
     }
@@ -634,11 +679,28 @@ export default function MapApp() {
               <div className="map-utility-btns">
                 <button
                   type="button"
+                  className={`utility-btn ${showCheckIn ? 'is-active' : ''} ${
+                    checkedInIds.length > 0 ? 'has-checkin-count' : ''
+                  }`}
+                  onClick={() => {
+                    setShowDirectory(false);
+                    setShowItinerary(false);
+                    setShowCheckIn((prev) => !prev);
+                  }}
+                >
+                  <BadgeCheck size={14} strokeWidth={1.9} />
+                  <span>
+                    Check-in {checkedInIds.length > 0 ? `(${checkedInIds.length}/${destinations.length})` : ''}
+                  </span>
+                </button>
+                <button
+                  type="button"
                   className={`utility-btn ${showItinerary ? 'is-active' : ''} ${
                     itineraryItems.length > 0 ? 'has-route-count' : ''
                   }`}
                   onClick={() => {
                     setShowDirectory(false);
+                    setShowCheckIn(false);
                     setShowItinerary((prev) => !prev);
                   }}
                 >
@@ -652,6 +714,7 @@ export default function MapApp() {
                   className={`utility-btn ${showDirectory ? 'is-active' : ''}`}
                   onClick={() => {
                     setShowItinerary(false);
+                    setShowCheckIn(false);
                     setShowDirectory((prev) => !prev);
                   }}
                 >
@@ -714,6 +777,19 @@ export default function MapApp() {
             />
           )}
 
+          {mode === 'explore' && (
+            <CheckInPanel
+              destinations={destinations}
+              checkIns={checkIns}
+              isOpen={showCheckIn}
+              onClose={() => setShowCheckIn(false)}
+              onSelectItem={(item) => setSelectedSummary(item)}
+              onToggleCheckIn={handleToggleCheckIn}
+              onUpdateNote={handleUpdateCheckInNote}
+              onResetAll={handleResetCheckIns}
+            />
+          )}
+
           {loadError && (
             <div className="map-load-error" role="alert">
               {loadError} Hãy tải lại trang.
@@ -727,9 +803,12 @@ export default function MapApp() {
             mode={mode}
             is3D={is3D}
             onToggle3D={() => setIs3D((prev) => !prev)}
+            timeOfDay={timeOfDay}
+            onChangeTimeOfDay={setTimeOfDay}
             onOpenArticle={openArticle}
             draftCoords={pickedCoords}
             itineraryItems={itineraryItems}
+            checkedInIds={checkedInIds}
             onSelectMarker={(item) => {
               setTourActive(false);
               setSelectedSummary(item);
@@ -782,6 +861,7 @@ export default function MapApp() {
               className={`nautical-bottom-dock ${showDirectory ? 'is-active' : ''}`}
               onClick={() => {
                 setShowItinerary(false);
+                setShowCheckIn(false);
                 setShowDirectory((prev) => !prev);
               }}
             >
@@ -797,9 +877,11 @@ export default function MapApp() {
               itineraryIndex={
                 selectedSummary ? itineraryIds.indexOf(selectedSummary.id) : -1
               }
+              checkInEntry={selectedSummary ? checkIns[selectedSummary.id] || null : null}
               onClose={() => setSelectedSummary(null)}
               onOpenArticle={openArticle}
               onToggleItinerary={handleToggleItinerary}
+              onToggleCheckIn={handleToggleCheckIn}
             />
           )}
         </section>
@@ -809,8 +891,11 @@ export default function MapApp() {
         article={articleDetail}
         loading={articleLoading}
         itineraryIndex={articleDetail ? itineraryIds.indexOf(articleDetail.id) : -1}
+        checkInEntry={articleDetail ? checkIns[articleDetail.id] || null : null}
         onClose={handleCloseArticle}
         onToggleItinerary={handleToggleItinerary}
+        onToggleCheckIn={handleToggleCheckIn}
+        onUpdateCheckInNote={handleUpdateCheckInNote}
       />
       <ChatAssistant destinations={destinations} />
     </div>

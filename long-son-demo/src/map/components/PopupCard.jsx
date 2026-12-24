@@ -1,17 +1,20 @@
-import { Check, ChevronRight, Compass, Navigation, Plus, X } from 'lucide-react';
+import { BadgeCheck, Camera, Check, ChevronRight, Compass, Navigation, Plus, X } from 'lucide-react';
 import { getCategoryMeta } from './CategoryIcon';
 
 export default function PopupCard({
   item,
   indexNumber = null,
   itineraryIndex = -1,
+  checkInEntry = null,
   onClose,
   onOpenArticle,
   onToggleItinerary,
+  onToggleCheckIn,
 }) {
   if (!item) return null;
   const meta = getCategoryMeta(item.category);
   const inItinerary = itineraryIndex >= 0;
+  const isCheckedIn = Boolean(checkInEntry);
   const formattedIndex = indexNumber ? String(indexNumber).padStart(2, '0') : null;
   const timeNote = item.bestTime || item.openingHours || item.address;
 
@@ -62,6 +65,19 @@ export default function PopupCard({
             <ChevronRight size={15} strokeWidth={1.9} />
           </span>
         </button>
+
+        {onToggleCheckIn && (
+          <button
+            type="button"
+            className={`btn-checkin-toggle ${isCheckedIn ? 'is-checked' : ''}`}
+            onClick={() => onToggleCheckIn(item.id)}
+            aria-pressed={isCheckedIn}
+            title={isCheckedIn ? 'Đã check-in điểm này (bấm để bỏ)' : 'Đóng dấu check-in điểm này'}
+          >
+            {isCheckedIn ? <BadgeCheck size={14} /> : <Camera size={14} />}
+            <span>{isCheckedIn ? 'Đã đi' : 'Check-in'}</span>
+          </button>
+        )}
 
         <button
           type="button"

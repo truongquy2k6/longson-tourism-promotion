@@ -24,6 +24,16 @@ export const CATEGORIES = {
     color: '#2C5468',
     softBg: '#E2ECF1',
   },
+  'an-uong': {
+    label: 'Ăn uống & Quán ngon',
+    color: '#C45E1F',
+    softBg: '#FAECE0',
+  },
+  'check-in': {
+    label: 'Check-in & Chụp ảnh',
+    color: '#A63A58',
+    softBg: '#F9E6EC',
+  },
 };
 
 export const DEFAULT_CATEGORY = 'di-tich-tam-linh';

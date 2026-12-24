@@ -1,6 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  BadgeCheck,
   BookOpen,
+  Camera,
   Check,
   Clock,
   Compass,
@@ -13,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { CategoryIcon, getCategoryMeta } from './CategoryIcon';
+import { formatCheckInTime } from '../services/checkinStore';
 
 const EMPTY = 'Chưa có thông tin';
 
@@ -20,10 +23,20 @@ export default function ArticleDrawer({
   article,
   loading,
   itineraryIndex = -1,
+  checkInEntry = null,
   onClose,
   onToggleItinerary,
+  onToggleCheckIn,
+  onUpdateCheckInNote,
 }) {
   const isOpen = Boolean(article || loading);
+  const [noteDraft, setNoteDraft] = useState('');
+  const [noteSaved, setNoteSaved] = useState(false);
+
+  useEffect(() => {
+    setNoteDraft(checkInEntry?.note || '');
+    setNoteSaved(false);
+  }, [article?.id, checkInEntry?.note]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -38,6 +51,15 @@ export default function ArticleDrawer({
 
   const meta = article ? getCategoryMeta(article.category) : null;
   const inItinerary = itineraryIndex >= 0;
+  const isCheckedIn = Boolean(checkInEntry);
+
+  function handleSaveNote(e) {
+    e.preventDefault();
+    if (!article || !onUpdateCheckInNote) return;
+    onUpdateCheckInNote(article.id, noteDraft.trim());
+    setNoteSaved(true);
+    window.setTimeout(() => setNoteSaved(false), 1800);
+  }
 
   return (
     <div className="drawer-backdrop" onClick={onClose} role="presentation">
@@ -83,6 +105,10 @@ export default function ArticleDrawer({
               />
             </div>
 
+            {article.coverCaption && (
+              <p className="article-drawer__caption">{article.coverCaption}</p>
+            )}
+
             <div className="article-drawer__content">
               <div className="article-drawer__kicker">
                 <span
@@ -111,7 +137,45 @@ export default function ArticleDrawer({
                       : 'Thêm điểm này vào lịch trình'}
                   </span>
                 </button>
+
+                {onToggleCheckIn && (
+                  <button
+                    type="button"
+                    className={`btn-checkin-toggle is-wide ${isCheckedIn ? 'is-checked' : ''}`}
+                    onClick={() => onToggleCheckIn(article.id)}
+                    aria-pressed={isCheckedIn}
+                  >
+                    {isCheckedIn ? <BadgeCheck size={15} /> : <Camera size={15} />}
+                    <span>
+                      {isCheckedIn
+                        ? `Đã check-in · ${formatCheckInTime(checkInEntry.checkedInAt)}`
+                        : 'Đóng dấu check-in điểm này'}
+                    </span>
+                  </button>
+                )}
               </div>
+
+              {isCheckedIn && onUpdateCheckInNote && (
+                <form className="article-checkin-note" onSubmit={handleSaveNote}>
+                  <label htmlFor="drawer-checkin-note">Ghi chú kỉ niệm của bạn</label>
+                  <div className="article-checkin-note__row">
+                    <input
+                      id="drawer-checkin-note"
+                      type="text"
+                      maxLength={280}
+                      placeholder="Món ngon đã thử, góc chụp đẹp, cảm nhận..."
+                      value={noteDraft}
+                      onChange={(e) => {
+                        setNoteDraft(e.target.value);
+                        if (noteSaved) setNoteSaved(false);
+                      }}
+                    />
+                    <button type="submit" className="btn-primary btn-xs">
+                      {noteSaved ? <Check size={13} /> : 'Lưu'}
+                    </button>
+                  </div>
+                </form>
+              )}
 
               <div className="fact-grid">
                 <div className="fact-item">

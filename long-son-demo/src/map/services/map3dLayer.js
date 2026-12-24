@@ -555,12 +555,96 @@ function createStorybookTreeTextures() {
     return applySRGB(new THREE.CanvasTexture(addStickerRim(c)));
   };
 
+  // Variety 5: Slender Coastal Coconut Palm (Dừa ven đảo) with arched fronds
+  const makeCoconutPalm = () => {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+
+    // Gently curving ringed trunk
+    ctx.strokeStyle = '#6A513A';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(124, 306);
+    ctx.quadraticCurveTo(106, 224, 134, 126);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#9C7D5E';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(126, 304);
+    ctx.quadraticCurveTo(110, 224, 136, 128);
+    ctx.stroke();
+
+    // Subtle trunk bark rings
+    ctx.strokeStyle = '#4F3B29';
+    ctx.lineWidth = 1.6;
+    for (let y = 148; y < 296; y += 16) {
+      const t = (306 - y) / 180;
+      const cx = 124 - 16 * Math.sin(t * Math.PI) + t * 10;
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, y);
+      ctx.lineTo(cx + 5, y);
+      ctx.stroke();
+    }
+
+    // Coconut cluster under crown
+    [
+      [129, 132],
+      [139, 132],
+      [134, 138],
+    ].forEach(([cx, cy]) => {
+      ctx.fillStyle = '#5B4326';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Arched gouache palm fronds
+    const drawFrond = (angle, len, droop, color) => {
+      ctx.save();
+      ctx.translate(134, 126);
+      ctx.rotate(angle);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(len * 0.48, -22 + droop * 0.15, len, droop);
+      ctx.quadraticCurveTo(len * 0.56, 4 + droop * 0.35, 0, 8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Central frond rib highlight
+      ctx.strokeStyle = 'rgba(218, 228, 124, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 2);
+      ctx.quadraticCurveTo(len * 0.5, -10 + droop * 0.2, len * 0.94, droop - 2);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    drawFrond(-2.65, 76, 36, '#366844');
+    drawFrond(-0.48, 76, 36, '#366844');
+    drawFrond(-2.12, 84, 18, '#4E864E');
+    drawFrond(-1.02, 84, 18, '#4E864E');
+    drawFrond(-1.58, 72, 10, '#629B54');
+    drawFrond(-2.95, 62, 48, '#2D583B');
+    drawFrond(-0.18, 62, 48, '#2D583B');
+    drawFrond(-1.32, 68, 22, '#9EC058');
+    drawFrond(-1.86, 66, 22, '#8FB552');
+
+    return applySRGB(new THREE.CanvasTexture(addStickerRim(c)));
+  };
+
   return [
     makeOliveCloud(),
     makeGoldenOval(),
     makeDeepPine(),
     makeEmeraldBanyan(),
     makeMangrove(),
+    makeCoconutPalm(),
   ];
 }
 
@@ -1333,21 +1417,42 @@ function buildNuiNuaMassifAndSummit(
   hillGroup.add(badgePlane);
   uprightBadges.push(badgePlane);
 
-  // Dense 96-tree multi-species gouache forest draped across all peaks & ridges
+  // Subtle winding ochre footpath climbing toward Bà Trao viewpoint & summit
+  const trailPts = [
+    [168, 42],
+    [126, 28],
+    [88, 10],
+    [48, -14],
+    [16, -26],
+    [-22, -16],
+    [-58, -18],
+    [-112, -32],
+    [-188, -36],
+  ].map(([tx, tz]) => new THREE.Vector3(tx, elevationAt(tx, tz) + 1.45, tz));
+  const trailCurve = new THREE.CatmullRomCurve3(trailPts);
+  const trailGeo = new THREE.BufferGeometry().setFromPoints(trailCurve.getPoints(42));
+  const trailLine = new THREE.Line(
+    trailGeo,
+    new THREE.LineBasicMaterial({ color: 0xe6d2ad, transparent: true, opacity: 0.78 })
+  );
+  trailLine.renderOrder = 3;
+  hillGroup.add(trailLine);
+
+  // Dense 132-tree multi-species gouache forest draped across all peaks & ridges
   const rng = createSeededRng(1830);
-  const count = 96;
+  const count = 132;
   for (let i = 0; i < count; i += 1) {
     const goldenAngle = i * 2.399963 + (rng() - 0.5) * 0.22;
-    const normR = 0.09 + Math.sqrt((i + 0.4) / count) * 0.84;
+    const normR = 0.09 + Math.sqrt((i + 0.4) / count) * 0.86;
     const lx = Math.cos(goldenAngle) * RX * normR * (0.94 + rng() * 0.1);
     const lz = Math.sin(goldenAngle) * RZ * normR * (0.94 + rng() * 0.1);
-    // Keep very top summit boulder clear so rock outcrop & 183m marker stay crisp
-    if (lx * lx + lz * lz < 26 * 26) continue;
+    // Keep very top summit boulder & trail crest clear so rock outcrop & 183m marker stay crisp
+    if (lx * lx + lz * lz < 28 * 28) continue;
     const ly = elevationAt(lx, lz);
 
-    const varietyPool = normR < 0.46 ? [0, 1, 2, 2, 1] : [0, 0, 1, 2, 3];
+    const varietyPool = normR < 0.46 ? [0, 1, 2, 2, 1] : [0, 0, 1, 2, 3, 5];
     const variety = varietyPool[Math.floor(rng() * varietyPool.length)];
-    const scale = 1.08 + rng() * 0.56;
+    const scale = 1.08 + rng() * 0.62;
     const flipX = rng() > 0.5;
 
     const tree = createTreeBillboard(
@@ -1364,6 +1469,8 @@ function buildNuiNuaMassifAndSummit(
   }
 
   parent.add(hillGroup);
+
+  return (wx, wz) => elevationAt(wx - center.x, wz - center.z);
 }
 
 // 2. BESPOKE MODEL #1: Nhà Lớn Long Sơn (Multi-courtyard heritage compound + sunset lanterns)
@@ -2468,6 +2575,788 @@ function buildBridgeRaftsAndFerries(parent, toLocal, archTex, fxTex, nightGlowEn
   return { rafts, ferries, ripples: waterRipples };
 }
 
+// 6. SECONDARY COASTAL HILLS & GREEN SPURS (tạo chiều sâu địa hình toàn đảo)
+function buildCoastalHillsAndDunes(
+  parent,
+  toLocal,
+  treeMaterials,
+  shadowMat,
+  sharedTreeGeo,
+  treeBillboards
+) {
+  const hillSpecs = [
+    // Sườn đồi phía Tây Bắc Núi Nứa
+    { lng: 107.0815, lat: 10.461, rx: 280, rz: 240, h: 42, cLow: '#B8D4A2', cHigh: '#6F9C59', trees: 16, seed: 2101 },
+    // Gò đất xanh ven Bến Điệp (Tây Nam)
+    { lng: 107.0785, lat: 10.4435, rx: 240, rz: 190, h: 28, cLow: '#C4DCB0', cHigh: '#7EA865', trees: 12, seed: 2202 },
+    // Đồi thấp phía Đông Nam gần trục đường chính
+    { lng: 107.1055, lat: 10.4472, rx: 210, rz: 180, h: 24, cLow: '#C5DFB4', cHigh: '#82AB6B', trees: 11, seed: 2303 },
+    // Mỏm đồi nhỏ gần rừng đước phía Bắc
+    { lng: 107.0835, lat: 10.4702, rx: 190, rz: 155, h: 20, cLow: '#BDD8A8', cHigh: '#72A05E', trees: 10, seed: 2404 },
+    // Triền xanh phía Gò Găng bên kia cầu Chà Và
+    { lng: 107.1295, lat: 10.4538, rx: 220, rz: 185, h: 26, cLow: '#C6DFB3', cHigh: '#7DA864', trees: 12, seed: 2505 },
+  ];
+
+  hillSpecs.forEach((spec) => {
+    const center = toLocal(spec.lng, spec.lat);
+    const group = new THREE.Group();
+    group.position.set(center.x, 0, center.z);
+
+    const elev = (lx, lz) => {
+      const nx = lx / spec.rx;
+      const nz = lz / spec.rz;
+      const r2 = nx * nx + nz * nz;
+      if (r2 >= 1) return 0;
+      const bell = 0.5 * (1 + Math.cos(Math.PI * Math.sqrt(r2)));
+      const crease = 1 + 0.08 * Math.sin(lx * 0.02 + spec.seed) * Math.cos(lz * 0.02);
+      return spec.h * Math.pow(bell, 1.2) * crease;
+    };
+
+    const rings = 14;
+    const segs = 32;
+    const positions = [];
+    const colors = [];
+    const indices = [];
+    const cLow = new THREE.Color(spec.cLow);
+    const cHigh = new THREE.Color(spec.cHigh);
+    const tmp = new THREE.Color();
+
+    positions.push(0, elev(0, 0), 0);
+    colors.push(cHigh.r, cHigh.g, cHigh.b, 0.94);
+
+    for (let ir = 1; ir <= rings; ir += 1) {
+      const t = ir / rings;
+      for (let is = 0; is < segs; is += 1) {
+        const a = (is / segs) * Math.PI * 2;
+        const wob = 1 + 0.06 * Math.sin(a * 3 + spec.seed);
+        const lx = Math.cos(a) * spec.rx * t * wob;
+        const lz = Math.sin(a) * spec.rz * t * wob;
+        const ly = elev(lx, lz);
+        const hn = Math.min(1, ly / Math.max(1, spec.h));
+        tmp.copy(cLow).lerp(cHigh, hn);
+        const alpha = t > 0.72 ? Math.max(0, 0.92 * (1 - (t - 0.72) / 0.28)) : 0.92;
+        positions.push(lx, ly, lz);
+        colors.push(tmp.r, tmp.g, tmp.b, alpha);
+      }
+    }
+
+    for (let is = 0; is < segs; is += 1) {
+      indices.push(0, 1 + ((is + 1) % segs), 1 + is);
+    }
+    for (let ir = 1; ir < rings; ir += 1) {
+      const rowA = 1 + (ir - 1) * segs;
+      const rowB = 1 + ir * segs;
+      for (let is = 0; is < segs; is += 1) {
+        const next = (is + 1) % segs;
+        indices.push(rowA + is, rowA + next, rowB + is);
+        indices.push(rowA + next, rowB + next, rowB + is);
+      }
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 4));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+
+    const mesh = new THREE.Mesh(
+      geo,
+      new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: true, side: THREE.DoubleSide })
+    );
+    mesh.renderOrder = 1;
+    group.add(mesh);
+
+    const rng = createSeededRng(spec.seed);
+    for (let i = 0; i < spec.trees; i += 1) {
+      const ang = i * 2.39996 + (rng() - 0.5) * 0.35;
+      const nr = 0.16 + Math.sqrt((i + 0.5) / spec.trees) * 0.72;
+      const lx = Math.cos(ang) * spec.rx * nr;
+      const lz = Math.sin(ang) * spec.rz * nr;
+      const ly = elev(lx, lz);
+      const variety = [0, 1, 2, 3, 5][Math.floor(rng() * 5)];
+      const tree = createTreeBillboard(treeMaterials, shadowMat, sharedTreeGeo, variety, 0.92 + rng() * 0.45, rng() > 0.5);
+      tree.group.position.set(lx, ly, lz);
+      group.add(tree.group);
+      treeBillboards.push(tree);
+    }
+
+    parent.add(group);
+  });
+}
+
+// 7. MINIATURE SOUTHERN VIETNAMESE VILLAGE CLUSTERS (nhà dân, mái ngói, sân vườn, cây dừa theo đúng tọa độ thôn OSM)
+function buildVillageNeighborhoods(
+  parent,
+  toLocal,
+  archTex,
+  fxTex,
+  treeMaterials,
+  shadowMat,
+  sharedTreeGeo,
+  treeBillboards,
+  nightGlowEntries
+) {
+  const roofPool = [
+    archTex.terracottaRoofTex,
+    archTex.ochreRoofTex,
+    archTex.seafoamRoofTex,
+    archTex.slateRoofTex,
+  ];
+  const wallMats = [
+    new THREE.MeshLambertMaterial({ color: 0xf4ead8 }),
+    new THREE.MeshLambertMaterial({ color: 0xefe0c3 }),
+    new THREE.MeshLambertMaterial({ color: 0xe8efe6 }),
+    new THREE.MeshLambertMaterial({ color: 0xebd7c3 }),
+  ];
+  const plinthMat = new THREE.MeshLambertMaterial({ color: 0xcabca6 });
+  const winMat = new THREE.MeshBasicMaterial({ color: 0x736352 });
+  nightGlowEntries.push({
+    type: 'window',
+    mat: winMat,
+    dayColor: new THREE.Color('#736352'),
+    litColor: new THREE.Color('#FFC662'),
+  });
+
+  // Real OpenStreetMap hamlet/village coordinates inside Long Sơn
+  const villages = [
+    { name: 'Thon 5', lng: 107.0982, lat: 10.4561, count: 14, radius: 165, seed: 3101 },
+    { name: 'Thon 4', lng: 107.0938, lat: 10.4508, count: 12, radius: 145, seed: 3202 },
+    { name: 'Thon 3', lng: 107.0762, lat: 10.4482, count: 12, radius: 160, seed: 3303 },
+    { name: 'Ben Diep', lng: 107.0763, lat: 10.4446, count: 9, radius: 125, seed: 3404 },
+    { name: 'Rach Gia', lng: 107.0781, lat: 10.4547, count: 10, radius: 140, seed: 3505 },
+    { name: 'Thon 1', lng: 107.0766, lat: 10.4648, count: 11, radius: 155, seed: 3606 },
+    { name: 'Ben Da / Thon 2', lng: 107.0622, lat: 10.4734, count: 10, radius: 135, seed: 3707 },
+  ];
+
+  const makeHouse = (w, h, d, roofTex, wallMat, hasPorch = false) => {
+    const house = new THREE.Group();
+
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 2.5, 1.8, d + 2.5), plinthMat);
+    plinth.position.y = 0.9;
+    house.add(plinth);
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+    body.position.y = 1.8 + h / 2;
+    house.add(body);
+
+    // Subtle warm window strip on front and side walls
+    const winF = new THREE.Mesh(new THREE.BoxGeometry(w * 0.56, Math.min(3.6, h * 0.36), 0.5), winMat);
+    winF.position.set(0, 1.8 + h * 0.52, d / 2 + 0.15);
+    house.add(winF);
+
+    const winS = new THREE.Mesh(new THREE.BoxGeometry(0.5, Math.min(3.4, h * 0.34), d * 0.42), winMat);
+    winS.position.set(w / 2 + 0.15, 1.8 + h * 0.52, 0);
+    house.add(winS);
+
+    const roof = createHippedRoofGroup(w + 6, d + 6, Math.max(6.5, h * 0.62), roofTex);
+    roof.position.y = 1.8 + h;
+    house.add(roof);
+
+    if (hasPorch) {
+      const porch = new THREE.Mesh(new THREE.BoxGeometry(w * 0.72, 0.9, 6.5), roofTex === archTex.terracottaRoofTex ? plinthMat : wallMat);
+      porch.position.set(0, 1.8 + h * 0.58, d / 2 + 3.0);
+      house.add(porch);
+    }
+
+    return house;
+  };
+
+  villages.forEach((v) => {
+    const center = toLocal(v.lng, v.lat);
+    const rng = createSeededRng(v.seed);
+    const group = new THREE.Group();
+    group.position.set(center.x, 0, center.z);
+
+    // Subtle village ground shadow/patio pad
+    const pad = new THREE.Mesh(
+      new THREE.CircleGeometry(v.radius * 0.95, 24),
+      new THREE.MeshBasicMaterial({ color: 0xddd2be, transparent: true, opacity: 0.22, depthWrite: false })
+    );
+    pad.rotation.x = -Math.PI / 2;
+    pad.position.y = 0.25;
+    group.add(pad);
+
+    for (let i = 0; i < v.count; i += 1) {
+      const ang = i * 2.39996 + (rng() - 0.5) * 0.55;
+      const dist = 24 + Math.sqrt((i + 0.4) / v.count) * (v.radius - 28);
+      const hx = Math.cos(ang) * dist;
+      const hz = Math.sin(ang) * dist;
+
+      const w = 15 + rng() * 14;
+      const d = 13 + rng() * 10;
+      const h = i % 4 === 0 ? 15 + rng() * 5 : 9.5 + rng() * 4.5;
+      const roofTex = roofPool[Math.floor(rng() * roofPool.length)];
+      const wallMat = wallMats[Math.floor(rng() * wallMats.length)];
+
+      const house = makeHouse(w, h, d, roofTex, wallMat, rng() > 0.55);
+      house.position.set(hx, 0, hz);
+      house.rotation.y = Math.floor(rng() * 4) * (Math.PI / 2) + (rng() - 0.5) * 0.35;
+      group.add(house);
+
+      // Garden coconut palm or olive tree beside every second house
+      if (i % 2 === 0) {
+        const variety = rng() > 0.45 ? 5 : [0, 1, 3][Math.floor(rng() * 3)];
+        const tree = createTreeBillboard(treeMaterials, shadowMat, sharedTreeGeo, variety, 0.85 + rng() * 0.35, rng() > 0.5);
+        tree.group.position.set(hx + (rng() > 0.5 ? w * 0.85 : -w * 0.85), 0, hz + (rng() - 0.5) * 14);
+        group.add(tree.group);
+        treeBillboards.push(tree);
+      }
+    }
+
+    // 1-2 warm village streetlamps per hamlet for sunset atmosphere
+    const lamp = createLanternLightNode(fxTex, nightGlowEntries, {
+      bulbRadius: 1.05,
+      haloSize: 24,
+      bulbColor: 0xffc864,
+      dayBodyColor: 0xddd4c2,
+      phase: v.seed * 0.01,
+      maxHaloOpacity: 0.72,
+    });
+    lamp.position.set(0, 14, 0);
+    group.add(lamp);
+
+    parent.add(group);
+  });
+}
+
+// 8. LUSH ISLAND TREE GROVES & PALM AVENUES (phủ xanh trục đường & ven bờ)
+function buildIslandTreeGroves(
+  parent,
+  toLocal,
+  treeMaterials,
+  shadowMat,
+  sharedTreeGeo,
+  treeBillboards
+) {
+  const belts = [
+    // Hàng dừa & cây xanh dọc đường vào Nhà Lớn
+    { lng: 107.101, lat: 10.4525, r: 150, count: 10, pool: [5, 0, 1], seed: 4101 },
+    // Rặng dừa ven sông hướng Cầu Chà Và
+    { lng: 107.111, lat: 10.454, r: 135, count: 9, pool: [5, 5, 0, 4], seed: 4202 },
+    // Tán xanh ven đường phía Tây Bắc
+    { lng: 107.0685, lat: 10.464, r: 170, count: 12, pool: [0, 3, 4, 5], seed: 4303 },
+    // Cánh cây quanh vùng đất thấp phía Nam
+    { lng: 107.088, lat: 10.4435, r: 185, count: 12, pool: [0, 1, 5, 3], seed: 4404 },
+    // Hàng dừa phía Gò Găng đón gió biển
+    { lng: 107.1235, lat: 10.4578, r: 140, count: 8, pool: [5, 0, 4], seed: 4505 },
+  ];
+
+  belts.forEach((b) => {
+    const center = toLocal(b.lng, b.lat);
+    const rng = createSeededRng(b.seed);
+    for (let i = 0; i < b.count; i += 1) {
+      const a = i * 2.39996 + (rng() - 0.5) * 0.4;
+      const dist = 16 + Math.sqrt((i + 0.3) / b.count) * b.r;
+      const variety = b.pool[Math.floor(rng() * b.pool.length)];
+      const tree = createTreeBillboard(treeMaterials, shadowMat, sharedTreeGeo, variety, 0.9 + rng() * 0.42, rng() > 0.5);
+      tree.group.position.set(center.x + Math.cos(a) * dist, 0, center.z + Math.sin(a) * dist);
+      parent.add(tree.group);
+      treeBillboards.push(tree);
+    }
+  });
+}
+
+// 9. BESPOKE 3D DINING & CHECK-IN ATTRACTIONS (8 địa điểm mới thu hút khách tham quan)
+function buildDiningAndCheckInLandmarks(
+  parent,
+  toLocal,
+  archTex,
+  fxTex,
+  treeMaterials,
+  shadowMat,
+  sharedTreeGeo,
+  treeBillboards,
+  nightGlowEntries,
+  elevationAtWorld
+) {
+  const bobbingBoats = [];
+  const extraRipples = [];
+
+  const woodMat = new THREE.MeshLambertMaterial({ color: 0x8d6746 });
+  const darkWoodMat = new THREE.MeshLambertMaterial({ color: 0x5c412c });
+  const creamMat = new THREE.MeshLambertMaterial({ color: 0xf4ecdc });
+  const terracottaMat = new THREE.MeshLambertMaterial({ color: 0xc25534 });
+  const tealMat = new THREE.MeshLambertMaterial({ color: 0x2f7479 });
+  const ochreMat = new THREE.MeshLambertMaterial({ color: 0xd99438 });
+  const berryMat = new THREE.MeshLambertMaterial({ color: 0xa63a58 });
+  const saltWhiteMat = new THREE.MeshLambertMaterial({ color: 0xf7f5ef });
+  const bundMat = new THREE.MeshLambertMaterial({ color: 0xc5b293 });
+  const pierMat = new THREE.MeshLambertMaterial({ color: 0xc7bfb0 });
+  const lampPostMat = new THREE.MeshLambertMaterial({ color: 0x566066 });
+
+  const makeUmbrella = (colorMat, radius = 6.5, h = 11) => {
+    const u = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, h, 6), darkWoodMat);
+    pole.position.y = h / 2;
+    u.add(pole);
+    const top = new THREE.Mesh(new THREE.ConeGeometry(radius, 3.8, 8), colorMat);
+    top.position.y = h + 1.2;
+    u.add(top);
+    const table = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.2, 3.6, 8), creamMat);
+    table.position.y = 1.8;
+    u.add(table);
+    return u;
+  };
+
+  const makeBobbingBoat = (x, z, rotY, hullHex, canopyHex, phaseOffset) => {
+    const boat = new THREE.Group();
+    boat.position.set(x, 0.6, z);
+    boat.rotation.y = rotY;
+
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.8, 18), new THREE.MeshLambertMaterial({ color: hullHex }));
+    hull.position.y = 1.4;
+    boat.add(hull);
+
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(3.8, 7.2, 4), new THREE.MeshLambertMaterial({ color: hullHex }));
+    bow.rotation.x = Math.PI / 2;
+    bow.rotation.z = Math.PI / 4;
+    bow.position.set(0, 1.6, 12.2);
+    boat.add(bow);
+
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(5.8, 4.2, 9.5), new THREE.MeshLambertMaterial({ color: canopyHex }));
+    cabin.position.set(0, 4.6, -1.2);
+    boat.add(cabin);
+
+    const bowLamp = createLanternLightNode(fxTex, nightGlowEntries, {
+      bulbRadius: 0.9,
+      haloSize: 13,
+      bulbColor: 0xffd072,
+      dayBodyColor: 0xd9c6a3,
+      phase: phaseOffset,
+      maxHaloOpacity: 0.85,
+    });
+    bowLamp.position.set(0, 3.8, 9.0);
+    boat.add(bowLamp);
+
+    parent.add(boat);
+    bobbingBoats.push({ group: boat, baseY: 0.6, baseRotZ: 0, phase: phaseOffset });
+  };
+
+  // 9A. Bún Riêu 6 Tòng (quán ăn bình dân gần Nhà Lớn với mái hiên kẻ, bàn ngoài trời & đèn lồng ấm)
+  {
+    const p = toLocal(107.095368, 10.452868);
+    const g = new THREE.Group();
+    g.position.set(p.x, 0, p.z);
+
+    const patio = new THREE.Mesh(new THREE.BoxGeometry(48, 1.6, 40), new THREE.MeshLambertMaterial({ color: 0xe2d5be }));
+    patio.position.y = 0.8;
+    g.add(patio);
+
+    const shop = new THREE.Mesh(new THREE.BoxGeometry(32, 16, 22), creamMat);
+    shop.position.set(0, 9.6, -5);
+    g.add(shop);
+
+    const roof = createHippedRoofGroup(40, 29, 10, archTex.terracottaRoofTex);
+    roof.position.set(0, 17.6, -5);
+    g.add(roof);
+
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(33, 1.1, 10), terracottaMat);
+    awning.rotation.x = 0.28;
+    awning.position.set(0, 11.4, 9.5);
+    g.add(awning);
+
+    const signLamp = createLanternLightNode(fxTex, nightGlowEntries, {
+      bulbRadius: 1.5,
+      haloSize: 24,
+      bulbColor: 0xffb85c,
+      dayBodyColor: 0xd96e3c,
+      phase: 0.4,
+      maxHaloOpacity: 0.9,
+    });
+    signLamp.position.set(0, 13.5, 13.8);
+    g.add(signLamp);
+
+    [-11, 0, 11].forEach((tx, idx) => {
+      const umb = makeUmbrella(idx % 2 === 0 ? ochreMat : terracottaMat, 5.2, 9.2);
+      umb.position.set(tx, 1.6, 13);
+      g.add(umb);
+    });
+
+    const palm = createTreeBillboard(treeMaterials, shadowMat, sharedTreeGeo, 5, 1.15, false);
+    palm.group.position.set(-22, 0, -10);
+    g.add(palm.group);
+    treeBillboards.push(palm);
+
+    parent.add(g);
+  }
+
+  // 9B. Sơn Thuỷ Ngư Quán (nhà hàng sân vườn hải sản phía Tây Nam)
+  {
+    const p = toLocal(107.082159, 10.444128);
+    const g = new THREE.Group();
+    g.position.set(p.x, 0, p.z);
+    g.rotation.y = 0.22;
+
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(62, 2.2, 48), woodMat);
+    deck.position.y = 1.1;
+    g.add(deck);
+
+    const mainHall = new THREE.Mesh(new THREE.BoxGeometry(44, 17, 28), creamMat);
+    mainHall.position.set(0, 10.7, -6);
+    g.add(mainHall);
+
+    const roof = createHippedRoofGroup(54, 37, 13, archTex.terracottaRoofTex);
+    roof.position.set(0, 19.2, -6);
+    g.add(roof);
+
+    [-14, 14].forEach((lx, i) => {
+      const u = makeUmbrella(i === 0 ? tealMat : ochreMat, 6.8, 10.5);
+      u.position.set(lx, 2.2, 14);
+      g.add(u);
+
+      const lamp = createLanternLightNode(fxTex, nightGlowEntries, {
+        bulbRadius: 1.25,
+        haloSize: 22,
+        bulbColor: 0xffc660,
+        dayBodyColor: 0xe6d4b3,
+        phase: 1.2 + i,
+        maxHaloOpacity: 0.88,
+      });
+      lamp.position.set(lx, 15.6, 8.8);
+      g.add(lamp);
+    });
+
+    [[-30, -12, 5], [30, -14, 0], [28, 14, 5]].forEach(([tx, tz, varIdx]) => {
+      const t = createTreeBillboard(treeMaterials, shadowMat, sharedTreeGeo, varIdx, 1.18, tx > 0);
+      t.group.position.set(tx, 0, tz);
+      g.add(t.group);
+      treeBillboards.push(t);
+    });
+
+    parent.add(g);
+  }
+
+  // 9C. Bè cá Năm Thắng (nhà bè nổi ven sông Rạng phía Tây Bắc + lồng cá + ghe gỗ)
+  {
+    const p = toLocal(107.06115, 10.477461);
+    const g = new THREE.Group();
+    g.position.set(p.x, 0, p.z);
+    g.rotation.y = -0.32;
+
+    const raftDeck = new THREE.Mesh(new THREE.BoxGeometry(58, 3.0, 38), woodMat);
+    raftDeck.position.y = 1.6;
+    g.add(raftDeck);
+
+    // Submerged blue-netted fish cage frames alongside raft
+    [-22, 0, 22].forEach((cx) => {
+      const cage = new THREE.Mesh(
+        new THREE.BoxGeometry(16, 1.4, 14),
+        new THREE.MeshLambertMaterial({ color: 0x3b7683 })
+      );
+      cage.position.set(cx, 0.7, 25);
+      g.add(cage);
+    });
+
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(36, 13, 24), creamMat);
+    cabin.position.set(-4, 9.6, -2);
+    g.add(cabin);
+
+    const roof = createHippedRoofGroup(46, 33, 11, archTex.slateRoofTex);
+    roof.position.set(-4, 16.1, -2);
+    g.add(roof);
+
+    [-16, -2, 12].forEach((lx, i) => {
+      const bulb = createLanternLightNode(fxTex, nightGlowEntries, {
+        bulbRadius: 1.2,
+        haloSize: 20,
+        bulbColor: 0xffc864,
+        dayBodyColor: 0xe6dbc4,
+        phase: 2.1 + i * 0.7,
+        maxHaloOpacity: 0.88,
+      });
+      bulb.position.set(lx, 13.8, 12.6);
+      g.add(bulb);
+    });
+
+    parent.add(g);
+    bobbingBoats.push({ group: g, baseY: 0, baseRotZ: 0, phase: 0.8 });
+
+    makeBobbingBoat(p.x + 56, p.z + 18, -0.5, 0x6f4a2e, 0x2f7479, 1.7);
+  }
+
+  // 9D. Ốc Ben (quán ốc & hải sản buổi chiều tối trên trục đường đi cầu Bà Nanh)
+  {
+    const p = toLocal(107.091025, 10.464552);
+    const g = new THREE.Group();
+    g.position.set(p.x, 0, p.z);
+
+    const patio = new THREE.Mesh(new THREE.BoxGeometry(46, 1.5, 38), new THREE.MeshLambertMaterial({ color: 0xe0d2b8 }));
+    patio.position.y = 0.75;
+    g.add(patio);
+
+    const stall = new THREE.Mesh(new THREE.BoxGeometry(28, 13, 18), creamMat);
+    stall.position.set(0, 8, -7);
+    g.add(stall);
+
+    const roof = createHippedRoofGroup(36, 25, 9, archTex.ochreRoofTex);
+    roof.position.set(0, 14.5, -7);
+    g.add(roof);
+
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(30, 1.0, 9), tealMat);
+    awning.rotation.x = 0.26;
+    awning.position.set(0, 10.2, 6);
+    g.add(awning);
+
+    [-11, 0, 11].forEach((tx, idx) => {
+      const umb = makeUmbrella(idx === 1 ? tealMat : berryMat, 5.4, 9.5);
+      umb.position.set(tx, 1.5, 11);
+      g.add(umb);
+    });
+
+    [-12, 0, 12].forEach((lx, i) => {
+      const bulb = createLanternLightNode(fxTex, nightGlowEntries, {
+        bulbRadius: 1.1,
+        haloSize: 18,
+        bulbColor: 0xffd06e,
+        dayBodyColor: 0xebdcb8,
+        phase: 3.1 + i * 0.5,
+        maxHaloOpacity: 0.9,
+      });
+      bulb.position.set(lx, 11.4, 9.6);
+      g.add(bulb);
+    });
+
+    parent.add(g);
+  }
+
+  // 9E. Ruộng muối Long Sơn (hai cụm ruộng muối thật trên OSM: mặt gương phản chiếu, đống muối trắng, chòi diêm dân!)
+  const saltClusters = [
+    { lng: 107.076752, lat: 10.470935, cols: 4, rows: 3, panW: 54, panD: 40, rot: 0.24, hasShed: true },
+    { lng: 107.070674, lat: 10.477882, cols: 3, rows: 2, panW: 48, panD: 36, rot: -0.18, hasShed: false },
+  ];
+  saltClusters.forEach((sc, cIdx) => {
+    const p = toLocal(sc.lng, sc.lat);
+    const g = new THREE.Group();
+    g.position.set(p.x, 0.4, p.z);
+    g.rotation.y = sc.rot;
+
+    const totalW = sc.cols * (sc.panW + 6) + 6;
+    const totalD = sc.rows * (sc.panD + 6) + 6;
+    const bundBase = new THREE.Mesh(new THREE.BoxGeometry(totalW, 1.2, totalD), bundMat);
+    bundBase.position.y = 0.6;
+    g.add(bundBase);
+
+    const panColors = [0xcbe1e4, 0xd8eaec, 0xe7eff0, 0xbfd9dd];
+    for (let r = 0; r < sc.rows; r += 1) {
+      for (let c = 0; c < sc.cols; c += 1) {
+        const px = (c - (sc.cols - 1) / 2) * (sc.panW + 6);
+        const pz = (r - (sc.rows - 1) / 2) * (sc.panD + 6);
+        const waterPan = new THREE.Mesh(
+          new THREE.BoxGeometry(sc.panW, 0.5, sc.panD),
+          new THREE.MeshLambertMaterial({ color: panColors[(r * sc.cols + c + cIdx) % panColors.length] })
+        );
+        waterPan.position.set(px, 1.22, pz);
+        g.add(waterPan);
+
+        // Conical sparkling white salt mounds harvested along the pan edges
+        if ((r + c) % 2 === 0) {
+          const mound = new THREE.Mesh(new THREE.ConeGeometry(8.5, 9.5, 10), saltWhiteMat);
+          mound.position.set(px - sc.panW * 0.24, 5.9, pz + sc.panD * 0.16);
+          g.add(mound);
+
+          const moundSm = new THREE.Mesh(new THREE.ConeGeometry(5.5, 6.2, 9), saltWhiteMat);
+          moundSm.position.set(px - sc.panW * 0.06, 4.3, pz + sc.panD * 0.26);
+          g.add(moundSm);
+        }
+      }
+    }
+
+    if (sc.hasShed) {
+      const shedWall = new THREE.Mesh(new THREE.BoxGeometry(22, 10, 14), darkWoodMat);
+      shedWall.position.set(totalW / 2 - 20, 6.2, -totalD / 2 - 11);
+      g.add(shedWall);
+      const shedRoof = createHippedRoofGroup(29, 20, 8.5, archTex.thatchRoofTex);
+      shedRoof.position.set(totalW / 2 - 20, 11.2, -totalD / 2 - 11);
+      g.add(shedRoof);
+
+      [[-totalW / 2 - 14, -totalD / 2], [totalW / 2 + 14, totalD / 2 - 10]].forEach(([tx, tz]) => {
+        const palm = createTreeBillboard(treeMaterials, shadowMat, sharedTreeGeo, 5, 1.15, tx > 0);
+        palm.group.position.set(tx, 0, tz);
+        g.add(palm.group);
+        treeBillboards.push(palm);
+      });
+    }
+
+    parent.add(g);
+  });
+
+  // 9F. Điểm ngắm thuyền cá & sông Rạng (sàn gỗ ven sông + khung check-in + 2 tàu cá neo đậu)
+  {
+    const p = toLocal(107.059685, 10.476302);
+    const g = new THREE.Group();
+    g.position.set(p.x, 0, p.z);
+    g.rotation.y = 0.6;
+
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(44, 3.0, 26), woodMat);
+    deck.position.y = 1.5;
+    g.add(deck);
+
+    // Timber viewing railing & stylish photo check-in arch
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(42, 3.4, 1.4), darkWoodMat);
+    rail.position.set(0, 4.7, 11.8);
+    g.add(rail);
+
+    [-10, 10].forEach((px) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(2.0, 18, 2.0), berryMat);
+      post.position.set(px, 12, 0);
+      g.add(post);
+    });
+    const archBeam = new THREE.Mesh(new THREE.BoxGeometry(24, 2.6, 2.4), berryMat);
+    archBeam.position.set(0, 21.5, 0);
+    g.add(archBeam);
+
+    const lamp = createLanternLightNode(fxTex, nightGlowEntries, {
+      bulbRadius: 1.2,
+      haloSize: 22,
+      bulbColor: 0xffd074,
+      dayBodyColor: 0xead8ba,
+      phase: 0.9,
+      maxHaloOpacity: 0.9,
+    });
+    lamp.position.set(0, 19.2, 0);
+    g.add(lamp);
+
+    parent.add(g);
+
+    // 2 colorful coastal fishing boats bobbing nearby
+    makeBobbingBoat(p.x - 42, p.z - 22, 0.35, 0x2c6e7a, 0xc85a38, 0.5);
+    makeBobbingBoat(p.x - 68, p.z - 8, 0.72, 0x7b4c2e, 0xd8913a, 2.2);
+  }
+
+  // 9G. Điểm ngắm lối lên đỉnh Bà Trao (chòi vọng cảnh bằng gỗ đặt đúng trên sườn Núi Nứa)
+  {
+    const p = toLocal(107.088367, 10.455355);
+    const groundY = elevationAtWorld ? elevationAtWorld(p.x, p.z) : 48;
+    const g = new THREE.Group();
+    g.position.set(p.x, groundY, p.z);
+
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(18, 21, 5.5, 8), pierMat);
+    base.position.y = 1.5;
+    g.add(base);
+
+    const floor = new THREE.Mesh(new THREE.CylinderGeometry(15, 15, 1.4, 8), woodMat);
+    floor.position.y = 4.6;
+    g.add(floor);
+
+    for (let i = 0; i < 6; i += 1) {
+      const a = (i / 6) * Math.PI * 2;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 16, 6), darkWoodMat);
+      post.position.set(Math.cos(a) * 11, 13, Math.sin(a) * 11);
+      g.add(post);
+    }
+
+    const pavilionRoof = new THREE.Mesh(new THREE.ConeGeometry(19, 10.5, 6), terracottaMat);
+    pavilionRoof.position.y = 25.5;
+    g.add(pavilionRoof);
+
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(1.8, 8, 8), ochreMat);
+    finial.position.y = 31.2;
+    g.add(finial);
+
+    const lamp = createLanternLightNode(fxTex, nightGlowEntries, {
+      bulbRadius: 1.35,
+      haloSize: 28,
+      bulbColor: 0xffd272,
+      dayBodyColor: 0xebd9b8,
+      phase: 1.8,
+      maxHaloOpacity: 0.92,
+    });
+    lamp.position.set(0, 18.8, 0);
+    g.add(lamp);
+
+    parent.add(g);
+  }
+
+  // 9H. Cầu Bà Nanh (cầu đường bộ 3D nhiều nhịp bắc qua sông Rạng ở phía Bắc đảo)
+  {
+    const bp = toLocal(107.092637, 10.479818);
+    const bridge = new THREE.Group();
+    bridge.position.set(bp.x, 0, bp.z);
+    bridge.rotation.y = -0.16;
+
+    const spanLength = 260;
+    const segments = 9;
+    const segLen = spanLength / segments;
+    const deckMat = new THREE.MeshLambertMaterial({ color: 0xf1e7d6 });
+    const roadMat = new THREE.MeshLambertMaterial({ color: 0xe2c79e });
+    const trimMat = new THREE.MeshLambertMaterial({ color: 0xf7f2e6 });
+
+    for (let i = 0; i < segments; i += 1) {
+      const t0 = i / segments - 0.5;
+      const t1 = (i + 1) / segments - 0.5;
+      const tm = (t0 + t1) * 0.5;
+      const x = tm * spanLength;
+      const y0 = 6 + Math.cos(t0 * Math.PI) * 14;
+      const y1 = 6 + Math.cos(t1 * Math.PI) * 14;
+      const ym = (y0 + y1) * 0.5;
+
+      const segGroup = new THREE.Group();
+      segGroup.position.set(x, ym, 0);
+      segGroup.rotation.z = Math.atan2(y1 - y0, segLen);
+
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(segLen + 0.9, 3.2, 22), deckMat);
+      segGroup.add(deck);
+
+      const roadway = new THREE.Mesh(new THREE.BoxGeometry(segLen + 0.9, 0.5, 15), roadMat);
+      roadway.position.y = 1.75;
+      segGroup.add(roadway);
+
+      [-10.2, 10.2].forEach((rz) => {
+        const parapet = new THREE.Mesh(new THREE.BoxGeometry(segLen + 0.9, 2.4, 1.6), terracottaMat);
+        parapet.position.set(0, 2.8, rz);
+        segGroup.add(parapet);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(segLen + 1.0, 0.7, 2.0), trimMat);
+        cap.position.set(0, 4.2, rz);
+        segGroup.add(cap);
+      });
+
+      if (i === 2 || i === 4 || i === 6) {
+        [-9.8, 9.8].forEach((lz, sideIdx) => {
+          const pole = new THREE.Mesh(new THREE.BoxGeometry(0.85, 10, 0.85), lampPostMat);
+          pole.position.set(0, 8.2, lz);
+          segGroup.add(pole);
+
+          const lamp = createLanternLightNode(fxTex, nightGlowEntries, {
+            bulbRadius: 1.05,
+            haloSize: 22,
+            bulbColor: 0xffd06e,
+            dayBodyColor: 0xebe3d5,
+            phase: i * 0.5 + sideIdx * 0.8,
+            maxHaloOpacity: 0.9,
+          });
+          lamp.position.set(0, 13.4, lz);
+          segGroup.add(lamp);
+        });
+      }
+
+      bridge.add(segGroup);
+
+      if (i === 2 || i === 4 || i === 6) {
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(5.6, ym + 4, 17), pierMat);
+        pier.position.set(x, (ym - 4) / 2, 0);
+        bridge.add(pier);
+
+        const rMat = new THREE.MeshBasicMaterial({
+          map: archTex.rippleTex,
+          transparent: true,
+          opacity: 0.5,
+          depthWrite: false,
+        });
+        const rippleMesh = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), rMat);
+        rippleMesh.rotation.x = -Math.PI / 2;
+        rippleMesh.position.set(x, 0.35, 0);
+        rippleMesh.renderOrder = 2;
+        bridge.add(rippleMesh);
+        extraRipples.push({ mesh: rippleMesh, baseScale: 1, phase: i * 1.1 });
+      }
+    }
+
+    parent.add(bridge);
+  }
+
+  return { bobbingBoats, extraRipples };
+}
+
 // Hand-drawn ink-outlined nautical clouds drifting across the sky
 function buildClouds(parent, toLocal, cloudTextures) {
   const specs = [
@@ -2621,7 +3510,7 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
   const nightGlowEntries = [];
   const ocEoGlowEntries = [];
 
-  buildNuiNuaMassifAndSummit(
+  const elevationAtWorld = buildNuiNuaMassifAndSummit(
     worldGroup,
     toLocal,
     treeMaterials,
@@ -2630,6 +3519,36 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
     treeBillboards,
     uprightBadges,
     fxTex
+  );
+
+  buildCoastalHillsAndDunes(
+    worldGroup,
+    toLocal,
+    treeMaterials,
+    shadowMat,
+    sharedTreeGeo,
+    treeBillboards
+  );
+
+  buildVillageNeighborhoods(
+    worldGroup,
+    toLocal,
+    archTex,
+    fxTex,
+    treeMaterials,
+    shadowMat,
+    sharedTreeGeo,
+    treeBillboards,
+    nightGlowEntries
+  );
+
+  buildIslandTreeGroves(
+    worldGroup,
+    toLocal,
+    treeMaterials,
+    shadowMat,
+    sharedTreeGeo,
+    treeBillboards
   );
 
   buildNhaLonLandmark(
@@ -2673,6 +3592,21 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
     fxTex,
     nightGlowEntries
   );
+
+  const { bobbingBoats, extraRipples } = buildDiningAndCheckInLandmarks(
+    worldGroup,
+    toLocal,
+    archTex,
+    fxTex,
+    treeMaterials,
+    shadowMat,
+    sharedTreeGeo,
+    treeBillboards,
+    nightGlowEntries,
+    elevationAtWorld
+  );
+
+  const allRipples = [...ripples, ...extraRipples];
 
   const clouds = buildClouds(worldGroup, toLocal, cloudTextures);
 
@@ -2800,8 +3734,14 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
         bird.wingR.rotation.z = -flap;
       });
 
+      // 3b. Gently bobbing fishing boats & Sông Rạng fish raft
+      bobbingBoats.forEach((b) => {
+        b.group.position.y = b.baseY + Math.sin(elapsed * 1.55 + b.phase) * 0.72;
+        b.group.rotation.z = b.baseRotZ + Math.sin(elapsed * 1.15 + b.phase * 1.3) * 0.024;
+      });
+
       // 6. Water ripple rings around bridge piers & oyster rafts
-      ripples.forEach((r) => {
+      allRipples.forEach((r) => {
         const wave = 0.5 + 0.5 * Math.sin(elapsed * 1.6 + r.phase);
         const s = r.baseScale * (0.9 + wave * 0.24);
         r.mesh.scale.set(s, s, 1);
