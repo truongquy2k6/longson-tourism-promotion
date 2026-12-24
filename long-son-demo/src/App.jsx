@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { Menu, QrCode, X } from 'lucide-react';
+import { Menu, QrCode, X, ChevronLeft, ChevronRight, Compass, Maximize2 } from 'lucide-react';
 import LongSonRouteMap from './components/LongSonRouteMap';
 import BarefootTrail from './components/BarefootTrail';
 import HistoryStage from './components/HistoryStage';
 import {
+  ARCHIVE_CONTACT_SHEET,
   DAY_ITINERARY,
   HERITAGE_QUOTE,
   HORIZONTAL_GALLERY,
@@ -24,7 +25,21 @@ const NAV_LINKS = [
   { id: 'chapter-nha-lon', label: 'Nhà Lớn' },
   { id: 'chapter-be-hau', label: 'Làng bè' },
   { id: 'chapter-rung-duoc', label: 'Rừng đước' },
+  { id: 'archive-lens', label: 'Tư liệu' },
   { id: 'act-wayfinding', label: 'Đường đi' },
+];
+
+const TIDE_STOPS = [
+  { id: 'top', label: 'Đầu trang', depth: '0.8 m' },
+  { id: 'opening-essay', label: 'Cửa sông Chà Và', depth: '1.2 m' },
+  { id: 'chapter-nha-lon', label: 'Nhà Lớn 1910', depth: '1.8 m' },
+  { id: 'chapter-be-hau', label: 'Làng bè', depth: '2.6 m' },
+  { id: 'chapter-rung-duoc', label: 'Rừng đước', depth: '3.1 m' },
+  { id: 'history-timeline', label: 'Biên niên sử', depth: '2.9 m' },
+  { id: 'act-gallery', label: 'Ẩm thực bè', depth: '2.4 m' },
+  { id: 'archive-lens', label: 'Tư liệu thực địa', depth: '2.1 m' },
+  { id: 'act-sunset', label: 'Hoàng hôn', depth: '3.3 m' },
+  { id: 'act-wayfinding', label: 'Đường đi', depth: '1.6 m' },
 ];
 
 const SKY_FLOCK = [
@@ -103,6 +118,10 @@ export default function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [surveyModalOpen, setSurveyModalOpen] = useState(false);
   const [socialNotice, setSocialNotice] = useState('');
+  const [archiveItems, setArchiveItems] = useState(ARCHIVE_CONTACT_SHEET);
+  const [lightboxIdx, setLightboxIdx] = useState(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeTideId, setActiveTideId] = useState('top');
 
   const quoteWords = HERITAGE_QUOTE.split(' ');
   const activeRoute = TRAVEL_ROUTES[vehicle];
@@ -867,6 +886,106 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [surveyModalOpen]);
 
+  // Dong bo metadata anh thuc dia tu /images/archive/manifest.json neu da ton tai
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/images/archive/manifest.json')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        const list = Array.isArray(data) ? data : Array.isArray(data.items) ? data.items : [];
+        if (!list.length) return;
+        setArchiveItems((prev) =>
+          prev.map((item) => {
+            const filename = item.image.split('/').pop();
+            const match = list.find(
+              (entry) =>
+                entry.filename === filename ||
+                entry.file === filename ||
+                (typeof entry.path === 'string' && entry.path.endsWith(filename))
+            );
+            if (!match) return item;
+            return {
+              ...item,
+              era: match.era || item.era,
+              title: match.title || item.title,
+              caption: match.caption || match.description || item.caption,
+              credit:
+                match.author && match.license
+                  ? `${match.author} · ${match.license}`
+                  : match.license
+                    ? `${match.source || 'Wikimedia Commons'} · ${match.license}`
+                    : match.credit || item.credit,
+              sourceUrl: match.sourceUrl || match.source_url || match.url || item.sourceUrl,
+            };
+          })
+        );
+      })
+      .catch(() => {
+        // Giu nguyen ARCHIVE_CONTACT_SHEET mac dinh khi chua co manifest
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Cap nhat thuoc thuy trieu (scroll progress & chuong hien tai) tren desktop
+  useEffect(() => {
+    let ticking = false;
+    const updateTide = () => {
+      ticking = false;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const y = window.scrollY;
+      const progress = Math.max(0, Math.min(1, y / maxScroll));
+      setScrollProgress(progress);
+
+      let current = 'top';
+      const anchor = y + window.innerHeight * 0.36;
+      for (const stop of TIDE_STOPS) {
+        if (stop.id === 'top') continue;
+        const el = document.getElementById(stop.id);
+        if (el) {
+          const top = el.getBoundingClientRect().top + y;
+          if (anchor >= top) current = stop.id;
+        }
+      }
+      setActiveTideId(current);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateTide);
+      }
+    };
+
+    updateTide();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  // Dieu khien lightbox bang ban phim
+  useEffect(() => {
+    if (lightboxIdx === null) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setLightboxIdx(null);
+      if (event.key === 'ArrowRight') {
+        setLightboxIdx((idx) => (idx === null ? null : (idx + 1) % archiveItems.length));
+      }
+      if (event.key === 'ArrowLeft') {
+        setLightboxIdx((idx) =>
+          idx === null ? null : (idx - 1 + archiveItems.length) % archiveItems.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIdx, archiveItems.length]);
+
   const handleSocialClick = (event, item) => {
     if (!item.href || item.href === '#') {
       event.preventDefault();
@@ -877,6 +996,9 @@ export default function App() {
   };
 
   const isNavLight = isHeroOverNav || isTwilight;
+  const activeTide = TIDE_STOPS.find((s) => s.id === activeTideId) || TIDE_STOPS[0];
+  const activeArchive = lightboxIdx !== null ? archiveItems[lightboxIdx] : null;
+  const tideLevelMeters = (0.8 + scrollProgress * 2.5).toFixed(1);
 
   return (
     <div
@@ -885,6 +1007,40 @@ export default function App() {
     >
       {/* Subtle tactile paper/film grain */}
       <div className="film-grain" aria-hidden="true" />
+
+      {/* Thuoc Thuy Trieu: Scroll Progress Indicator (desktop >= 1024px) */}
+      <aside
+        className={`tide-gauge ${isNavLight ? 'is-light' : ''} ${scrollProgress > 0.04 ? 'is-active' : ''}`}
+        aria-label="Thước thủy triều điều hướng hành trình"
+      >
+        <div className="tide-gauge__readout">
+          <span className="tide-gauge__meters">{tideLevelMeters} m</span>
+          <span className="tide-gauge__chapter">{activeTide.label}</span>
+        </div>
+        <div className="tide-gauge__rail">
+          <div
+            className="tide-gauge__fill"
+            style={{ transform: `scaleY(${scrollProgress.toFixed(4)})` }}
+          />
+          {TIDE_STOPS.slice(1).map((stop, idx) => {
+            const topPct = ((idx + 0.5) / (TIDE_STOPS.length - 1)) * 100;
+            const isCurrent = activeTideId === stop.id;
+            return (
+              <button
+                key={stop.id}
+                type="button"
+                className={`tide-gauge__mark ${isCurrent ? 'is-current' : ''}`}
+                style={{ top: `${topPct}%` }}
+                onClick={() => scrollToSection(stop.id)}
+                title={`${stop.label} (${stop.depth})`}
+                aria-label={`Đi tới ${stop.label}`}
+              >
+                <span className="tide-gauge__tooltip">{stop.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </aside>
 
       {/* Top Bar: Logo Đoàn - Hội + Cụm text Long Sơn · Du lịch cộng đồng */}
       <header className={`editorial-nav ${isNavLight ? 'is-light' : ''} ${isScrolled ? 'is-scrolled' : ''}`}>
@@ -1157,6 +1313,23 @@ export default function App() {
                   <figcaption>{chapter.imageCaption}</figcaption>
                 </figure>
               ))}
+
+              {/* Floating tactile archival Polaroid inset print synced to active chapter */}
+              {STORY_CHAPTERS.map((chapter, idx) => (
+                chapter.insetImage ? (
+                  <figure
+                    key={`inset-${chapter.id}`}
+                    className={`story-inset-polaroid story-inset-polaroid--${idx} ${
+                      activeChapterIdx === idx ? 'is-active' : ''
+                    }`}
+                    aria-hidden={activeChapterIdx !== idx}
+                  >
+                    <div className="story-inset-polaroid__tape" aria-hidden="true" />
+                    <img src={chapter.insetImage} alt={chapter.insetCaption || chapter.title} />
+                    <figcaption>{chapter.insetCaption}</figcaption>
+                  </figure>
+                ) : null
+              ))}
             </div>
           </div>
 
@@ -1261,6 +1434,63 @@ export default function App() {
           </div>
           {/* Feathered warm-paper floor rising smoothly into Act 2 */}
           <div className="hero-paper-rise" aria-hidden="true" />
+        </div>
+      </section>
+
+      {/* ACT 4B: ONG KINH TU LIEU THUC DIA (ARCHIVAL CONTACT SHEET & LIGHTBOX) */}
+      <section
+        id="archive-lens"
+        className="archive-lens-section"
+        aria-label="Ống kính tư liệu thực địa xã đảo Long Sơn"
+      >
+        <div className="archive-lens-inner">
+          <div className="archive-lens-header">
+            <div>
+              <span className="chapter-time">Ống kính tư liệu thực địa</span>
+              <h2 className="archive-lens-title">Sáu khung hình lưu giữ hồn đất đảo</h2>
+            </div>
+            <p className="archive-lens-sub">
+              Tuyển chọn ảnh tư liệu thực địa về khảo cổ Óc Eo, ghe gỗ Nam Bộ, Nhà Lớn,
+              làng bè Chà Và và hệ sinh thái rừng ngập mặn. Nhấp từng khung phim để xem lớn và đọc chú thích nguồn.
+            </p>
+          </div>
+
+          <div className="archive-contact-grid">
+            {archiveItems.map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                className="archive-frame-card"
+                onClick={() => setLightboxIdx(idx)}
+                aria-label={`Xem ảnh tư liệu: ${item.title}`}
+              >
+                <div className="archive-frame-card__head">
+                  <span className="archive-frame-card__code">{item.frame}</span>
+                  <span className="archive-frame-card__era">{item.era}</span>
+                </div>
+                <div className="archive-frame-card__media">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    loading="lazy"
+                    onError={(event) => {
+                      if (item.fallbackImage && !event.currentTarget.dataset.fallback) {
+                        event.currentTarget.dataset.fallback = '1';
+                        event.currentTarget.src = item.fallbackImage;
+                      }
+                    }}
+                  />
+                  <span className="archive-frame-card__zoom" aria-hidden="true">
+                    <Maximize2 size={14} strokeWidth={1.8} />
+                  </span>
+                </div>
+                <div className="archive-frame-card__body">
+                  <h3>{item.title}</h3>
+                  <p>{item.credit}</p>
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -1410,7 +1640,7 @@ export default function App() {
 
                 <div className="dossier-links">
                   <a href={`/ban-do/#dia-diem/${activeSpot.mapSlug}`} className="dossier-maps-link">
-                    <span>Xem trên bản đồ số</span>
+                    <span>Xem trên Sa bàn số 3D</span>
                     <span aria-hidden="true">→</span>
                   </a>
                   <a
@@ -1425,6 +1655,25 @@ export default function App() {
                 </div>
               </div>
             </aside>
+          </div>
+
+          {/* Sa Ban So 3D Preview Callout */}
+          <div className="diorama-callout atlas-reveal">
+            <div className="diorama-callout__badge">
+              <Compass size={16} strokeWidth={1.7} aria-hidden="true" />
+              <span>Trải nghiệm tương tác mới</span>
+            </div>
+            <div className="diorama-callout__text">
+              <h3>Sa bàn số 3D &amp; Ánh sáng hoàng hôn Chà Và</h3>
+              <p>
+                Xoay 360° quanh mô hình Nhà Lớn, Giồng Lớn, làng bè nổi, núi Nứa, rừng đước
+                có đàn cò bay và cầu Chà Và lên đèn lúc chiều buông.
+              </p>
+            </div>
+            <a href="/ban-do/" className="diorama-callout__cta">
+              <span>Mở Sa bàn số 3D</span>
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
 
           <div className="print-timetable atlas-reveal">
@@ -1550,6 +1799,10 @@ export default function App() {
                   Thực đơn nhà bè
                 </button>
                 <span aria-hidden="true">·</span>
+                <button type="button" onClick={() => scrollToSection('archive-lens')}>
+                  Tư liệu thực địa
+                </button>
+                <span aria-hidden="true">·</span>
                 <button type="button" onClick={() => scrollToSection('act-sunset')}>
                   Hoàng hôn
                 </button>
@@ -1558,7 +1811,7 @@ export default function App() {
               <div className="monograph-actions">
                 <div className="monograph-action-group">
                   <a href="/ban-do/" className="monograph-primary-link">
-                    <span>Mở bản đồ số Long Sơn</span>
+                    <span>Khám phá Sa bàn số 3D &amp; Hoàng hôn</span>
                     <span aria-hidden="true">→</span>
                   </a>
                   {/* Diem den: cau Cha Va, cua ngo vao dao (toa do OpenStreetMap way 241414214) */}
@@ -1647,6 +1900,88 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {activeArchive && (
+        <div
+          className="archive-lightbox-backdrop"
+          onClick={() => setLightboxIdx(null)}
+          role="presentation"
+          data-lenis-prevent
+        >
+          <div
+            className="archive-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="archiveLightboxTitle"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="archive-lightbox__close"
+              onClick={() => setLightboxIdx(null)}
+              aria-label="Đóng ảnh tư liệu"
+            >
+              <X size={20} strokeWidth={1.8} />
+            </button>
+
+            <div className="archive-lightbox__media">
+              <img
+                src={activeArchive.image}
+                alt={activeArchive.title}
+                onError={(event) => {
+                  if (activeArchive.fallbackImage && !event.currentTarget.dataset.fallback) {
+                    event.currentTarget.dataset.fallback = '1';
+                    event.currentTarget.src = activeArchive.fallbackImage;
+                  }
+                }}
+              />
+            </div>
+
+            <div className="archive-lightbox__meta">
+              <div className="archive-lightbox__tags">
+                <span>{activeArchive.frame}</span>
+                <span>·</span>
+                <span>{activeArchive.era}</span>
+              </div>
+              <h2 id="archiveLightboxTitle">{activeArchive.title}</h2>
+              <p className="archive-lightbox__caption">{activeArchive.caption}</p>
+              <div className="archive-lightbox__credit">
+                {activeArchive.sourceUrl ? (
+                  <a href={activeArchive.sourceUrl} target="_blank" rel="noopener noreferrer">
+                    Nguồn: {activeArchive.credit} ↗
+                  </a>
+                ) : (
+                  <span>Nguồn: {activeArchive.credit}</span>
+                )}
+              </div>
+
+              <div className="archive-lightbox__nav">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxIdx((idx) => (idx - 1 + archiveItems.length) % archiveItems.length)
+                  }
+                  aria-label="Ảnh trước"
+                >
+                  <ChevronLeft size={18} />
+                  <span>Trước</span>
+                </button>
+                <span className="archive-lightbox__counter">
+                  {String(lightboxIdx + 1).padStart(2, '0')} / {String(archiveItems.length).padStart(2, '0')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx((idx) => (idx + 1) % archiveItems.length)}
+                  aria-label="Ảnh sau"
+                >
+                  <span>Sau</span>
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {surveyModalOpen && (
         <div

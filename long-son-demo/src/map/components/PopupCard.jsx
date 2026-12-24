@@ -1,5 +1,15 @@
-import { Check, ChevronRight, Compass, Navigation, Plus, X } from 'lucide-react';
+import { BookOpen, Check, MapPin, Navigation, Plus, RotateCw, X } from 'lucide-react';
 import { getCategoryMeta } from './CategoryIcon';
+
+// Curated archival fallback photography keyed by destination slug for richer field-note cards
+const ARCHIVE_PHOTO_FALLBACKS = {
+  'nha-lon-long-son': '/images/nha-lon.jpg',
+  'di-chi-giong-lon': '/images/archive/oc-eo-tu-lieu.jpg',
+  'lang-be-song-cha-va': '/images/be-hau.jpg',
+  'nui-nua': '/images/nha-lon-gate.jpg',
+  'rung-duoc-ngap-man': '/images/rung-duoc.jpg',
+  'cau-cha-va': '/images/sunset-rafts.jpg',
+};
 
 export default function PopupCard({
   item,
@@ -8,70 +18,99 @@ export default function PopupCard({
   onClose,
   onOpenArticle,
   onToggleItinerary,
+  onOrbit360,
 }) {
   if (!item) return null;
   const meta = getCategoryMeta(item.category);
   const inItinerary = itineraryIndex >= 0;
-  const formattedIndex = indexNumber ? String(indexNumber).padStart(2, '0') : null;
+  const formattedIndex = indexNumber ? String(indexNumber).padStart(2, '0') : '01';
+  const coverSrc =
+    item.coverImage && item.coverImage !== '/covers/longson-default.svg'
+      ? item.coverImage
+      : ARCHIVE_PHOTO_FALLBACKS[item.id] || item.coverImage || '/covers/longson-default.svg';
   const timeNote = item.bestTime || item.openingHours || item.address;
 
   return (
-    <aside className="popup-card" aria-label={`Tóm tắt ${item.name}`}>
-      <div className="popup-card__top">
-        <span className="popup-card__eyebrow">
-          {formattedIndex ? `${formattedIndex} · ` : ''}
-          {item.categoryLabel || meta.label}
+    <aside
+      className="fieldnote-card"
+      style={{ '--card-accent': meta.color }}
+      aria-label={`Phiếu tư liệu ${item.name}`}
+    >
+      <div className="fieldnote-card__media">
+        <img
+          src={coverSrc}
+          alt={item.name}
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = '/covers/longson-default.svg';
+          }}
+        />
+        <span className="fieldnote-card__ribbon">
+          {formattedIndex} · {item.categoryLabel || meta.label}
         </span>
         <button
           type="button"
-          className="popup-card__close"
+          className="fieldnote-card__close"
           onClick={onClose}
-          aria-label="Đóng thẻ tóm tắt"
+          aria-label="Đóng phiếu tư liệu"
         >
-          <X size={15} strokeWidth={1.9} />
+          <X size={14} strokeWidth={2.2} />
         </button>
       </div>
 
-      <h2 className="popup-card__title">{item.name}</h2>
-
-      <p className="popup-card__desc">{item.shortDesc}</p>
-
-      <div className="popup-card__quote">
-        <span className="popup-card__quote-main">{timeNote}</span>
-        <span className="popup-card__quote-sub">
-          <Navigation size={11} strokeWidth={2} />
-          <span>
-            {item.distanceLabel} · {item.readingTime}
-          </span>
-        </span>
-      </div>
-
-      <div className="popup-card__actions">
-        <button
-          type="button"
-          className="popup-card__explore-btn"
-          onClick={() => onOpenArticle(item.id)}
-        >
-          <span className="popup-card__explore-left">
-            <span className="popup-card__compass-icon" aria-hidden="true">
-              <Compass size={15} strokeWidth={1.7} />
+      <div className="fieldnote-card__body">
+        <div className="fieldnote-card__coords">
+          <span className="fieldnote-card__coord-pill">
+            <MapPin size={11} strokeWidth={2.1} />
+            <span>
+              {Number(item.lat).toFixed(4)}°N, {Number(item.lng).toFixed(4)}°E
             </span>
-            <span className="popup-card__explore-text">Khám phá</span>
           </span>
-          <span className="popup-card__explore-arrow" aria-hidden="true">
-            <ChevronRight size={15} strokeWidth={1.9} />
+          <span className="fieldnote-card__dist">
+            <Navigation size={10} strokeWidth={2.1} />
+            <span>{item.distanceLabel}</span>
           </span>
-        </button>
+        </div>
 
-        <button
-          type="button"
-          className={`btn-route-toggle ${inItinerary ? 'is-added' : ''}`}
-          onClick={() => onToggleItinerary(item.id)}
-          title={inItinerary ? 'Bỏ khỏi lịch trình' : 'Thêm vào lịch trình'}
-        >
-          {inItinerary ? <Check size={14} /> : <Plus size={14} />}
-          <span>{inItinerary ? `Chặng ${itineraryIndex + 1}` : 'Lịch trình'}</span>
-        </button>
+        <h2 className="fieldnote-card__title">{item.name}</h2>
+        <p className="fieldnote-card__desc">{item.shortDesc}</p>
+
+        {timeNote && (
+          <p className="fieldnote-card__note">
+            <span>{timeNote}</span>
+          </p>
+        )}
+
+        <div className="fieldnote-card__actions">
+          <button
+            type="button"
+            className="fieldnote-btn fieldnote-btn--primary"
+            onClick={() => onOpenArticle(item.id)}
+          >
+            <BookOpen size={14} strokeWidth={1.9} />
+            <span>Đọc hồ sơ chi tiết</span>
+          </button>
+
+          <button
+            type="button"
+            className="fieldnote-btn fieldnote-btn--orbit"
+            onClick={() => onOrbit360?.(item)}
+            title="Xoay camera 360° quanh mô hình 3D"
+          >
+            <RotateCw size={13} strokeWidth={2} />
+            <span>Orbit 360°</span>
+          </button>
+
+          <button
+            type="button"
+            className={`fieldnote-btn fieldnote-btn--route ${inItinerary ? 'is-added' : ''}`}
+            onClick={() => onToggleItinerary(item.id)}
+            title={inItinerary ? 'Bỏ khỏi lịch trình' : 'Thêm vào lịch trình'}
+          >
+            {inItinerary ? <Check size={14} /> : <Plus size={14} />}
+            <span>{inItinerary ? `Chặng ${itineraryIndex + 1}` : 'Thêm lịch trình'}</span>
+          </button>
+        </div>
       </div>
     </aside>
   );

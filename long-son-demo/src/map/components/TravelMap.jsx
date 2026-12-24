@@ -6,6 +6,7 @@ import {
   BOUNDARY_URL,
   MAP_HOME_BOUNDS,
   MAP_MAX_BOUNDS,
+  applyMapTimeOfDayTheme,
   buildEditorialMapStyle,
 } from '../styles/mapTheme';
 import { buildItineraryArcData } from '../services/itineraryStore';
@@ -16,8 +17,8 @@ import { getCategoryMeta } from './CategoryIcon';
 let pmtilesProtocolRegistered = false;
 
 // Duoi muc zoom nay chi hien nhan cua ghim dang chon/trong lich trinh/dang hover (tranh chong nhan).
-const OVERVIEW_ZOOM = 14.2;
-const HOME_PADDING = { top: 128, right: 64, bottom: 64, left: 64 };
+const OVERVIEW_ZOOM = 14.3;
+const HOME_PADDING = { top: 102, right: 36, bottom: 54, left: 36 };
 
 // Icon lucide (Landmark, Fish, Trees, Sunset) ve truc tiep trong ghim DOM.
 const CATEGORY_SVG_PATHS = {
@@ -39,7 +40,7 @@ function escapeHtml(text) {
     .replace(/"/g, '&quot;');
 }
 
-// Procedural canvas water wave & stipple pattern for antique nautical chart feel
+// Procedural canvas water wave & stipple pattern for coastal diorama texture
 function createWaterStippleImage() {
   const size = 96;
   const canvas = document.createElement('canvas');
@@ -49,8 +50,6 @@ function createWaterStippleImage() {
   if (!ctx) return null;
 
   ctx.clearRect(0, 0, size, size);
-
-  // Subtle nautical wave curves
   ctx.strokeStyle = 'rgba(72, 116, 120, 0.16)';
   ctx.lineWidth = 1.1;
   ctx.lineCap = 'round';
@@ -67,8 +66,7 @@ function createWaterStippleImage() {
   drawWave(54, 46, 28);
   drawWave(18, 74, 24);
 
-  // Soft white shimmer highlight under waves
-  ctx.strokeStyle = 'rgba(250, 248, 242, 0.25)';
+  ctx.strokeStyle = 'rgba(250, 248, 242, 0.26)';
   ctx.beginPath();
   ctx.moveTo(12, 24.5);
   ctx.lineTo(34, 24.5);
@@ -76,7 +74,6 @@ function createWaterStippleImage() {
   ctx.lineTo(80, 48.5);
   ctx.stroke();
 
-  // Fine antique chart stipple dots
   ctx.fillStyle = 'rgba(70, 112, 116, 0.12)';
   [
     [44, 16],
@@ -94,7 +91,7 @@ function createWaterStippleImage() {
   return ctx.getImageData(0, 0, size, size);
 }
 
-// Build smooth elliptical topographic contour rings around Nui Nua for 2D/3D nautical chart
+// Elliptical topographic contour rings around Nui Nua + island diorama labels
 function buildNuiNuaCartographyGeoJSON() {
   const cx = 107.090508;
   const cy = 10.455012;
@@ -103,7 +100,8 @@ function buildNuiNuaCartographyGeoJSON() {
     const steps = 40;
     for (let i = 0; i <= steps; i += 1) {
       const a = (i / steps) * Math.PI * 2;
-      const w = 1 + wobbleAmp * Math.sin(a * 3 + seed) + wobbleAmp * 0.6 * Math.cos(a * 5 - seed);
+      const w =
+        1 + wobbleAmp * Math.sin(a * 3 + seed) + wobbleAmp * 0.6 * Math.cos(a * 5 - seed);
       pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]);
     }
     return pts;
@@ -116,17 +114,17 @@ function buildNuiNuaCartographyGeoJSON() {
         {
           type: 'Feature',
           properties: { tier: 'outer' },
-          geometry: { type: 'Polygon', coordinates: [makeRing(0.0052, 0.0072, 0.06, 0.5)] },
+          geometry: { type: 'Polygon', coordinates: [makeRing(0.0056, 0.0076, 0.06, 0.5)] },
         },
         {
           type: 'Feature',
           properties: { tier: 'mid' },
-          geometry: { type: 'Polygon', coordinates: [makeRing(0.0036, 0.005, 0.05, 1.1)] },
+          geometry: { type: 'Polygon', coordinates: [makeRing(0.0038, 0.0052, 0.05, 1.1)] },
         },
         {
           type: 'Feature',
           properties: { tier: 'inner' },
-          geometry: { type: 'Polygon', coordinates: [makeRing(0.002, 0.0028, 0.04, 1.9)] },
+          geometry: { type: 'Polygon', coordinates: [makeRing(0.0021, 0.0029, 0.04, 1.9)] },
         },
       ],
     },
@@ -155,7 +153,7 @@ function buildNuiNuaCartographyGeoJSON() {
         },
         {
           type: 'Feature',
-          properties: { title: '▲ Đỉnh Núi Nứa · 183m', kind: 'peak' },
+          properties: { title: '▲ Núi Nứa (Bà Trao) · 183m', kind: 'peak' },
           geometry: { type: 'Point', coordinates: [107.0905, 10.4552] },
         },
       ],
@@ -195,28 +193,68 @@ function createMarkerNode(item, isSelected, indexNumber) {
   return wrapper;
 }
 
-// Floating 3D Shield Photo Plaque anchored above selected destination in Explore mode
-function createFloatingPlaqueNode(item, indexNumber, onOpen) {
+// Original Signature Editorial Brass-Pin & Archival Postcard Flag floating above selected 3D landmark
+const ARCHIVE_PHOTO_FALLBACKS = {
+  'nha-lon-long-son': '/images/archive/nha-lon-tu-lieu.jpg',
+  'di-chi-giong-lon': '/images/archive/oc-eo-tu-lieu.jpg',
+  'lang-be-song-cha-va': '/images/archive/lang-be-tu-lieu.jpg',
+  'nui-nua': '/images/archive/dao-long-son-tu-lieu.jpg',
+  'rung-duoc-ngap-man': '/images/archive/rung-duoc-tu-lieu.jpg',
+  'cau-cha-va': '/images/archive/dao-long-son-tu-lieu.jpg',
+  'cau-ba-nanh': '/images/archive/rung-duoc-tu-lieu.jpg',
+  'rach-gia': '/images/mangrove-roots.jpg',
+  'lang-be-ben-da': '/images/archive/ghe-bau-tu-lieu.jpg',
+  'cau-go-gang': '/images/archive/dao-long-son-tu-lieu.jpg',
+  'bun-rieu-6-tong': '/images/oyster-dish.jpg',
+  'son-thuy-ngu-quan': '/images/be-hau.jpg',
+  'oc-ben': '/images/oyster-dish.jpg',
+  'lang-be-go-gang': '/images/archive/lang-be-tu-lieu.jpg',
+  'be-ca-nam-thang': '/images/archive/ghe-bau-tu-lieu.jpg',
+  'long-son-co-tu': '/images/nha-lon-gate.jpg',
+  'dinh-long-son': '/images/archive/nha-lon-tu-lieu.jpg',
+  'den-tho-liet-si-long-son': '/images/nha-lon.jpg',
+};
+
+function createPostcardFlagNode(item, indexNumber, onOpen, onOrbit) {
   const meta = getCategoryMeta(item.category);
   const formattedIndex = String(indexNumber).padStart(2, '0');
   const kicker = `${formattedIndex} · ${item.categoryLabel || meta.label}`;
+  const thumbSrc =
+    item.coverImage && item.coverImage !== '/covers/longson-default.svg'
+      ? item.coverImage
+      : ARCHIVE_PHOTO_FALLBACKS[item.id] || '/covers/longson-default.svg';
 
   const el = document.createElement('div');
-  el.className = 'nautical-plaque';
+  el.className = 'brass-flag';
+  el.style.setProperty('--flag-color', meta.color);
   el.innerHTML = `
-    <button type="button" class="nautical-plaque__trigger" aria-label="Khám phá chi tiết ${escapeHtml(item.name)}">
-      <div class="nautical-plaque__shield">
-        <div class="nautical-plaque__shield-inner">
-          <img src="${escapeHtml(item.coverImage || '/covers/longson-default.svg')}" alt="${escapeHtml(item.name)}" />
+    <div class="brass-flag__card">
+      <span class="brass-flag__ribbon" aria-hidden="true"></span>
+      <span class="brass-flag__rivet" aria-hidden="true"></span>
+      <div class="brass-flag__body">
+        <button type="button" class="brass-flag__thumb-btn" aria-label="Đọc hồ sơ ${escapeHtml(item.name)}">
+          <img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(item.name)}" />
+        </button>
+        <div class="brass-flag__meta">
+          <span class="brass-flag__kicker">${escapeHtml(kicker)}</span>
+          <strong class="brass-flag__title">${escapeHtml(item.name)}</strong>
+          <div class="brass-flag__actions">
+            <button type="button" class="brass-flag__btn brass-flag__btn--orbit" aria-label="Xoay 360 độ quanh ${escapeHtml(item.name)}">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+              </svg>
+              <span>Xoay 360°</span>
+            </button>
+            <button type="button" class="brass-flag__btn brass-flag__btn--open" aria-label="Mở hồ sơ ${escapeHtml(item.name)}">
+              <span>Hồ sơ →</span>
+            </button>
+          </div>
         </div>
       </div>
-      <div class="nautical-plaque__banner">
-        <span class="nautical-plaque__kicker">${escapeHtml(kicker)}</span>
-        <strong class="nautical-plaque__title">${escapeHtml(item.name)}</strong>
-      </div>
-      <span class="nautical-plaque__cta">KHÁM PHÁ</span>
-      <span class="nautical-plaque__stem" aria-hidden="true"></span>
-    </button>
+    </div>
+    <span class="brass-flag__stem" aria-hidden="true">
+      <span class="brass-flag__tip"></span>
+    </span>
   `;
 
   const img = el.querySelector('img');
@@ -226,11 +264,19 @@ function createFloatingPlaqueNode(item, indexNumber, onOpen) {
     });
   }
 
-  const btn = el.querySelector('.nautical-plaque__trigger');
-  if (btn) {
+  const openTriggers = el.querySelectorAll('.brass-flag__thumb-btn, .brass-flag__btn--open');
+  openTriggers.forEach((btn) => {
     btn.addEventListener('click', (event) => {
       event.stopPropagation();
       if (onOpen) onOpen(item.id);
+    });
+  });
+
+  const orbitBtn = el.querySelector('.brass-flag__btn--orbit');
+  if (orbitBtn) {
+    orbitBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (onOrbit) onOrbit(item);
     });
   }
 
@@ -298,6 +344,9 @@ export default function TravelMap({
   selectedId,
   mode,
   is3D = true,
+  timeOfDay = 'day',
+  orbitSignal = 0,
+  onTriggerOrbit,
   onToggle3D,
   onOpenArticle,
   draftCoords,
@@ -310,28 +359,40 @@ export default function TravelMap({
   const mapRef = useRef(null);
   const layer3dRef = useRef(null);
   const markersRef = useRef([]);
-  const plaqueMarkerRef = useRef(null);
+  const flagMarkerRef = useRef(null);
   const draftMarkerRef = useRef(null);
+  const orbitRafRef = useRef(null);
   const modeRef = useRef(mode);
   const is3DRef = useRef(is3D);
+  const timeOfDayRef = useRef(timeOfDay);
   const itineraryItemsRef = useRef(itineraryItems);
   const onPickRef = useRef(onPickLocation);
   const onSelectRef = useRef(onSelectMarker);
   const onOpenArticleRef = useRef(onOpenArticle);
+  const onTriggerOrbitRef = useRef(onTriggerOrbit);
 
   const [currentZoom, setCurrentZoom] = useState(13);
   const [bearing, setBearing] = useState(-14);
   const [pitch, setPitch] = useState(is3D ? 48 : 0);
-  const [legendOpen, setLegendOpen] = useState(true);
+  const [legendOpen, setLegendOpen] = useState(false);
 
   modeRef.current = mode;
   is3DRef.current = is3D;
+  timeOfDayRef.current = timeOfDay;
   itineraryItemsRef.current = itineraryItems;
   onPickRef.current = onPickLocation;
   onSelectRef.current = onSelectMarker;
   onOpenArticleRef.current = onOpenArticle;
+  onTriggerOrbitRef.current = onTriggerOrbit;
 
   const masterList = allDestinations?.length ? allDestinations : destinations;
+
+  const cancelOrbit = () => {
+    if (orbitRafRef.current) {
+      window.cancelAnimationFrame(orbitRafRef.current);
+      orbitRafRef.current = null;
+    }
+  };
 
   const clusteredEntries = useMemo(() => {
     const preserveIds = new Set(itineraryItems.map((i) => i.id));
@@ -360,12 +421,12 @@ export default function TravelMap({
       bounds: MAP_HOME_BOUNDS,
       fitBoundsOptions: {
         padding: HOME_PADDING,
-        pitch: initial3D ? 48 : 0,
-        bearing: initial3D ? -14 : 0,
+        pitch: initial3D ? 58 : 0,
+        bearing: initial3D ? -16 : 0,
       },
-      minZoom: 11.5,
+      minZoom: 12.1,
       maxZoom: 17.5,
-      maxPitch: 66,
+      maxPitch: 68,
       dragRotate: true,
       pitchWithRotate: true,
       antialias: true,
@@ -377,15 +438,12 @@ export default function TravelMap({
     setBearing(map.getBearing());
     setPitch(map.getPitch());
 
-    map.on('zoomend', () => {
-      setCurrentZoom(map.getZoom());
-    });
-    map.on('rotate', () => {
-      setBearing(map.getBearing());
-    });
-    map.on('pitch', () => {
-      setPitch(map.getPitch());
-    });
+    map.on('zoomend', () => setCurrentZoom(map.getZoom()));
+    map.on('rotate', () => setBearing(map.getBearing()));
+    map.on('pitch', () => setPitch(map.getPitch()));
+    map.on('dragstart', cancelOrbit);
+    map.on('wheel', cancelOrbit);
+    map.on('touchstart', cancelOrbit);
 
     map.addControl(
       new maplibregl.AttributionControl({ compact: true }),
@@ -393,7 +451,7 @@ export default function TravelMap({
     );
 
     map.on('load', () => {
-      // 1. Procedural canvas water wave & stipple pattern overlay on water
+      // 1. Procedural water wave & stipple pattern overlay
       const waterImg = createWaterStippleImage();
       if (waterImg && !map.hasImage('nautical-water-stipple')) {
         map.addImage('nautical-water-stipple', waterImg);
@@ -410,14 +468,14 @@ export default function TravelMap({
             'source-layer': 'water',
             paint: {
               'fill-pattern': 'nautical-water-stipple',
-              'fill-opacity': 0.75,
+              'fill-opacity': 0.76,
             },
           },
           afterWaterId
         );
       }
 
-      // 2. Nautical topographic contours on Nui Nua + chart sea/island labels
+      // 2. Topographic contours on Nui Nua + island diorama labels
       const cartography = buildNuiNuaCartographyGeoJSON();
       const defaultFont =
         map.getStyle()?.layers?.find((l) => l.layout?.['text-font'])?.layout['text-font'] || [
@@ -460,10 +518,10 @@ export default function TravelMap({
             type: 'line',
             source: 'nui-nua-contours',
             paint: {
-              'line-color': '#7A9B68',
-              'line-width': 1.1,
+              'line-color': '#6F925D',
+              'line-width': 1.15,
               'line-dasharray': [3, 2.5],
-              'line-opacity': 0.52,
+              'line-opacity': 0.56,
             },
           },
           firstRoadId
@@ -486,23 +544,23 @@ export default function TravelMap({
               'match',
               ['get', 'kind'],
               'sea',
-              16,
+              15.5,
               'island',
               13,
               'river',
-              13.5,
-              'subisland',
               13,
+              'subisland',
+              12.5,
               11,
             ],
             'text-letter-spacing': [
               'match',
               ['get', 'kind'],
               'island',
-              0.22,
+              0.2,
               'sea',
-              0.06,
-              0.04,
+              0.05,
+              0.03,
             ],
             'text-allow-overlap': false,
           },
@@ -511,12 +569,12 @@ export default function TravelMap({
               'match',
               ['get', 'kind'],
               'sea',
-              '#3E676B',
+              '#345D61',
               'river',
-              '#3E676B',
+              '#345D61',
               'peak',
-              '#48633E',
-              '#4A4134',
+              '#415C37',
+              '#463D31',
             ],
             'text-halo-color': [
               'match',
@@ -528,12 +586,12 @@ export default function TravelMap({
               'rgba(244, 236, 224, 0.9)',
             ],
             'text-halo-width': 1.6,
-            'text-opacity': 0.86,
+            'text-opacity': 0.88,
           },
         });
       }
 
-      // 3. Ranh gioi xa Long Son (OSM): lam mo nhe phan ngoai + duong vien hai do net dut
+      // 3. Ranh gioi xa Long Son (OSM)
       fetch(BOUNDARY_URL)
         .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
         .then((boundary) => {
@@ -564,7 +622,7 @@ export default function TravelMap({
               id: 'commune-mask-fill',
               type: 'fill',
               source: 'commune-mask',
-              paint: { 'fill-color': '#F4ECE0', 'fill-opacity': 0.44 },
+              paint: { 'fill-color': '#D8DDD2', 'fill-opacity': 0.72 },
             },
             beforeId
           );
@@ -576,13 +634,14 @@ export default function TravelMap({
               source: 'commune-boundary',
               paint: {
                 'line-color': '#9C4E35',
-                'line-width': 1.4,
-                'line-dasharray': [3, 3],
-                'line-opacity': 0.52,
+                'line-width': 2.1,
+                'line-dasharray': [4, 2.5],
+                'line-opacity': 0.72,
               },
             },
             beforeId
           );
+          applyMapTimeOfDayTheme(map, timeOfDayRef.current);
         })
         .catch((error) => console.warn('Không tải được ranh giới xã:', error.message));
 
@@ -605,10 +664,7 @@ export default function TravelMap({
         id: 'itinerary-route-casing',
         type: 'line',
         source: 'itinerary-route',
-        layout: {
-          'line-join': 'round',
-          'line-cap': 'round',
-        },
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-color': '#F5F1E8',
           'line-width': 4.5,
@@ -620,10 +676,7 @@ export default function TravelMap({
         id: 'itinerary-route-line',
         type: 'line',
         source: 'itinerary-route',
-        layout: {
-          'line-join': 'round',
-          'line-cap': 'round',
-        },
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-color': '#9C422B',
           'line-width': 2.2,
@@ -651,14 +704,17 @@ export default function TravelMap({
         },
       });
 
-      // 5. Storybook 3D layer
-      const custom3D = createLongSon3DLayer();
+      // 5. Upgraded Living 3D Island Diorama Layer
+      const custom3D = createLongSon3DLayer(timeOfDayRef.current);
       custom3D.setVisible(is3DRef.current && modeRef.current === 'explore');
       layer3dRef.current = custom3D;
       map.addLayer(custom3D);
+
+      applyMapTimeOfDayTheme(map, timeOfDayRef.current);
     });
 
     map.on('click', (event) => {
+      cancelOrbit();
       if (modeRef.current === 'admin' && onPickRef.current) {
         onPickRef.current({
           lat: Number(event.lngLat.lat.toFixed(6)),
@@ -670,11 +726,12 @@ export default function TravelMap({
     mapRef.current = map;
 
     return () => {
+      cancelOrbit();
       markersRef.current.forEach(({ marker }) => marker.remove());
       markersRef.current = [];
-      if (plaqueMarkerRef.current) {
-        plaqueMarkerRef.current.remove();
-        plaqueMarkerRef.current = null;
+      if (flagMarkerRef.current) {
+        flagMarkerRef.current.remove();
+        flagMarkerRef.current = null;
       }
       if (draftMarkerRef.current) {
         draftMarkerRef.current.remove();
@@ -686,16 +743,26 @@ export default function TravelMap({
     };
   }, []);
 
+  // Dynamically sync Time-of-Day atmosphere to MapLibre base theme & Three.js lighting rig
+  useEffect(() => {
+    const map = mapRef.current;
+    if (map) {
+      applyMapTimeOfDayTheme(map, timeOfDay);
+    }
+    layer3dRef.current?.setTimeOfDay(timeOfDay);
+  }, [timeOfDay]);
+
   // Update cursor style and 3D camera pitch when switching between Explore 3D/2D and Admin mode
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    cancelOrbit();
     map.getCanvas().style.cursor = mode === 'admin' ? 'crosshair' : '';
     const active3D = is3D && mode === 'explore';
     layer3dRef.current?.setVisible(active3D);
     map.easeTo({
-      pitch: active3D ? 52 : 0,
-      bearing: active3D ? -14 : 0,
+      pitch: active3D ? 58 : 0,
+      bearing: active3D ? -16 : 0,
       duration: 650,
     });
   }, [mode, is3D]);
@@ -704,19 +771,81 @@ export default function TravelMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !recenterSignal) return;
+    cancelOrbit();
     const active3D = is3DRef.current && modeRef.current === 'explore';
     map.fitBounds(MAP_HOME_BOUNDS, {
       padding: HOME_PADDING,
-      pitch: active3D ? 48 : 0,
-      bearing: active3D ? -14 : 0,
+      pitch: active3D ? 58 : 0,
+      bearing: active3D ? -16 : 0,
       duration: 780,
     });
   }, [recenterSignal]);
+
+  // Smooth 360° camera orbit around selected landmark (or island center)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !orbitSignal || modeRef.current !== 'explore') return;
+    cancelOrbit();
+
+    const target =
+      (selectedId &&
+        (masterList.find((d) => d.id === selectedId) ||
+          destinations.find((d) => d.id === selectedId))) ||
+      null;
+
+    if (!is3DRef.current) {
+      layer3dRef.current?.setVisible(true);
+    }
+
+    const center = target ? [target.lng, target.lat] : [107.096, 10.455];
+    const startBearing = map.getBearing();
+    const targetPitch = target ? 58 : 50;
+    const targetZoom = target ? Math.max(map.getZoom(), 15.25) : 13.4;
+
+    map.easeTo({
+      center,
+      pitch: targetPitch,
+      zoom: targetZoom,
+      offset: target ? [48, 52] : [0, 0],
+      duration: 420,
+    });
+
+    const durationMs = 5200;
+    const startTs = performance.now() + 420;
+
+    const step = (now) => {
+      if (!mapRef.current || modeRef.current !== 'explore') {
+        orbitRafRef.current = null;
+        return;
+      }
+      if (now < startTs) {
+        orbitRafRef.current = window.requestAnimationFrame(step);
+        return;
+      }
+      const p = Math.min(1, (now - startTs) / durationMs);
+      const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      mapRef.current.jumpTo({
+        center,
+        zoom: targetZoom,
+        pitch: targetPitch,
+        bearing: startBearing + eased * 360,
+        offset: target ? [48, 52] : [0, 0],
+      });
+      if (p < 1) {
+        orbitRafRef.current = window.requestAnimationFrame(step);
+      } else {
+        orbitRafRef.current = null;
+      }
+    };
+
+    orbitRafRef.current = window.requestAnimationFrame(step);
+  }, [orbitSignal]);
 
   // Fly camera to selected destination
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !selectedId) return;
+    cancelOrbit();
     const idx = masterList.findIndex((d) => d.id === selectedId);
     const found = idx >= 0 ? masterList[idx] : destinations.find((d) => d.id === selectedId);
     if (!found) return;
@@ -732,16 +861,16 @@ export default function TravelMap({
       map.flyTo({
         center: [found.lng, found.lat],
         zoom: Math.max(map.getZoom(), active3D ? 15.15 : 14.6),
-        pitch: active3D ? 56 : 0,
+        pitch: active3D ? 60 : 0,
         bearing: active3D ? -16 + ((idx >= 0 ? idx : 0) % 4) * 10 : 0,
-        offset: modeRef.current === 'explore' ? [60, 70] : [0, 0],
-        duration: active3D ? 1150 : 520,
+        offset: modeRef.current === 'explore' ? [56, 68] : [0, 0],
+        duration: active3D ? 1100 : 520,
         essential: true,
       });
     } else {
       map.easeTo({
         center: [found.lng, found.lat],
-        offset: modeRef.current === 'explore' ? [60, 40] : [0, 0],
+        offset: modeRef.current === 'explore' ? [56, 40] : [0, 0],
         duration: 450,
       });
     }
@@ -788,7 +917,6 @@ export default function TravelMap({
         })
           .setLngLat([entry.lng, entry.lat])
           .addTo(map);
-        node.setAttribute('aria-label', `${entry.count} địa điểm trong khu vực`);
 
         markersRef.current.push({ id: entry.key, isCluster: true, node, marker });
         return;
@@ -799,6 +927,7 @@ export default function TravelMap({
       const node = createMarkerNode(item, item.id === selectedId, displayIdx);
       node.addEventListener('click', (event) => {
         event.stopPropagation();
+        cancelOrbit();
         if (onSelectRef.current) {
           onSelectRef.current(item);
         }
@@ -810,7 +939,6 @@ export default function TravelMap({
       })
         .setLngLat([item.lng, item.lat])
         .addTo(map);
-      node.setAttribute('aria-label', item.name);
 
       markersRef.current.push({ id: item.id, isCluster: false, node, marker });
     });
@@ -826,12 +954,12 @@ export default function TravelMap({
     });
   }, [selectedId, mode, clusteredEntries]);
 
-  // Render Selected Destination Floating 3D Shield Photo Plaque above [item.lng, item.lat] in Explore mode
+  // Render Original Editorial Brass-Pin & Archival Postcard Flag above [item.lng, item.lat]
   useEffect(() => {
     const map = mapRef.current;
-    if (plaqueMarkerRef.current) {
-      plaqueMarkerRef.current.remove();
-      plaqueMarkerRef.current = null;
+    if (flagMarkerRef.current) {
+      flagMarkerRef.current.remove();
+      flagMarkerRef.current = null;
     }
     if (!map || mode !== 'explore' || !selectedId) return undefined;
 
@@ -839,26 +967,27 @@ export default function TravelMap({
     const found = idx >= 0 ? masterList[idx] : destinations.find((d) => d.id === selectedId);
     if (!found) return undefined;
 
-    const plaqueNode = createFloatingPlaqueNode(
+    const flagNode = createPostcardFlagNode(
       found,
       idx >= 0 ? idx + 1 : 1,
-      (id) => onOpenArticleRef.current?.(id)
+      (id) => onOpenArticleRef.current?.(id),
+      () => onTriggerOrbitRef.current?.()
     );
 
     const marker = new maplibregl.Marker({
-      element: plaqueNode,
+      element: flagNode,
       anchor: 'bottom',
-      offset: [0, is3D ? -96 : -22],
+      offset: [0, is3D ? -102 : -24],
     })
       .setLngLat([found.lng, found.lat])
       .addTo(map);
 
-    plaqueMarkerRef.current = marker;
+    flagMarkerRef.current = marker;
 
     return () => {
       marker.remove();
-      if (plaqueMarkerRef.current === marker) {
-        plaqueMarkerRef.current = null;
+      if (flagMarkerRef.current === marker) {
+        flagMarkerRef.current = null;
       }
     };
   }, [selectedId, mode, is3D, destinations, masterList]);
@@ -919,52 +1048,58 @@ export default function TravelMap({
     }
   }, [mode, draftCoords]);
 
-  // Camera quick-control actions
   function handleResetNorth() {
-    const map = mapRef.current;
-    if (!map) return;
-    map.easeTo({ bearing: 0, duration: 480 });
+    cancelOrbit();
+    mapRef.current?.easeTo({ bearing: 0, duration: 480 });
   }
 
   function handleRotateBy(deltaDeg) {
+    cancelOrbit();
     const map = mapRef.current;
     if (!map) return;
     map.easeTo({ bearing: map.getBearing() + deltaDeg, duration: 420 });
   }
 
   function handleTogglePitch() {
+    cancelOrbit();
     if (mode === 'explore' && onToggle3D) {
       onToggle3D();
       return;
     }
     const map = mapRef.current;
     if (!map) return;
-    const nextPitch = map.getPitch() > 20 ? 0 : 52;
-    map.easeTo({ pitch: nextPitch, duration: 520 });
+    map.easeTo({ pitch: map.getPitch() > 20 ? 0 : 58, duration: 520 });
   }
 
   function handleZoomIn() {
+    cancelOrbit();
     mapRef.current?.zoomIn({ duration: 280 });
   }
 
   function handleZoomOut() {
+    cancelOrbit();
     mapRef.current?.zoomOut({ duration: 280 });
   }
 
   const active3D = is3D && mode === 'explore' && pitch > 14;
 
   return (
-    <div className={`travel-map-wrapper ${active3D ? 'is-3d-active' : ''}`}>
+    <div
+      className={`travel-map-wrapper is-mood-${timeOfDay} ${
+        active3D ? 'is-3d-active' : ''
+      }`}
+    >
       <div
         ref={containerRef}
         className={`travel-map-canvas ${currentZoom < OVERVIEW_ZOOM ? 'is-overview' : ''}`}
       />
       <div className="travel-map-paper-grain" aria-hidden="true" />
       <div className="travel-map-sky-mist" aria-hidden="true" />
+      <div className="travel-map-atmosphere-tint" aria-hidden="true" />
       <div className="travel-map-vignette" aria-hidden="true" />
 
-      {/* Right-side Nautical Camera Quick Controls */}
-      <div className="nautical-cam-controls" role="group" aria-label="Điều khiển góc nhìn hải đồ">
+      {/* Right-side Diorama Camera Quick Controls */}
+      <div className="nautical-cam-controls" role="group" aria-label="Điều khiển góc nhìn sa bàn">
         <button
           type="button"
           className="nautical-cam-btn"
@@ -1006,7 +1141,7 @@ export default function TravelMap({
           type="button"
           className={`nautical-cam-btn ${pitch > 20 ? 'is-pitched' : ''}`}
           onClick={handleTogglePitch}
-          title="Đổi góc nghiêng 3D / Hải đồ phẳng"
+          title="Đổi góc nghiêng 3D / Phẳng 2D"
           aria-label="Đổi góc nghiêng 3D hoặc phẳng"
         >
           <span className="nautical-cam-label">{pitch > 20 ? '3D' : '2D'}</span>
@@ -1016,7 +1151,7 @@ export default function TravelMap({
           className="nautical-cam-btn"
           onClick={handleZoomIn}
           title="Phóng to"
-          aria-label="Phóng to bản đồ"
+          aria-label="Phóng to sa bàn"
         >
           <span aria-hidden="true" className="nautical-cam-glyph">+</span>
         </button>
@@ -1025,13 +1160,13 @@ export default function TravelMap({
           className="nautical-cam-btn"
           onClick={handleZoomOut}
           title="Thu nhỏ"
-          aria-label="Thu nhỏ bản đồ"
+          aria-label="Thu nhỏ sa bàn"
         >
           <span aria-hidden="true" className="nautical-cam-glyph">−</span>
         </button>
       </div>
 
-      {/* Bottom-left Vintage SVG Compass Rose (shown when no PopupCard covers bottom-left) */}
+      {/* Bottom-left Compass Rose & Scale Bar (hidden when field-note card covers bottom-left) */}
       {mode === 'explore' && !selectedId && (
         <div className="nautical-compass-wrap" aria-hidden="true">
           <svg
@@ -1042,14 +1177,11 @@ export default function TravelMap({
             <circle cx="60" cy="60" r="46" fill="none" stroke="#5E7373" strokeWidth="1" opacity="0.55" />
             <circle cx="60" cy="60" r="42" fill="none" stroke="#5E7373" strokeWidth="0.7" strokeDasharray="2 3" opacity="0.5" />
             <circle cx="60" cy="60" r="18" fill="none" stroke="#5E7373" strokeWidth="0.8" opacity="0.45" />
-            {/* Minor diagonal star rays */}
             <polygon points="60,60 83,37 66,57" fill="#5E7373" opacity="0.55" />
-            <polygon points="60,60 83,37 63,54" fill="none" stroke="#5E7373" strokeWidth="0.7" opacity="0.55" />
             <polygon points="60,60 83,83 63,66" fill="#5E7373" opacity="0.55" />
             <polygon points="60,60 37,83 54,63" fill="#5E7373" opacity="0.55" />
             <polygon points="60,60 37,37 57,54" fill="#5E7373" opacity="0.55" />
-            {/* Major cardinal star points */}
-            <polygon points="60,10 66,54 60,60" fill="#9C422B" opacity="0.85" />
+            <polygon points="60,10 66,54 60,60" fill="#9C422B" opacity="0.88" />
             <polygon points="60,10 54,54 60,60" fill="#FAF6EC" stroke="#5E7373" strokeWidth="0.8" />
             <polygon points="60,110 66,66 60,60" fill="#FAF6EC" stroke="#5E7373" strokeWidth="0.8" />
             <polygon points="60,110 54,66 60,60" fill="#5E7373" opacity="0.7" />
@@ -1058,18 +1190,10 @@ export default function TravelMap({
             <polygon points="10,60 54,66 60,60" fill="#5E7373" opacity="0.7" />
             <polygon points="10,60 54,54 60,60" fill="#FAF6EC" stroke="#5E7373" strokeWidth="0.8" />
             <circle cx="60" cy="60" r="3.2" fill="#FAF6EC" stroke="#5E7373" strokeWidth="1" />
-            <text x="60" y="7.5" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#7C3725">
-              B
-            </text>
-            <text x="60" y="118.5" textAnchor="middle" fontSize="7.5" fontWeight="600" fill="#536666">
-              N
-            </text>
-            <text x="115.5" y="62.5" textAnchor="middle" fontSize="7.5" fontWeight="600" fill="#536666">
-              Đ
-            </text>
-            <text x="4.5" y="62.5" textAnchor="middle" fontSize="7.5" fontWeight="600" fill="#536666">
-              T
-            </text>
+            <text x="60" y="7.5" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#7C3725">B</text>
+            <text x="60" y="118.5" textAnchor="middle" fontSize="7.5" fontWeight="600" fill="#536666">N</text>
+            <text x="115.5" y="62.5" textAnchor="middle" fontSize="7.5" fontWeight="600" fill="#536666">Đ</text>
+            <text x="4.5" y="62.5" textAnchor="middle" fontSize="7.5" fontWeight="600" fill="#536666">T</text>
           </svg>
           <div className="nautical-scale-bar">
             <div className="nautical-scale-bar__labels">
@@ -1085,11 +1209,11 @@ export default function TravelMap({
         </div>
       )}
 
-      {/* Corner Nautical Topographic Legend (Chú giải địa hình) */}
+      {/* Corner Topographic & Diorama Legend */}
       {mode === 'explore' && (
         <aside
           className={`nautical-legend ${legendOpen ? 'is-open' : 'is-collapsed'}`}
-          aria-label="Chú giải địa hình hải đồ"
+          aria-label="Chú giải địa hình sa bàn"
         >
           <button
             type="button"
@@ -1097,7 +1221,7 @@ export default function TravelMap({
             onClick={() => setLegendOpen((prev) => !prev)}
             aria-expanded={legendOpen}
           >
-            <span>CHÚ GIẢI ĐỊA HÌNH</span>
+            <span>CHÚ GIẢI SA BÀN</span>
             <span aria-hidden="true">{legendOpen ? '▾' : '▴'}</span>
           </button>
           {legendOpen && (
@@ -1112,19 +1236,19 @@ export default function TravelMap({
               </li>
               <li>
                 <span className="legend-swatch legend-swatch--water" />
-                <span>Sông ngòi &amp; Vịnh biển</span>
+                <span>Sông Chà Và &amp; Vịnh biển</span>
               </li>
               <li>
                 <span className="legend-swatch legend-swatch--forest" />
-                <span>Rừng Núi Nứa &amp; Đước</span>
+                <span>Núi Nứa &amp; Rừng đước</span>
               </li>
               <li>
-                <span className="legend-swatch legend-swatch--port" />
-                <span>Cảng &amp; Khu công nghiệp</span>
+                <span className="legend-swatch legend-swatch--lantern">●</span>
+                <span>Lên đèn lúc Hoàng hôn</span>
               </li>
               <li>
                 <span className="legend-swatch legend-swatch--peak">▲</span>
-                <span>Đỉnh núi (Núi Nứa 183m)</span>
+                <span>Đỉnh Núi Nứa (183m)</span>
               </li>
             </ul>
           )}

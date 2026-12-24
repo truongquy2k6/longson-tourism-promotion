@@ -168,5 +168,307 @@
       { "label": "Nội dung giới thiệu của website (longSonStory.js)" },
       { "label": "Tọa độ: OpenStreetMap (way 241414214)", "url": "https://www.openstreetmap.org/way/241414214" }
     ]
+  },
+  {
+    "id": "cau-ba-nanh",
+    "slug": "cau-ba-nanh",
+    "name": "Cầu Bà Nanh",
+    "category": "cau-ngam-canh",
+    "address": "Đường Hoàng Sa, nối xã Long Sơn với phường Tân Hải (phía Phú Mỹ)",
+    "lat": 10.479832,
+    "lng": 107.0926,
+    "shortDesc": "Cây cầu cửa ngõ phía Bắc xã Long Sơn bắc qua sông Rạng, nối tuyến đường Hoàng Sa sang khu vực Tân Hải – Phú Mỹ.",
+    "coverImage": "/images/archive/rung-duoc-tu-lieu.jpg",
+    "openingHours": "Cầu đường bộ, lưu thông tự do",
+    "bestTime": "Buổi sáng sớm hoặc chiều dịu nắng",
+    "highlights": [
+      "Kết nối phía Bắc xã đảo Long Sơn với phường Tân Hải và Quốc lộ 51",
+      "Gần dải rừng đước ngập mặn rộng lớn ven đường Hoàng Sa",
+      "Góc nhìn thoáng đãng ra dòng sông Rạng và vùng cửa biển"
+    ],
+    "article": [
+      "Nằm ở cửa ngõ phía Bắc của xã đảo Long Sơn, cầu Bà Nanh là tuyến kết nối trực tiếp giữa đảo Long Sơn với phường Tân Hải (khu vực Phú Mỹ trước đây) qua trục đường Hoàng Sa.",
+      "Hai bên đường dẫn vào cầu là không gian rừng đước ngập mặn xanh thẫm, tách biệt khỏi nhịp xe đông đúc trên Quốc lộ 51, thích hợp để dừng ngắm cảnh sông nước vào đầu giờ sáng hoặc cuối buổi chiều."
+    ],
+    "tips": "Đi theo tuyến đường Hoàng Sa hướng từ Phú Mỹ sẽ vào đảo Long Sơn qua cầu Bà Nanh. Chạy chậm đoạn đường cong gần cầu để ngắm toàn cảnh rừng đước hai bên.",
+    "sources": [
+      { "label": "Wikipedia – Long Sơn", "url": "https://vi.wikipedia.org/wiki/Long_S%C6%A1n" },
+      { "label": "Tọa độ: OpenStreetMap (way 145784072)", "url": "https://www.openstreetmap.org/way/145784072" }
+    ]
+  },
+  {
+    "id": "rach-gia",
+    "slug": "rach-gia",
+    "name": "Kênh rạch Rạch Già",
+    "category": "sinh-thai-canh-quan",
+    "address": "Khu vực Rạch Già, xã Long Sơn, TP. Hồ Chí Minh",
+    "lat": 10.454579,
+    "lng": 107.077947,
+    "shortDesc": "Vùng kênh rạch nước lợ hiền hòa nằm giữa sườn Tây núi Nứa và khu dân cư Thôn 3 – di chỉ Giồng Lớn.",
+    "coverImage": "/images/mangrove-roots.jpg",
+    "openingHours": "Khu vực ngoài trời",
+    "bestTime": "Chiều muộn, khi thủy triều lên",
+    "highlights": [
+      "Không gian nội đảo yên tĩnh nối liền vùng chân núi Nứa và xóm chài phía Tây",
+      "Hệ kênh rạch nước lợ đan xen rặng dừa nước, đước và đầm thủy sản",
+      "Thuận đường kết hợp tham quan giữa Núi Nứa và khu vực Giồng Lớn"
+    ],
+    "article": [
+      "Nằm giữa triền Tây núi Nứa và cụm dân cư Thôn 3, khu vực Rạch Già giữ trọn vẻ yên bình mộc mạc của xã đảo với những nhánh kênh nước lợ uốn quanh xóm nhà nhỏ và rặng cây ven bờ.",
+      "Từ đây, du khách dễ dàng kết nối sang tuyến đường 28 Tháng 4 để đi tiếp về di chỉ khảo cổ Giồng Lớn ở phía Tây hoặc quay ngược lại quần thể Nhà Lớn bên sườn Đông núi Nứa."
+    ],
+    "tips": "Chưa có dịch vụ du lịch thương mại tập trung; phù hợp dạo xe máy ngắm cảnh chậm rãi và giữ gìn vệ sinh môi trường kênh rạch.",
+    "sources": [
+      { "label": "Tọa độ: OpenStreetMap (node 6291003866)", "url": "https://www.openstreetmap.org/node/6291003866" }
+    ]
+  },
+  {
+    "id": "lang-be-ben-da",
+    "slug": "lang-be-ben-da",
+    "name": "Làng bè Bến Đá (Thôn 1)",
+    "category": "lang-be-am-thuc",
+    "address": "Đường 28 Tháng 4, Thôn 1, xã Long Sơn, TP. Hồ Chí Minh",
+    "lat": 10.477782,
+    "lng": 107.058801,
+    "shortDesc": "Cụm bến ghe và làng bè nuôi trồng thủy sản ở phía Tây Bắc xã Long Sơn, mang đậm nhịp sống xóm chài cửa biển.",
+    "coverImage": "/images/archive/ghe-bau-tu-lieu.jpg",
+    "openingHours": "Chưa có thông tin giờ mở cửa cố định",
+    "bestTime": "Buổi sáng khi ghe thuyền ra vào bến",
+    "highlights": [
+      "Tập trung ghe gỗ truyền thống và khu vực nuôi trồng thủy sản ven bờ Tây Bắc",
+      "Gần cửa sông Rạng nhìn về phía vịnh Gành Rái",
+      "Thể hiện rõ nét sinh kế biển lâu đời của người dân xã đảo Long Sơn"
+    ],
+    "article": [
+      "Ở mé Tây Bắc xã đảo, khu vực Bến Đá – Thôn 1 là nơi neo đậu nhiều ghe gỗ truyền thống cùng các hộ nuôi trồng thủy sản bám mặt nước lợ.",
+      "Khác với nhịp sôi động của các nhà bè ăn uống cạnh cầu Chà Và, góc Bến Đá mang không khí lao động mộc mạc của xóm chài — rất hợp để cảm nhận đời sống bản địa và chụp ảnh tư liệu."
+    ],
+    "tips": "Nên tham khảo trước với người dân địa phương nếu muốn vào khu vực bến ghe; hỏi giá rõ ràng trước khi mua hải sản tươi.",
+    "sources": [
+      { "label": "Ảnh tư liệu: Wikimedia Commons (Bến Đá Long Sơn)", "url": "https://commons.wikimedia.org/wiki/Category:Long_S%C6%A1n,_V%C5%A9ng_T%C3%A0u" },
+      { "label": "Tọa độ: OpenStreetMap (node 6961477855)", "url": "https://www.openstreetmap.org/node/6961477855" }
+    ]
+  },
+  {
+    "id": "cau-go-gang",
+    "slug": "cau-go-gang",
+    "name": "Cầu Gò Găng",
+    "category": "cau-ngam-canh",
+    "address": "Đường Trường Sa (ĐT.994), nối đảo Gò Găng với phường Phước Thắng",
+    "lat": 10.439511,
+    "lng": 107.149312,
+    "shortDesc": "Cây cầu bắc qua sông Dinh nối đảo nhỏ Gò Găng (thuộc xã Long Sơn) với khu vực Phước Thắng – Vũng Tàu.",
+    "coverImage": "/images/archive/dao-long-son-tu-lieu.jpg",
+    "openingHours": "Cầu đường bộ, lưu thông tự do",
+    "bestTime": "Chiều muộn, lúc gió biển dịu và trời chuyển vàng",
+    "highlights": [
+      "Cửa ngõ đường bộ thứ nhất nối trục Trường Sa sang đảo Gò Găng trước khi tới cầu Chà Và",
+      "Bao quanh bởi mặt sông rộng và các đầm nuôi thủy sản, đồng muối",
+      "Thuộc hành trình đường ven biển kết nối Vũng Tàu – Long Sơn"
+    ],
+    "article": [
+      "Từ hướng phường Phước Thắng (Vũng Tàu) chạy theo đường Trường Sa, du khách đi qua cầu Gò Găng trước tiên để đặt chân lên đảo nhỏ Gò Găng — phần lãnh thổ phía Đông Nam của xã Long Sơn — rồi tiếp tục vượt cầu Chà Và vào đảo chính.",
+      "Hai bên nhịp cầu mở ra tầm nhìn rộng thoáng về mặt sông Dinh, dải rừng ngập mặn và những ô đầm thủy sản lấp lánh dưới nắng chiều."
+    ],
+    "tips": "Không dừng xe giữa lòng cầu để chụp ảnh nhằm đảm bảo an toàn giao thông; có thể dừng ở đoạn đường dẫn thoáng hai đầu cầu.",
+    "sources": [
+      { "label": "Wikipedia – Long Sơn", "url": "https://vi.wikipedia.org/wiki/Long_S%C6%A1n" },
+      { "label": "Tọa độ: OpenStreetMap (way 150376012)", "url": "https://www.openstreetmap.org/way/150376012" }
+    ]
+  },
+  {
+    "id": "bun-rieu-6-tong",
+    "slug": "bun-rieu-6-tong",
+    "name": "Bún Riêu 6 Tòng",
+    "category": "lang-be-am-thuc",
+    "address": "Gần Nhà Lớn Long Sơn, đường 28 Tháng 4, xã Long Sơn, TP. Hồ Chí Minh",
+    "lat": 10.452868,
+    "lng": 107.095369,
+    "shortDesc": "Quán ăn bình dân nằm ngay gần khu di tích Nhà Lớn, tiện ghé ăn sáng hoặc ăn trưa trước khi dạo quanh đảo.",
+    "coverImage": "/images/oyster-dish.jpg",
+    "openingHours": "Chưa có thông tin giờ mở cửa cố định",
+    "bestTime": "Buổi sáng sau khi tham quan Nhà Lớn",
+    "highlights": [
+      "Nằm sát khu vực Nhà Lớn Long Sơn (chỉ khoảng vài phút đi bộ/xe)",
+      "Phù hợp nạp năng lượng nhẹ trước khi ra làng bè hoặc lên đường dạo đảo"
+    ],
+    "article": [
+      "Quán ăn địa phương được ghi nhận trên OpenStreetMap ngay cạnh trục đường dẫn vào Nhà Lớn Long Sơn, thuận tiện kết hợp trong lịch trình tham quan buổi sáng trên đảo.",
+      "Vì giờ mở cửa và thực đơn theo ngày có thể thay đổi, du khách nên hỏi trước khi ghé vào các khung giờ trưa muộn."
+    ],
+    "tips": "Hỏi trước giờ bán trong ngày và giá món nếu đi theo nhóm đông.",
+    "sources": [
+      { "label": "Tọa độ: OpenStreetMap (node 5171195522)", "url": "https://www.openstreetmap.org/node/5171195522" }
+    ]
+  },
+  {
+    "id": "son-thuy-ngu-quan",
+    "slug": "son-thuy-ngu-quan",
+    "name": "Sơn Thuỷ Ngư Quán",
+    "category": "lang-be-am-thuc",
+    "address": "Khu vực ven sông phía Nam đảo, gần Bến Điệp, xã Long Sơn, TP. Hồ Chí Minh",
+    "lat": 10.444128,
+    "lng": 107.082159,
+    "shortDesc": "Quán hải sản ven sông phía Nam xã đảo Long Sơn, không gian thoáng gió hướng ra vịnh Gành Rái.",
+    "coverImage": "/images/be-hau.jpg",
+    "openingHours": "Chưa có thông tin giờ mở cửa cố định",
+    "bestTime": "Buổi trưa hoặc chiều mát ngắm mặt sông",
+    "highlights": [
+      "Nằm về phía Nam đảo, thuận đường nối từ Bến Điệp về hướng Thôn 4 và Nhà Lớn",
+      "Gần vùng mặt nước rộng và rạch ven vịnh Gành Rái"
+    ],
+    "article": [
+      "Được ghi nhận trên OpenStreetMap ở dải đất phía Nam xã đảo Long Sơn, Sơn Thuỷ Ngư Quán là điểm dừng ăn uống ven sông khác biệt bên cạnh cụm làng bè cầu Chà Và.",
+      "Khi di chuyển quanh khu vực Thôn 3 – Bến Điệp – Di chỉ Giồng Lớn, bạn có thể kết hợp dừng nghỉ chân tại đây."
+    ],
+    "tips": "Nên xác nhận tình trạng mở cửa và hỏi giá hải sản theo ký trước khi gọi món.",
+    "sources": [
+      { "label": "Tọa độ: OpenStreetMap (node 4742382630)", "url": "https://www.openstreetmap.org/node/4742382630" }
+    ]
+  },
+  {
+    "id": "oc-ben",
+    "slug": "oc-ben",
+    "name": "Quán Ốc Ben",
+    "category": "lang-be-am-thuc",
+    "address": "Khu vực phía Bắc núi Nứa, xã Long Sơn, TP. Hồ Chí Minh",
+    "lat": 10.464552,
+    "lng": 107.091025,
+    "shortDesc": "Quán ốc và hải sản địa phương nằm trên trục đường hướng về cầu Bà Nanh, tiện ghé ăn chiều khi rời đảo.",
+    "coverImage": "/images/oyster-dish.jpg",
+    "openingHours": "Chưa có thông tin giờ mở cửa cố định",
+    "bestTime": "Buổi chiều tối",
+    "highlights": [
+      "Vị trí thuận tiện ngay phía Bắc triền núi Nứa trên tuyến kết nối cầu Bà Nanh",
+      "Phù hợp dừng chân thưởng thức hải sản cùng nhóm bạn"
+    ],
+    "article": [
+      "Nằm gần khu dân cư phía Bắc núi Nứa (theo dữ liệu OpenStreetMap), Quán Ốc Ben là lựa chọn ăn uống địa phương tiện đường khi di chuyển qua trục đường Hoàng Sa – cầu Bà Nanh."
+    ],
+    "tips": "Nên kiểm tra giờ mở cửa và xác nhận giá trước khi gọi món.",
+    "sources": [
+      { "label": "Tọa độ: OpenStreetMap (node 6961478765)", "url": "https://www.openstreetmap.org/node/6961478765" }
+    ]
+  },
+  {
+    "id": "lang-be-go-gang",
+    "slug": "lang-be-go-gang",
+    "name": "Làng bè Gò Găng",
+    "category": "lang-be-am-thuc",
+    "address": "Ven sông Dinh, gần chân cầu Gò Găng, đảo Gò Găng, xã Long Sơn",
+    "lat": 10.440372,
+    "lng": 107.150219,
+    "shortDesc": "Cụm nhà bè ẩm thực hải sản nằm ngay bên cạnh cầu Gò Găng trên phần đảo phía Đông Nam của xã Long Sơn.",
+    "coverImage": "/images/archive/lang-be-tu-lieu.jpg",
+    "openingHours": "Chưa có thông tin giờ mở cửa cố định",
+    "bestTime": "Buổi trưa hoặc chiều hoàng hôn bên sông Dinh",
+    "highlights": [
+      "Nằm ngay đầu cầu Gò Găng trên tuyến đường Trường Sa từ Vũng Tàu sang",
+      "Dễ dàng kết hợp trong một vòng tham quan Gò Găng – Chà Và – Long Sơn"
+    ],
+    "article": [
+      "Bên cạnh làng bè sông Chà Và nổi tiếng, khu vực chân cầu Gò Găng (đảo Gò Găng thuộc xã Long Sơn) cũng có cụm nhà bè phục vụ hải sản tươi sống ngay trên mặt nước.",
+      "Đây là điểm dừng hợp lý nếu bạn đi từ hướng trung tâm Vũng Tàu qua cầu Gò Găng."
+    ],
+    "tips": "Hỏi trước giá cân ký, công chế biến và chi phí ghe đưa đón (nếu có) trước khi gọi món.",
+    "sources": [
+      { "label": "Tọa độ: OpenStreetMap (node 6959910397)", "url": "https://www.openstreetmap.org/node/6959910397" }
+    ]
+  },
+  {
+    "id": "be-ca-nam-thang",
+    "slug": "be-ca-nam-thang",
+    "name": "Bè cá Năm Thắng",
+    "category": "lang-be-am-thuc",
+    "address": "Khu vực Bến Đá – Thôn 1, xã Long Sơn, TP. Hồ Chí Minh",
+    "lat": 10.477461,
+    "lng": 107.06115,
+    "shortDesc": "Điểm bè cá và nuôi trồng thủy sản ở ven sông Rạng phía Tây Bắc đảo Long Sơn, gần khu bến ghe Bến Đá.",
+    "coverImage": "/images/archive/ghe-bau-tu-lieu.jpg",
+    "openingHours": "Chưa có thông tin giờ mở cửa cố định",
+    "bestTime": "Buổi sáng hoặc đầu giờ chiều",
+    "highlights": [
+      "Gắn với sinh kế nuôi cá lồng và hàu truyền thống tại Bến Đá",
+      "Cảnh quan ghe gỗ và mặt nước sông Rạng rộng thoáng"
+    ],
+    "article": [
+      "Được ghi nhận trên OpenStreetMap cạnh cụm Làng bè Bến Đá (Thôn 1), Bè cá Năm Thắng là một trong những điểm bè thủy sản tiêu biểu ở vùng cửa sông phía Tây Bắc xã đảo."
+    ],
+    "tips": "Liên hệ trước nếu muốn ra bè tham quan hoặc đặt hải sản.",
+    "sources": [
+      { "label": "Tọa độ: OpenStreetMap (node 6961477856)", "url": "https://www.openstreetmap.org/node/6961477856" }
+    ]
+  },
+  {
+    "id": "long-son-co-tu",
+    "slug": "long-son-co-tu",
+    "name": "Long Sơn Cổ Tự",
+    "category": "di-tich-tam-linh",
+    "address": "Khu vực Thôn 3, phía Tây núi Nứa, xã Long Sơn, TP. Hồ Chí Minh",
+    "lat": 10.455582,
+    "lng": 107.075256,
+    "shortDesc": "Ngôi cổ tự yên tĩnh nằm ở sườn phía Tây xã đảo Long Sơn, gần khu vực Rạch Già và Đình Long Sơn.",
+    "coverImage": "/images/nha-lon-gate.jpg",
+    "openingHours": "Chưa có thông tin giờ mở cửa cố định",
+    "bestTime": "Buổi sáng sớm trong lành",
+    "highlights": [
+      "Không gian thanh tịnh tách biệt hẳn khu dân cư sầm uất",
+      "Dễ kết hợp thành tuyến tham quan tâm linh phía Tây đảo cùng Đình Long Sơn"
+    ],
+    "article": [
+      "Nằm gần trục đường 28 Tháng 4 thuộc khu vực phía Tây núi Nứa, Long Sơn Cổ Tự là một trong những điểm sinh hoạt tâm linh lâu đời của người dân bản địa."
+    ],
+    "tips": "Ăn mặc lịch sự, giữ trật tự khi vào khuôn viên chùa.",
+    "sources": [
+      { "label": "Tọa độ: OpenStreetMap (way 743798621)", "url": "https://www.openstreetmap.org/way/743798621" }
+    ]
+  },
+  {
+    "id": "dinh-long-son",
+    "slug": "dinh-long-son",
+    "name": "Đình Long Sơn",
+    "category": "di-tich-tam-linh",
+    "address": "Gần Long Sơn Cổ Tự, phía Tây núi Nứa, xã Long Sơn, TP. Hồ Chí Minh",
+    "lat": 10.460252,
+    "lng": 107.075897,
+    "shortDesc": "Ngôi đình làng truyền thống gắn với nếp sinh hoạt tín ngưỡng cộng đồng của cư dân xã đảo Long Sơn.",
+    "coverImage": "/images/archive/nha-lon-tu-lieu.jpg",
+    "openingHours": "Chưa có thông tin giờ mở cửa cố định",
+    "bestTime": "Buổi sáng hoặc dịp lễ hội truyền thống",
+    "highlights": [
+      "Nét văn hóa đình làng Nam Bộ trên xã đảo",
+      "Nằm trên trục kết nối giữa Rạch Già và khu dân cư Thôn 1"
+    ],
+    "article": [
+      "Đình Long Sơn cùng với Nhà Lớn và các miếu, cổ tự trên đảo tạo nên bức tranh tín ngưỡng cộng đồng phong phú của cư dân miền biển qua nhiều thế hệ."
+    ],
+    "tips": "Giữ thái độ tôn nghiêm, ăn mặc kín đáo khi ghé thăm.",
+    "sources": [
+      { "label": "Tọa độ: OpenStreetMap (way 743798639)", "url": "https://www.openstreetmap.org/way/743798639" }
+    ]
+  },
+  {
+    "id": "den-tho-liet-si-long-son",
+    "slug": "den-tho-liet-si-long-son",
+    "name": "Đền thờ Liệt sĩ xã Long Sơn",
+    "category": "di-tich-tam-linh",
+    "address": "Khu trung tâm hành chính, xã Long Sơn, TP. Hồ Chí Minh",
+    "lat": 10.463562,
+    "lng": 107.085355,
+    "shortDesc": "Công trình tưởng niệm trang nghiêm nằm ở khu trung tâm xã Long Sơn, mang ý nghĩa giáo dục truyền thống lịch sử địa phương.",
+    "coverImage": "/images/nha-lon.jpg",
+    "openingHours": "Chưa có thông tin giờ mở cửa cố định",
+    "bestTime": "Buổi sáng mát",
+    "highlights": [
+      "Địa chỉ đỏ ý nghĩa cho các đoàn tham quan học tập, Đoàn – Hội thanh niên",
+      "Nằm gần trung tâm xã, thuận đường rẽ từ trục Hoàng Sa"
+    ],
+    "article": [
+      "Đền thờ Liệt sĩ xã Long Sơn là nơi ghi nhớ công ơn các thế hệ cha anh đã hy sinh vì quê hương đất đảo, đặc biệt ý nghĩa trong các hành trình về nguồn và du lịch cộng đồng của sinh viên, thanh niên."
+    ],
+    "tips": "Trang phục trang nghiêm, giữ gìn vệ sinh và sự yên tĩnh khi viếng thăm.",
+    "sources": [
+      { "label": "Tọa độ: OpenStreetMap (way 614449976)", "url": "https://www.openstreetmap.org/way/614449976" }
+    ]
   }
 ]

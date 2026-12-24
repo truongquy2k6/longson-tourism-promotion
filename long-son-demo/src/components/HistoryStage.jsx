@@ -1114,7 +1114,22 @@ export default function HistoryStage({ onScrollToY }) {
                 </span>
                 <h4>{inspectedMilestone.archiveTitle}</h4>
                 <p>{inspectedMilestone.archiveCaption}</p>
-                <small>{inspectedMilestone.sourceNote}</small>
+                <small>
+                  {inspectedMilestone.sourceNote}
+                  {inspectedMilestone.archiveCredit ? ` · ${inspectedMilestone.archiveCredit}` : ''}
+                </small>
+                {inspectedMilestone.archiveSourceUrl && (
+                  <p style={{ marginTop: '6px' }}>
+                    <a
+                      href={inspectedMilestone.archiveSourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: '#9C422B', textDecoration: 'underline', fontSize: '12px' }}
+                    >
+                      Nguồn ảnh trên Wikimedia Commons
+                    </a>
+                  </p>
+                )}
               </div>
             </div>
           </div>

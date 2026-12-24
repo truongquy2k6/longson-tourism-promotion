@@ -8,46 +8,46 @@ const ORIGIN_LAT = 10.455;
 // Cau hinh anh sang 3D cho 3 thoi diem: Binh minh | Nang som | Hoang hon Cha Va
 const LIGHTING_PRESETS = {
   dawn: {
-    hemiSky: new THREE.Color('#FFE5DE'),
-    hemiGround: new THREE.Color('#5C736B'),
-    hemiIntensity: 1.08,
-    sunColor: new THREE.Color('#FFB694'),
-    sunPos: new THREE.Vector3(240, 105, 55),
-    sunIntensity: 1.18,
-    fillColor: new THREE.Color('#C8DCE8'),
-    fillIntensity: 0.38,
+    hemiSky: new THREE.Color('#FFD9D0'),
+    hemiGround: new THREE.Color('#3F544D'),
+    hemiIntensity: 0.78,
+    sunColor: new THREE.Color('#FFAB85'),
+    sunPos: new THREE.Vector3(280, 115, 75),
+    sunIntensity: 1.55,
+    fillColor: new THREE.Color('#A9C6DC'),
+    fillIntensity: 0.42,
     treeTint: new THREE.Color('#FCECE6'),
     cloudTint: new THREE.Color('#FFE8DF'),
-    nightGlow: 0.22,
-    ocEoGlow: 0.55,
+    nightGlow: 0.28,
+    ocEoGlow: 0.65,
   },
   day: {
-    hemiSky: new THREE.Color('#FFFDF6'),
-    hemiGround: new THREE.Color('#7C8F72'),
-    hemiIntensity: 1.22,
-    sunColor: new THREE.Color('#FFF3D6'),
-    sunPos: new THREE.Vector3(-130, 235, 145),
-    sunIntensity: 1.06,
-    fillColor: new THREE.Color('#D7ECEA'),
-    fillIntensity: 0.42,
+    hemiSky: new THREE.Color('#FAF6EB'),
+    hemiGround: new THREE.Color('#475A44'),
+    hemiIntensity: 0.74,
+    sunColor: new THREE.Color('#FFF0CC'),
+    sunPos: new THREE.Vector3(-240, 195, 195),
+    sunIntensity: 1.68,
+    fillColor: new THREE.Color('#B5D7DC'),
+    fillIntensity: 0.36,
     treeTint: new THREE.Color('#FFFFFF'),
     cloudTint: new THREE.Color('#FFFFFF'),
     nightGlow: 0.0,
-    ocEoGlow: 0.38,
+    ocEoGlow: 0.42,
   },
   sunset: {
-    hemiSky: new THREE.Color('#FFAA70'),
-    hemiGround: new THREE.Color('#3D3647'),
-    hemiIntensity: 0.88,
-    sunColor: new THREE.Color('#FF7A38'),
-    sunPos: new THREE.Vector3(-270, 74, 88),
-    sunIntensity: 1.48,
-    fillColor: new THREE.Color('#8E7EA0'),
-    fillIntensity: 0.32,
+    hemiSky: new THREE.Color('#FF9F63'),
+    hemiGround: new THREE.Color('#2B2638'),
+    hemiIntensity: 0.62,
+    sunColor: new THREE.Color('#FF6D2B'),
+    sunPos: new THREE.Vector3(-290, 78, 95),
+    sunIntensity: 1.88,
+    fillColor: new THREE.Color('#7C6B94'),
+    fillIntensity: 0.3,
     treeTint: new THREE.Color('#FFD2AE'),
     cloudTint: new THREE.Color('#FFC69E'),
     nightGlow: 1.0,
-    ocEoGlow: 0.96,
+    ocEoGlow: 0.98,
   },
 };
 
@@ -1160,16 +1160,17 @@ function buildNuiNuaMassifAndSummit(
   const hillGroup = new THREE.Group();
   hillGroup.position.set(center.x, 0, center.z);
 
-  const RX = 560;
-  const RZ = 690;
+  const RX = 590;
+  const RZ = 710;
 
-  // Multi-peak topographic heightfield: Main Núi Nứa Peak (183m), Bà Trao Northern Ridge,
-  // Western Saddle Spur, and Eastern Nhà Lớn Foothill Slope
+  // Dramatic multi-peak sculpted 3D terrain: Main Núi Nứa Peak (183m -> 265 visual relief),
+  // Bà Trao Northern Ridge, Western Saddle Spur, and Eastern Nhà Lớn Cliff Shoulder
   const peaks = [
-    { px: 0, pz: 0, rx: 410, rz: 500, h: 112 },
-    { px: -95, pz: -245, rx: 285, rz: 315, h: 66 },
-    { px: -215, pz: 85, rx: 265, rz: 285, h: 52 },
-    { px: 215, pz: 34, rx: 250, rz: 265, h: 42 },
+    { px: 0, pz: 0, rx: 410, rz: 490, h: 252 },
+    { px: -105, pz: -265, rx: 285, rz: 320, h: 162 },
+    { px: -225, pz: 95, rx: 265, rz: 295, h: 132 },
+    { px: 205, pz: 42, rx: 245, rz: 260, h: 98 },
+    { px: 45, pz: 240, rx: 220, rz: 220, h: 86 },
   ];
 
   const elevationAt = (lx, lz) => {
@@ -1186,44 +1187,49 @@ function buildNuiNuaMassifAndSummit(
       const d2 = dx * dx + dz * dz;
       if (d2 < 1) {
         const bell = 0.5 * (1 + Math.cos(Math.PI * Math.sqrt(d2)));
-        hSum = Math.max(hSum, p.h * Math.pow(bell, 1.12));
-        hSum += p.h * 0.16 * Math.pow(bell, 1.5);
+        hSum = Math.max(hSum, p.h * Math.pow(bell, 1.02));
+        hSum += p.h * 0.14 * Math.pow(bell, 1.55);
       }
     }
 
-    const outerFade = Math.pow(0.5 * (1 + Math.cos(Math.PI * Math.sqrt(outerR2))), 0.65);
+    const outerFade = Math.pow(0.5 * (1 + Math.cos(Math.PI * Math.sqrt(outerR2))), 0.6);
     const ridgeCrease =
-      1 + 0.08 * Math.sin(lx * 0.014 + lz * 0.009) + 0.05 * Math.cos(lz * 0.018 - lx * 0.011);
-    return Math.min(118, hSum * outerFade * ridgeCrease);
+      1 +
+      0.13 * Math.sin(lx * 0.016 + lz * 0.011) +
+      0.08 * Math.cos(lz * 0.021 - lx * 0.013);
+    return Math.min(285, hSum * outerFade * ridgeCrease);
   };
 
-  // High-res radial heightfield mesh (36 rings x 68 segments) with 3D normals & elevation bands
-  const rings = 36;
-  const segs = 68;
+  // High-res radial heightfield mesh (42 rings x 76 segments) with crisp directional normals & rock strata
+  const rings = 42;
+  const segs = 76;
   const positions = [];
   const colors = [];
   const indices = [];
 
-  const cBase = new THREE.Color('#C5DFB4');
-  const cLower = new THREE.Color('#A2CC83');
-  const cMid = new THREE.Color('#77A85D');
-  const cUpper = new THREE.Color('#5C8C4B');
-  const cCrown = new THREE.Color('#97A879');
+  const cBase = new THREE.Color('#B8D69E');
+  const cLower = new THREE.Color('#7FAF60');
+  const cMid = new THREE.Color('#538544');
+  const cUpper = new THREE.Color('#3C6B3B');
+  const cRock = new THREE.Color('#8D8C73');
+  const cCrown = new THREE.Color('#ABA48C');
   const tmpColor = new THREE.Color();
 
   const pushElevationColor = (h, radialT) => {
-    const hn = Math.min(1, h / 112);
-    if (hn < 0.25) {
-      tmpColor.copy(cBase).lerp(cLower, hn / 0.25);
-    } else if (hn < 0.55) {
-      tmpColor.copy(cLower).lerp(cMid, (hn - 0.25) / 0.3);
-    } else if (hn < 0.84) {
-      tmpColor.copy(cMid).lerp(cUpper, (hn - 0.55) / 0.29);
+    const hn = Math.min(1, h / 252);
+    if (hn < 0.2) {
+      tmpColor.copy(cBase).lerp(cLower, hn / 0.2);
+    } else if (hn < 0.48) {
+      tmpColor.copy(cLower).lerp(cMid, (hn - 0.2) / 0.28);
+    } else if (hn < 0.72) {
+      tmpColor.copy(cMid).lerp(cUpper, (hn - 0.48) / 0.24);
+    } else if (hn < 0.88) {
+      tmpColor.copy(cUpper).lerp(cRock, (hn - 0.72) / 0.16);
     } else {
-      tmpColor.copy(cUpper).lerp(cCrown, (hn - 0.84) / 0.16);
+      tmpColor.copy(cRock).lerp(cCrown, (hn - 0.88) / 0.12);
     }
     const alpha =
-      radialT > 0.78 ? Math.max(0, 0.96 * (1 - (radialT - 0.78) / 0.22)) : 0.96;
+      radialT > 0.82 ? Math.max(0, 0.98 * (1 - (radialT - 0.82) / 0.18)) : 0.98;
     colors.push(tmpColor.r, tmpColor.g, tmpColor.b, alpha);
   };
 
@@ -1268,27 +1274,28 @@ function buildNuiNuaMassifAndSummit(
     vertexColors: true,
     transparent: true,
     depthWrite: true,
+    flatShading: true,
     side: THREE.DoubleSide,
   });
   const moundMesh = new THREE.Mesh(moundGeo, moundMat);
   moundMesh.renderOrder = 1;
   hillGroup.add(moundMesh);
 
-  // 3D Draped Topographic Contour Rings hugging the mountain slopes
+  // 3D Draped Topographic Contour Rings hugging the steep sculpted slopes
   const contourMat = new THREE.LineBasicMaterial({
-    color: 0x567347,
+    color: 0x3f5e36,
     transparent: true,
-    opacity: 0.46,
+    opacity: 0.55,
   });
-  [0.24, 0.42, 0.6, 0.76].forEach((ringRatio) => {
+  [0.18, 0.34, 0.5, 0.66, 0.8].forEach((ringRatio) => {
     const pts = [];
-    const cSegs = 64;
+    const cSegs = 68;
     for (let i = 0; i < cSegs; i += 1) {
       const a = (i / cSegs) * Math.PI * 2;
       const wobble = 1 + 0.055 * Math.sin(a * 3 + 0.6) + 0.035 * Math.cos(a * 5 - 0.4);
       const lx = Math.cos(a) * RX * ringRatio * wobble;
       const lz = Math.sin(a) * RZ * ringRatio * wobble;
-      pts.push(new THREE.Vector3(lx, elevationAt(lx, lz) + 1.1, lz));
+      pts.push(new THREE.Vector3(lx, elevationAt(lx, lz) + 1.4, lz));
     }
     const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
     const loop = new THREE.LineLoop(lineGeo, contourMat);
@@ -1296,28 +1303,57 @@ function buildNuiNuaMassifAndSummit(
     hillGroup.add(loop);
   });
 
-  // Summit Rock Outcrops (Mỏm đá đỉnh Núi Nứa 183m) + Timber Lookout + Elevation Marker
-  const rockMat = new THREE.MeshLambertMaterial({ color: 0xa8a08e, flatShading: true });
-  const mossRockMat = new THREE.MeshLambertMaterial({ color: 0x899476, flatShading: true });
+  // Dramatic Granite Cliff Outcrops & Faceted Boulders across main peak & ridges
+  const rockMat = new THREE.MeshLambertMaterial({ color: 0xa49b87, flatShading: true });
+  const darkRockMat = new THREE.MeshLambertMaterial({ color: 0x7b7867, flatShading: true });
+  const mossRockMat = new THREE.MeshLambertMaterial({ color: 0x6f8560, flatShading: true });
   [
-    [0, 0, 16, 12, 14, rockMat],
-    [-14, 9, 11, 8, 10, mossRockMat],
-    [13, -8, 12, 9, 11, rockMat],
-    [-82, -238, 13, 9, 11, mossRockMat], // Bà Trao secondary rocky outcrop
+    [0, 0, 34, 24, 28, rockMat],
+    [-26, 16, 24, 18, 20, darkRockMat],
+    [24, -14, 26, 19, 22, rockMat],
+    [16, 30, 18, 12, 16, mossRockMat],
+    [-98, -255, 28, 20, 24, darkRockMat],
+    [-76, -238, 19, 14, 18, rockMat],
+    [-218, 92, 22, 15, 19, mossRockMat],
+    [196, 38, 18, 13, 16, mossRockMat],
   ].forEach(([rx, rz, sx, sy, sz, mat]) => {
     const baseH = elevationAt(rx, rz);
     const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), mat);
     boulder.scale.set(sx, sy, sz);
-    boulder.rotation.set(rx * 0.03, rz * 0.05, 0.2);
-    boulder.position.set(rx, baseH + sy * 0.35, rz);
+    boulder.rotation.set(rx * 0.03, rz * 0.05, 0.25);
+    boulder.position.set(rx, baseH + sy * 0.28, rz);
     boulder.renderOrder = 3;
     hillGroup.add(boulder);
   });
 
+  // Sculpted 3D shaded canopy mounds hugging steep ridges for rich volumetric mass
+  const canopyPalette = [0x4c7840, 0x3b6637, 0x638e4a, 0x2f5932];
+  const bushRng = createSeededRng(1845);
+  for (let i = 0; i < 34; i += 1) {
+    const a = i * 2.39996 + (bushRng() - 0.5) * 0.3;
+    const r = 0.16 + Math.sqrt((i + 0.5) / 34) * 0.62;
+    const bx = Math.cos(a) * RX * r;
+    const bz = Math.sin(a) * RZ * r;
+    const by = elevationAt(bx, bz);
+    const sr = 26 + bushRng() * 22;
+    const bush = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(1, 1),
+      new THREE.MeshLambertMaterial({
+        color: canopyPalette[i % canopyPalette.length],
+        flatShading: true,
+      })
+    );
+    bush.scale.set(sr * 1.15, sr * 0.62, sr);
+    bush.position.set(bx, by + sr * 0.14, bz);
+    bush.rotation.y = bushRng() * Math.PI;
+    bush.renderOrder = 2;
+    hillGroup.add(bush);
+  }
+
   // Subtle 3D Summit Crest Marker (▲ NÚI NỨA · 183m)
   const poleMat = new THREE.MeshLambertMaterial({ color: 0x6b533b });
-  const summitPole = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 18, 6), poleMat);
-  summitPole.position.set(0, hCenter + 14, 0);
+  const summitPole = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, 28, 6), poleMat);
+  summitPole.position.set(0, hCenter + 22, 0);
   hillGroup.add(summitPole);
 
   const badgeMat = new THREE.MeshBasicMaterial({
@@ -1326,28 +1362,27 @@ function buildNuiNuaMassifAndSummit(
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-  const badgePlane = new THREE.Mesh(new THREE.PlaneGeometry(66, 20), badgeMat);
-  badgePlane.position.set(0, hCenter + 28, 0);
+  const badgePlane = new THREE.Mesh(new THREE.PlaneGeometry(82, 24), badgeMat);
+  badgePlane.position.set(0, hCenter + 42, 0);
   badgePlane.rotation.order = 'YXZ';
   badgePlane.renderOrder = 16;
   hillGroup.add(badgePlane);
   uprightBadges.push(badgePlane);
 
-  // Dense 96-tree multi-species gouache forest draped across all peaks & ridges
+  // Dense 144-tree multi-species gouache forest draped across all peaks & ridges
   const rng = createSeededRng(1830);
-  const count = 96;
+  const count = 144;
   for (let i = 0; i < count; i += 1) {
     const goldenAngle = i * 2.399963 + (rng() - 0.5) * 0.22;
-    const normR = 0.09 + Math.sqrt((i + 0.4) / count) * 0.84;
+    const normR = 0.08 + Math.sqrt((i + 0.4) / count) * 0.86;
     const lx = Math.cos(goldenAngle) * RX * normR * (0.94 + rng() * 0.1);
     const lz = Math.sin(goldenAngle) * RZ * normR * (0.94 + rng() * 0.1);
-    // Keep very top summit boulder clear so rock outcrop & 183m marker stay crisp
-    if (lx * lx + lz * lz < 26 * 26) continue;
+    if (lx * lx + lz * lz < 34 * 34) continue;
     const ly = elevationAt(lx, lz);
 
     const varietyPool = normR < 0.46 ? [0, 1, 2, 2, 1] : [0, 0, 1, 2, 3];
     const variety = varietyPool[Math.floor(rng() * varietyPool.length)];
-    const scale = 1.08 + rng() * 0.56;
+    const scale = 1.15 + rng() * 0.62;
     const flipX = rng() > 0.5;
 
     const tree = createTreeBillboard(
@@ -2468,16 +2503,415 @@ function buildBridgeRaftsAndFerries(parent, toLocal, archTex, fxTex, nightGlowEn
   return { rafts, ferries, ripples: waterRipples };
 }
 
-// Hand-drawn ink-outlined nautical clouds drifting across the sky
+// Ambient Island Villages, Lush Groves & 4 Additional Real Landmark Miniatures
+// (fills the interior between Giồng Lớn, Rạch Già, Bến Điệp, Thôn 3, Thôn 1, Cầu Bà Nanh & Cầu Gò Găng)
+function buildIslandAmbientLife(
+  parent,
+  toLocal,
+  archTex,
+  fxTex,
+  treeMaterials,
+  shadowMat,
+  sharedTreeGeo,
+  treeBillboards,
+  nightGlowEntries
+) {
+  const wallMat = new THREE.MeshLambertMaterial({ color: 0xe9dec9 });
+  const timberMat = new THREE.MeshLambertMaterial({ color: 0x6f4e36 });
+  const concreteMat = new THREE.MeshLambertMaterial({ color: 0xdfd4bf });
+  const parapetMat = new THREE.MeshLambertMaterial({ color: 0xb65d3f });
+  const roofTextures = [
+    archTex.terracottaRoofTex,
+    archTex.ochreRoofTex,
+    archTex.thatchRoofTex,
+    archTex.seafoamRoofTex,
+  ];
+  const rng = createSeededRng(2026);
+
+  const addVillageCluster = (lng, lat, houseCount, treeCount, spread = 240) => {
+    const c = toLocal(lng, lat);
+    const g = new THREE.Group();
+    g.position.set(c.x, 0, c.z);
+
+    for (let i = 0; i < houseCount; i += 1) {
+      const a = (i / Math.max(1, houseCount)) * Math.PI * 2 + rng() * 0.8;
+      const dist = (0.28 + rng() * 0.72) * spread * 0.58;
+      const hx = Math.cos(a) * dist;
+      const hz = Math.sin(a) * dist * 0.82;
+      const w = 22 + rng() * 14;
+      const d = 16 + rng() * 10;
+      const h = 11 + rng() * 5;
+
+      const house = new THREE.Group();
+      house.position.set(hx, 0, hz);
+      house.rotation.y = (rng() - 0.5) * 0.9;
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+      body.position.y = h / 2;
+      house.add(body);
+
+      const roof = createHippedRoofGroup(
+        w + 5,
+        d + 5,
+        9 + rng() * 4,
+        roofTextures[Math.floor(rng() * roofTextures.length)]
+      );
+      roof.position.y = h;
+      house.add(roof);
+
+      // Tiny warm sunset window glow
+      if (i % 2 === 0) {
+        const winDayColor = new THREE.Color(0x4f4338);
+        const winLitColor = new THREE.Color(0xffd178);
+        const winMat = new THREE.MeshBasicMaterial({
+          color: winDayColor.clone(),
+        });
+        const win = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 4.2), winMat);
+        win.position.set(0, h * 0.5, d / 2 + 0.35);
+        house.add(win);
+        nightGlowEntries.push({
+          type: 'window',
+          mat: winMat,
+          dayColor: winDayColor,
+          litColor: winLitColor,
+        });
+      }
+
+      g.add(house);
+    }
+
+    for (let i = 0; i < treeCount; i += 1) {
+      const a = rng() * Math.PI * 2;
+      const dist = (0.18 + Math.sqrt(rng()) * 0.92) * spread;
+      const variety = [0, 1, 2, 3, 4][Math.floor(rng() * 5)];
+      const tree = createTreeBillboard(
+        treeMaterials,
+        shadowMat,
+        sharedTreeGeo,
+        variety,
+        0.72 + rng() * 0.52,
+        rng() > 0.5
+      );
+      tree.group.position.set(Math.cos(a) * dist, 0, Math.sin(a) * dist * 0.85);
+      g.add(tree.group);
+      treeBillboards.push(tree);
+    }
+
+    parent.add(g);
+  };
+
+  // Populate formerly blank island interior organically (Thôn 3, Bến Điệp, Rạch Già, Thôn 1, Trường Sa)
+  addVillageCluster(107.0755, 10.4485, 5, 14, 240); // Thôn 3
+  addVillageCluster(107.0815, 10.4448, 4, 12, 210); // Bến Điệp
+  addVillageCluster(107.0785, 10.456, 3, 14, 250);  // Rạch Già approach
+  addVillageCluster(107.072, 10.464, 4, 12, 240);   // West interior / Thôn 1
+  addVillageCluster(107.083, 10.469, 4, 12, 240);   // North road toward Cầu Bà Nanh
+  addVillageCluster(107.1035, 10.4508, 5, 13, 220); // Along Trường Sa east of Nhà Lớn
+  addVillageCluster(107.1095, 10.4522, 4, 11, 190); // Bridge approach west
+  addVillageCluster(107.0875, 10.4455, 3, 12, 200); // South foot of Núi Nứa
+  addVillageCluster(107.129, 10.444, 3, 10, 220);   // Gò Găng island entry
+
+  // Mini 3D Landmark: Kênh rạch Rạch Già (wooden pier, lush mangroves, sampan & creek bank)
+  const rgPos = toLocal(107.077947, 10.454579);
+  const rgGroup = new THREE.Group();
+  rgGroup.position.set(rgPos.x, 0, rgPos.z);
+  const rgBank = new THREE.Mesh(
+    new THREE.CylinderGeometry(96, 118, 6, 16),
+    new THREE.MeshLambertMaterial({ color: 0xb7d19b })
+  );
+  rgBank.position.y = 1.5;
+  rgGroup.add(rgBank);
+  const pierDeck = new THREE.Mesh(new THREE.BoxGeometry(82, 3.5, 22), timberMat);
+  pierDeck.position.set(0, 8, 0);
+  rgGroup.add(pierDeck);
+  [-30, 0, 30].forEach((px) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.4, 12, 6), timberMat);
+    post.position.set(px, 4, 0);
+    rgGroup.add(post);
+  });
+  const rgHut = new THREE.Mesh(new THREE.BoxGeometry(28, 12, 20), wallMat);
+  rgHut.position.set(-18, 14, -18);
+  rgGroup.add(rgHut);
+  const rgRoof = createHippedRoofGroup(35, 26, 9, archTex.thatchRoofTex);
+  rgRoof.position.set(-18, 20, -18);
+  rgGroup.add(rgRoof);
+  // Sampan moored beside the pier
+  const rgBoat = new THREE.Mesh(new THREE.BoxGeometry(34, 5, 11), timberMat);
+  rgBoat.position.set(28, 4.5, 18);
+  rgBoat.rotation.y = 0.28;
+  rgGroup.add(rgBoat);
+  [
+    [-58, -12, 1.05, 4],
+    [-42, 32, 0.92, 4],
+    [48, -28, 1.0, 0],
+    [62, 14, 0.88, 1],
+    [10, -48, 0.95, 2],
+  ].forEach(([tx, tz, sc, v]) => {
+    const tree = createTreeBillboard(treeMaterials, shadowMat, sharedTreeGeo, v, sc, tx < 0);
+    tree.group.position.set(tx, 3, tz);
+    rgGroup.add(tree.group);
+    treeBillboards.push(tree);
+  });
+  parent.add(rgGroup);
+
+  // Mini 3D Landmark: Làng bè Bến Đá (Thôn 1 — 5 floating rafts + wooden pier + moored sampans)
+  const bdPos = toLocal(107.058801, 10.477782);
+  const bdGroup = new THREE.Group();
+  bdGroup.position.set(bdPos.x, 0, bdPos.z);
+  [
+    [-48, -16, 0.14, archTex.terracottaRoofTex],
+    [16, -12, -0.1, archTex.seafoamRoofTex],
+    [-14, 28, 0.22, archTex.ochreRoofTex],
+    [54, 24, -0.15, archTex.terracottaRoofTex],
+    [-64, 34, 0.08, archTex.slateRoofTex],
+  ].forEach(([ox, oz, ry, rTex]) => {
+    const r = new THREE.Group();
+    r.position.set(ox, 0, oz);
+    r.rotation.y = ry;
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(50, 4.5, 32), timberMat);
+    deck.position.y = 2.5;
+    r.add(deck);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(34, 13, 22), wallMat);
+    cabin.position.y = 10.5;
+    r.add(cabin);
+    const roof = createHippedRoofGroup(42, 28, 10.5, rTex);
+    roof.position.y = 17;
+    r.add(roof);
+    bdGroup.add(r);
+  });
+  const bdDock = new THREE.Mesh(new THREE.BoxGeometry(92, 4, 16), timberMat);
+  bdDock.position.set(0, 5, -44);
+  bdGroup.add(bdDock);
+  parent.add(bdGroup);
+
+  // Mini 3D Bridges: Cầu Bà Nanh (North) & Cầu Gò Găng (East)
+  const addMiniBridge = (lng, lat, rotY, len = 210) => {
+    const bp = toLocal(lng, lat);
+    const bg = new THREE.Group();
+    bg.position.set(bp.x, 0, bp.z);
+    bg.rotation.y = rotY;
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(len, 6, 24), concreteMat);
+    deck.position.y = 19;
+    bg.add(deck);
+    [-11, 11].forEach((rz) => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(len, 3.2, 2.2), parapetMat);
+      rail.position.set(0, 23.2, rz);
+      bg.add(rail);
+    });
+    [-len * 0.34, 0, len * 0.34].forEach((px) => {
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(8, 20, 18), timberMat);
+      pier.position.set(px, 9.5, 0);
+      bg.add(pier);
+    });
+    parent.add(bg);
+  };
+
+  addMiniBridge(107.0926, 10.479832, 1.38, 195); // Cầu Bà Nanh
+  addMiniBridge(107.149312, 10.439511, -0.45, 225); // Cầu Gò Găng
+
+  // Mini 3D Heritage Temples / Pagodas for Long Sơn Cổ Tự, Đình Long Sơn & Đền thờ Liệt sĩ
+  const addMiniTemple = (lng, lat, rotY, roofTex, isMemorial = false) => {
+    const tp = toLocal(lng, lat);
+    const tg = new THREE.Group();
+    tg.position.set(tp.x, 0, tp.z);
+    tg.rotation.y = rotY;
+
+    const plinth = new THREE.Mesh(
+      new THREE.BoxGeometry(108, 5, 86),
+      new THREE.MeshLambertMaterial({ color: isMemorial ? 0xd9d2c2 : 0xdccbb2 })
+    );
+    plinth.position.y = 2.5;
+    tg.add(plinth);
+
+    const hall = new THREE.Mesh(
+      new THREE.BoxGeometry(62, 22, 42),
+      new THREE.MeshLambertMaterial({ color: isMemorial ? 0xeae1cf : 0x875436 })
+    );
+    hall.position.y = 16;
+    tg.add(hall);
+
+    const roof = createHippedRoofGroup(78, 54, 15, roofTex);
+    roof.position.y = 27;
+    tg.add(roof);
+
+    if (isMemorial) {
+      const spire = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.2, 6.2, 34, 4),
+        new THREE.MeshLambertMaterial({ color: 0xe6dac2 })
+      );
+      spire.position.set(0, 22, 30);
+      spire.rotation.y = Math.PI / 4;
+      tg.add(spire);
+    }
+
+    // Courtyard glow lanterns
+    const lanternR = createLanternLightNode(fxTex, nightGlowEntries, {
+      bulbRadius: 1.5,
+      haloSize: 16,
+      phase: rng() * 5,
+    });
+    lanternR.position.set(22, 18, 28);
+    tg.add(lanternR);
+
+    const lanternL = createLanternLightNode(fxTex, nightGlowEntries, {
+      bulbRadius: 1.5,
+      haloSize: 16,
+      phase: rng() * 5,
+    });
+    lanternL.position.set(-22, 18, 28);
+    tg.add(lanternL);
+
+    // Lush framing trees around every temple/shrine
+    [
+      [-58, -28, 1.05, 3],
+      [56, -24, 0.98, 0],
+      [-54, 30, 0.88, 1],
+      [54, 28, 0.92, 2],
+      [0, -48, 1.02, 3],
+    ].forEach(([tx, tz, sc, v]) => {
+      const tree = createTreeBillboard(treeMaterials, shadowMat, sharedTreeGeo, v, sc, tx < 0);
+      tree.group.position.set(tx, 0, tz);
+      tg.add(tree.group);
+      treeBillboards.push(tree);
+    });
+
+    parent.add(tg);
+  };
+
+  addMiniTemple(107.075256, 10.455582, 0.18, archTex.terracottaRoofTex, false); // Long Sơn Cổ Tự
+  addMiniTemple(107.075897, 10.460252, -0.14, archTex.ochreRoofTex, false);      // Đình Long Sơn
+  addMiniTemple(107.085355, 10.463562, 0.08, archTex.slateRoofTex, true);        // Đền thờ Liệt sĩ
+
+  // Mini 3D Eateries & Coastal Rafts (Bún Riêu 6 Tòng, Sơn Thuỷ Ngư Quán, Ốc Ben, Làng bè Gò Găng, Bè cá Năm Thắng)
+  const addMiniEatery = (lng, lat, rotY, roofTex, isWaterRaft = false) => {
+    const ep = toLocal(lng, lat);
+    const eg = new THREE.Group();
+    eg.position.set(ep.x, 0, ep.z);
+    eg.rotation.y = rotY;
+
+    const base = new THREE.Mesh(
+      new THREE.BoxGeometry(isWaterRaft ? 68 : 58, isWaterRaft ? 4 : 3, isWaterRaft ? 42 : 40),
+      isWaterRaft ? timberMat : new THREE.MeshLambertMaterial({ color: 0xded4be })
+    );
+    base.position.y = 2;
+    eg.add(base);
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(40, 14, 24), wallMat);
+    body.position.y = 11;
+    eg.add(body);
+
+    const roof = createHippedRoofGroup(50, 32, 11, roofTex);
+    roof.position.y = 18;
+    eg.add(roof);
+
+    const lantern = createLanternLightNode(fxTex, nightGlowEntries, {
+      bulbRadius: 1.4,
+      haloSize: 14,
+      phase: rng() * 6,
+    });
+    lantern.position.set(0, 17, 16);
+    eg.add(lantern);
+
+    if (!isWaterRaft) {
+      [
+        [-36, -12, 0.85, 0],
+        [36, 10, 0.82, 1],
+      ].forEach(([tx, tz, sc, v]) => {
+        const tree = createTreeBillboard(treeMaterials, shadowMat, sharedTreeGeo, v, sc, tx < 0);
+        tree.group.position.set(tx, 0, tz);
+        eg.add(tree.group);
+        treeBillboards.push(tree);
+      });
+    }
+
+    parent.add(eg);
+  };
+
+  addMiniEatery(107.095369, 10.452868, 0.1, archTex.ochreRoofTex, false);        // Bún Riêu 6 Tòng
+  addMiniEatery(107.082159, 10.444128, -0.22, archTex.seafoamRoofTex, false);    // Sơn Thuỷ Ngư Quán
+  addMiniEatery(107.091025, 10.464552, 0.16, archTex.terracottaRoofTex, false);  // Quán Ốc Ben
+  addMiniEatery(107.150219, 10.440372, -0.25, archTex.terracottaRoofTex, true);  // Làng bè Gò Găng
+  addMiniEatery(107.06115, 10.477461, 0.2, archTex.ochreRoofTex, true);          // Bè cá Năm Thắng
+}
+
+// Animated 3D flowing river current streaks & sunlit shimmer across Long Sơn waterways
+function buildFlowingWaterCurrents(parent, toLocal) {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 256, 64);
+
+  const grad = ctx.createLinearGradient(0, 0, 256, 0);
+  grad.addColorStop(0, 'rgba(255,255,255,0)');
+  grad.addColorStop(0.28, 'rgba(255,255,255,0.68)');
+  grad.addColorStop(0.72, 'rgba(235,250,252,0.52)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+
+  ctx.strokeStyle = grad;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  ctx.moveTo(12, 22);
+  ctx.quadraticCurveTo(86, 12, 160, 24);
+  ctx.quadraticCurveTo(205, 32, 244, 22);
+  ctx.stroke();
+
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(34, 44);
+  ctx.quadraticCurveTo(118, 52, 218, 40);
+  ctx.stroke();
+
+  const tex = applySRGB(new THREE.CanvasTexture(c));
+  const geo = new THREE.PlaneGeometry(1, 1);
+
+  const streams = [
+    // Sông Chà Và (main estuary flowing past bridge & rafts)
+    { lng: 107.118, lat: 10.4495, len: 290, wid: 54, angle: -0.35, span: 680, speed: 62 },
+    { lng: 107.122, lat: 10.4465, len: 260, wid: 48, angle: -0.32, span: 620, speed: 54 },
+    { lng: 107.113, lat: 10.4445, len: 310, wid: 56, angle: -0.18, span: 720, speed: 48 },
+    { lng: 107.119, lat: 10.4535, len: 250, wid: 46, angle: -0.45, span: 580, speed: 58 },
+    // Vịnh Gành Rái (south-west bay ripples)
+    { lng: 107.068, lat: 10.439, len: 340, wid: 62, angle: 0.14, span: 820, speed: 46 },
+    { lng: 107.079, lat: 10.436, len: 320, wid: 58, angle: 0.08, span: 760, speed: 42 },
+    // Sông Rạng (north past Bến Đá & Cầu Bà Nanh)
+    { lng: 107.068, lat: 10.481, len: 280, wid: 52, angle: 0.12, span: 720, speed: 55 },
+    { lng: 107.088, lat: 10.479, len: 270, wid: 48, angle: -0.08, span: 660, speed: 50 },
+    // Sông Dinh (near Cầu Gò Găng)
+    { lng: 107.147, lat: 10.441, len: 260, wid: 48, angle: -0.4, span: 640, speed: 52 },
+  ];
+
+  const items = streams.map((s, idx) => {
+    const pos = toLocal(s.lng, s.lat);
+    const mat = new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      opacity: 0.65,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.rotation.z = s.angle;
+    mesh.scale.set(s.len, s.wid, 1);
+    mesh.position.set(pos.x, 1.8, pos.z);
+    mesh.renderOrder = 3;
+    parent.add(mesh);
+    return { mesh, mat, baseX: pos.x, baseZ: pos.z, angle: s.angle, span: s.span, speed: s.speed, phase: idx * 0.77 };
+  });
+
+  return { tex, items };
+}
+
+// Hand-drawn ink-outlined nautical clouds drifting along outer sky horizon
 function buildClouds(parent, toLocal, cloudTextures) {
   const specs = [
-    { lng: 107.086, lat: 10.463, alt: 165, w: 320, h: 150, speed: 6.5, tex: 0 },
-    { lng: 107.099, lat: 10.467, alt: 188, w: 350, h: 164, speed: 5.6, tex: 1 },
-    { lng: 107.113, lat: 10.458, alt: 156, w: 300, h: 140, speed: 7.4, tex: 2 },
-    { lng: 107.124, lat: 10.444, alt: 152, w: 310, h: 145, speed: 6.8, tex: 0 },
-    { lng: 107.074, lat: 10.447, alt: 174, w: 330, h: 154, speed: 6.0, tex: 1 },
-    { lng: 107.093, lat: 10.441, alt: 160, w: 295, h: 138, speed: 7.2, tex: 2 },
-    { lng: 107.106, lat: 10.476, alt: 208, w: 370, h: 172, speed: 5.2, tex: 0 },
+    { lng: 107.078, lat: 10.471, alt: 215, w: 260, h: 120, speed: 6.0, tex: 0 },
+    { lng: 107.108, lat: 10.474, alt: 228, w: 280, h: 130, speed: 5.2, tex: 1 },
+    { lng: 107.122, lat: 10.461, alt: 205, w: 250, h: 116, speed: 6.8, tex: 2 },
+    { lng: 107.064, lat: 10.458, alt: 218, w: 245, h: 114, speed: 5.8, tex: 1 },
+    { lng: 107.128, lat: 10.445, alt: 202, w: 255, h: 118, speed: 6.2, tex: 0 },
   ];
 
   const geo = new THREE.PlaneGeometry(1, 1);
@@ -2487,7 +2921,7 @@ function buildClouds(parent, toLocal, cloudTextures) {
     const mat = new THREE.MeshBasicMaterial({
       map: cloudTextures[spec.tex % cloudTextures.length],
       transparent: true,
-      opacity: 0.93,
+      opacity: 0.68,
       depthWrite: false,
       side: THREE.DoubleSide,
     });
@@ -2674,6 +3108,21 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
     nightGlowEntries
   );
 
+  buildIslandAmbientLife(
+    worldGroup,
+    toLocal,
+    archTex,
+    fxTex,
+    treeMaterials,
+    shadowMat,
+    sharedTreeGeo,
+    treeBillboards,
+    nightGlowEntries
+  );
+
+  const waterStreams = buildFlowingWaterCurrents(worldGroup, toLocal);
+  allTextures.push(waterStreams.tex);
+
   const clouds = buildClouds(worldGroup, toLocal, cloudTextures);
 
   const rotationX = new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(1, 0, 0), Math.PI / 2);
@@ -2691,7 +3140,7 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
         entry.bulbMat.color.copy(entry.dayColor).lerp(entry.litColor, Math.min(1, curNightGlow * 1.15));
         entry.haloMat.opacity = entry.maxHaloOpacity * g;
         entry.halo.visible = entry.haloMat.opacity > 0.015;
-      } else if (entry.type === 'window') {
+      } else if (entry.type === 'window' && entry.dayColor && entry.litColor) {
         entry.mat.color.copy(entry.dayColor).lerp(entry.litColor, curNightGlow);
       } else if (entry.type === 'reflection') {
         const shimmer = 0.84 + 0.16 * Math.sin(elapsed * 2.4 + entry.phase);
@@ -2800,7 +3249,14 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
         bird.wingR.rotation.z = -flap;
       });
 
-      // 6. Water ripple rings around bridge piers & oyster rafts
+      // 6. Water ripple rings & flowing river currents across Sông Chà Và / Vịnh Gành Rái / Sông Rạng
+      waterStreams.items.forEach((st) => {
+        const travel = ((elapsed * st.speed + st.phase * 140) % st.span) - st.span / 2;
+        const progress = (travel + st.span / 2) / st.span;
+        st.mesh.position.x = st.baseX + Math.cos(st.angle) * travel;
+        st.mesh.position.z = st.baseZ - Math.sin(st.angle) * travel;
+        st.mat.opacity = Math.sin(progress * Math.PI) * 0.78;
+      });
       ripples.forEach((r) => {
         const wave = 0.5 + 0.5 * Math.sin(elapsed * 1.6 + r.phase);
         const s = r.baseScale * (0.9 + wave * 0.24);

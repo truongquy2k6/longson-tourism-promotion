@@ -1,0 +1,67 @@
+{
+  "collection": "Tư liệu thực địa & lưu trữ xã đảo Long Sơn",
+  "curatedBy": "Đoàn - Hội Trường Cao đẳng Công nghệ Thủ Đức",
+  "note": "Toàn bộ hình ảnh được chọn lọc từ nguồn mở Wikimedia Commons (CC0 / CC BY / CC BY-SA) và kiểm chứng thị giác trước khi đưa vào sử dụng.",
+  "items": [
+    {
+      "filename": "oc-eo-tu-lieu.jpg",
+      "path": "/images/archive/oc-eo-tu-lieu.jpg",
+      "title": "Hiện vật vàng văn hóa Óc Eo",
+      "era": "Thế kỷ I TCN – II SCN",
+      "caption": "Khuyên tai vàng thuộc dòng chảy văn hóa Óc Eo trưng bày tại Bảo tàng Lịch sử Quốc gia — minh họa lớp di sản cổ tương đồng với di chỉ Giồng Lớn trên giồng cát ven núi Nứa.",
+      "license": "CC0 1.0 (Public Domain Dedication)",
+      "author": "Gary Todd",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oc_Eo_Culture_Gold_Jewelry_01.jpg"
+    },
+    {
+      "filename": "ghe-bau-tu-lieu.jpg",
+      "path": "/images/archive/ghe-bau-tu-lieu.jpg",
+      "title": "Bến Đá và ghe thuyền Long Sơn",
+      "era": "Khoảng năm 1900 – truyền thống",
+      "caption": "Những chiếc ghe gỗ mũi vẽ mắt truyền thống neo đậu tại bến Đá xã đảo Long Sơn, gợi lại nếp giao thương và khai hoang bằng đường sông nước triền núi Nứa.",
+      "license": "CC BY-SA 3.0",
+      "author": "Bùi Thụy Đào Nguyên",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%E1%BA%BFn_%C4%90%C3%A1.jpg"
+    },
+    {
+      "filename": "nha-lon-tu-lieu.jpg",
+      "path": "/images/archive/nha-lon-tu-lieu.jpg",
+      "title": "Cổng và mái ngói âm dương Nhà Lớn Long Sơn",
+      "era": "1910 – 1929",
+      "caption": "Ảnh tư liệu khu cổng và dãy mái ngói âm dương của quần thể Nhà Lớn Long Sơn (Đền Ông Trần) nép mình dưới triền núi Nứa — di tích kiến trúc nghệ thuật cấp quốc gia.",
+      "license": "CC BY-SA 3.0",
+      "author": "Bùi Thụy Đào Nguyên",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_L%E1%BB%9Bn_Long_S%C6%A1n.jpg"
+    },
+    {
+      "filename": "lang-be-tu-lieu.jpg",
+      "path": "/images/archive/lang-be-tu-lieu.jpg",
+      "title": "Làng bè nuôi thủy sản trên sông nước Long Sơn",
+      "era": "Sinh kế bản địa",
+      "caption": "Cụm nhà bè nổi và ghe gỗ neo đậu ven bờ xã đảo Long Sơn — bức ảnh thực địa ghi lại nhịp sống nghề nuôi trồng thủy sản trên vùng nước lợ Chà Và.",
+      "license": "CC BY-SA 3.0",
+      "author": "Bùi Thụy Đào Nguyên",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%A8_c%C3%A1_Long_S%C6%A1n.jpg"
+    },
+    {
+      "filename": "rung-duoc-tu-lieu.jpg",
+      "path": "/images/archive/rung-duoc-tu-lieu.jpg",
+      "title": "Hệ sinh thái rừng đước ngập mặn Đông Nam Bộ",
+      "era": "Sinh thái cửa sông",
+      "caption": "Dải rừng ngập mặn Rừng Sác ven cửa sông nối liền không gian sinh thái vùng nước lợ TP. Hồ Chí Minh – Bà Rịa – Vũng Tàu cùng những chiếc ghe gỗ nhỏ neo đậu.",
+      "license": "CC BY 3.0",
+      "author": "Lưu Ly (Wikimedia Commons)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:R%E1%BB%ABng_S%C3%A1c_-_1.jpg"
+    },
+    {
+      "filename": "dao-long-son-tu-lieu.jpg",
+      "path": "/images/archive/dao-long-son-tu-lieu.jpg",
+      "title": "Toàn cảnh vùng vịnh Gành Rái nhìn từ xa",
+      "era": "Không gian vịnh biển",
+      "caption": "Mặt nước rộng lớn của vịnh Gành Rái — cửa ngõ giao lưu sông biển bao bọc quanh cụm núi đảo vùng Long Sơn – Vũng Tàu.",
+      "license": "CC BY-SA 3.0",
+      "author": "vi:User:NDS, vi:User:Bac Luong",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:V%E1%BB%8Bnh_G%C3%A0nh_R%C3%A1i.JPG"
+    }
+  ]
+}
