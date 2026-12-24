@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { Menu, QrCode, X } from 'lucide-react';
 import LongSonRouteMap from './components/LongSonRouteMap';
 import BarefootTrail from './components/BarefootTrail';
+import HistoryStage from './components/HistoryStage';
 import {
   DAY_ITINERARY,
   HERITAGE_QUOTE,
@@ -18,6 +20,7 @@ import ChatAssistant from './components/ChatAssistant';
 gsap.registerPlugin(ScrollTrigger);
 
 const NAV_LINKS = [
+  { id: 'history-timeline', label: 'Lịch sử' },
   { id: 'chapter-nha-lon', label: 'Nhà Lớn' },
   { id: 'chapter-be-hau', label: 'Làng bè' },
   { id: 'chapter-rung-duoc', label: 'Rừng đước' },
@@ -38,6 +41,46 @@ const HERO_HIGHLIGHTS = [
   { num: '03', title: 'Rừng đước ngập mặn', sub: 'Rạch nhỏ và bãi phù sa yên ả', target: 'chapter-rung-duoc' },
 ];
 
+// De trong href ('#') cho toi khi nhom co duong dan chinh thuc.
+const SOCIAL_LINKS = [
+  { id: 'facebook', label: 'Facebook', href: '#' },
+  { id: 'tiktok', label: 'TikTok', href: '#' },
+  { id: 'zalo', label: 'Zalo', href: '#' },
+];
+
+function SocialIcon({ id }) {
+  if (id === 'facebook') {
+    return (
+      <svg className="social-link-btn__icon social-link-btn__icon--fb" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V5c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H8v3h2.3v8h3.2z" />
+      </svg>
+    );
+  }
+  if (id === 'tiktok') {
+    return (
+      <svg className="social-link-btn__icon social-link-btn__icon--tt" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.3 0 .59.04.86.12V8.99a6.35 6.35 0 0 0-.86-.06A6.34 6.34 0 0 0 3 15.28 6.34 6.34 0 0 0 9.34 21.6a6.34 6.34 0 0 0 6.34-6.34V8.69a8.2 8.2 0 0 0 4.78 1.52V6.76c-.3 0-.59-.02-.87-.07z" />
+      </svg>
+    );
+  }
+  return (
+    <svg className="social-link-btn__icon social-link-btn__icon--zalo" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#0068FF" />
+      <text
+        x="12"
+        y="15.2"
+        textAnchor="middle"
+        fill="#FFFFFF"
+        fontSize="7.4"
+        fontWeight="700"
+        fontFamily="system-ui, -apple-system, sans-serif"
+      >
+        Zalo
+      </text>
+    </svg>
+  );
+}
+
 export default function App() {
   const rootRef = useRef(null);
   const lenisRef = useRef(null);
@@ -47,10 +90,9 @@ export default function App() {
   const heroProgressRef = useRef(0);
 
   const lastHeroDarkRef = useRef(true);
-  const lastNavBrandRef = useRef(false);
   const tourStopRef = useRef(null);
+  const socialNoticeTimerRef = useRef(null);
 
-  const [showNavBrand, setShowNavBrand] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHeroOverNav, setIsHeroOverNav] = useState(true);
   const [isTwilight, setIsTwilight] = useState(false);
@@ -58,6 +100,9 @@ export default function App() {
   const [isJourneyWashVisible, setIsJourneyWashVisible] = useState(false);
   const [vehicle, setVehicle] = useState('car');
   const [activeSpotId, setActiveSpotId] = useState(MAP_ISLAND_SPOTS[0].id);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [surveyModalOpen, setSurveyModalOpen] = useState(false);
+  const [socialNotice, setSocialNotice] = useState('');
 
   const quoteWords = HERITAGE_QUOTE.split(' ');
   const activeRoute = TRAVEL_ROUTES[vehicle];
@@ -66,6 +111,7 @@ export default function App() {
     MAP_ISLAND_SPOTS.find((s) => s.id === activeSpotId) || MAP_ISLAND_SPOTS[0];
 
   const scrollToSection = (sectionId, options = {}) => {
+    setMobileNavOpen(false);
     tourStopRef.current?.();
     const duration = options.duration ?? 1.3;
     if (sectionId === 'top') {
@@ -90,6 +136,15 @@ export default function App() {
       });
     } else {
       target.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const scrollToY = (y) => {
+    tourStopRef.current?.();
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(y, { duration: 1.0 });
+    } else {
+      window.scrollTo({ top: y, behavior: 'smooth' });
     }
   };
 
@@ -213,13 +268,6 @@ export default function App() {
       }
     };
 
-    const setBrandVisible = (val) => {
-      if (val !== lastNavBrandRef.current) {
-        lastNavBrandRef.current = val;
-        setShowNavBrand(val);
-      }
-    };
-
     let cleanupMouseMove = null;
 
     const ctx = gsap.context(() => {
@@ -233,7 +281,6 @@ export default function App() {
 
       if (prefersReducedMotion) {
         gsap.set('.quote-word', { opacity: 1 });
-        setBrandVisible(true);
         return;
       }
 
@@ -325,9 +372,7 @@ export default function App() {
           start: 24,
           end: 'max',
           onUpdate: (self) => {
-            const s = self.scroll();
-            setIsScrolled(s > 20);
-            setBrandVisible(s > 130);
+            setIsScrolled(self.scroll() > 20);
           },
         });
       });
@@ -380,18 +425,11 @@ export default function App() {
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               heroProgressRef.current = self.progress;
-              setBrandVisible(self.progress >= 0.36);
               if (self.progress > 0.12) {
                 bgParX(0); bgParY(0);
                 titleParX(0); titleParY(0);
                 fgParX(0); fgParY(0);
               }
-            },
-            onLeave: () => {
-              setBrandVisible(true);
-            },
-            onLeaveBack: () => {
-              setBrandVisible(false);
             },
           },
         });
@@ -435,9 +473,9 @@ export default function App() {
             { scale: 1.12, ease: 'none', duration: 0.9 },
             0
           )
-          // Bottom editorial bar + top-left masthead coord swap out smoothly for the 3 highlights
+          // Bottom editorial bar swaps out smoothly for the 3 highlights
           .fromTo(
-            ['.hero-intro-footer', '.hero-masthead-coord'],
+            '.hero-intro-footer',
             { opacity: 1, y: 0 },
             { opacity: 0, y: 12, ease: 'power1.in', duration: 0.28, immediateRender: false },
             0
@@ -796,7 +834,13 @@ export default function App() {
       );
     }, rootRef);
 
-    const handleRefresh = () => ScrollTrigger.refresh();
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+
+    const handleRefresh = () => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    };
     window.addEventListener('load', handleRefresh);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(handleRefresh);
@@ -804,6 +848,7 @@ export default function App() {
 
     return () => {
       tourStopRef.current?.();
+      if (socialNoticeTimerRef.current) clearTimeout(socialNoticeTimerRef.current);
       window.removeEventListener('load', handleRefresh);
       if (cleanupMouseMove) cleanupMouseMove();
       ctx.revert();
@@ -812,6 +857,24 @@ export default function App() {
       lenisRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!surveyModalOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setSurveyModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [surveyModalOpen]);
+
+  const handleSocialClick = (event, item) => {
+    if (!item.href || item.href === '#') {
+      event.preventDefault();
+      setSocialNotice(`Liên kết ${item.label} hiện chưa được gắn URL chính thức.`);
+      if (socialNoticeTimerRef.current) clearTimeout(socialNoticeTimerRef.current);
+      socialNoticeTimerRef.current = setTimeout(() => setSocialNotice(''), 3200);
+    }
+  };
 
   const isNavLight = isHeroOverNav || isTwilight;
 
@@ -823,30 +886,42 @@ export default function App() {
       {/* Subtle tactile paper/film grain */}
       <div className="film-grain" aria-hidden="true" />
 
-      {/* Clean Minimalist Top Bar (zero pill clutter) */}
+      {/* Top Bar: Logo Đoàn - Hội + Cụm text Long Sơn · Du lịch cộng đồng */}
       <header className={`editorial-nav ${isNavLight ? 'is-light' : ''} ${isScrolled ? 'is-scrolled' : ''}`}>
         <button
           ref={navBrandRef}
           type="button"
-          className={`editorial-nav__brand ${showNavBrand ? 'is-visible' : ''}`}
+          className="editorial-nav__brand is-visible"
           onClick={() => scrollToSection('top')}
-          aria-hidden={!showNavBrand}
-          tabIndex={showNavBrand ? 0 : -1}
+          aria-label="Long Sơn — Du lịch cộng đồng, về đầu trang"
         >
-          Long Sơn
+          <span className="editorial-nav__logos" aria-hidden="true">
+            <img src="/images/logo-doan.png" alt="" />
+            <img src="/images/logo-hoi.png" alt="" />
+          </span>
+          <span className="editorial-nav__brand-text">
+            <strong>Long Sơn</strong>
+            <small>Du lịch cộng đồng</small>
+          </span>
         </button>
 
-        <nav className="editorial-nav__links" aria-label="Điều hướng chính">
-          {NAV_LINKS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="nav-link-btn"
-              onClick={() => scrollToSection(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="editorial-nav__right">
+          <nav
+            className={`editorial-nav__links ${mobileNavOpen ? 'is-open' : ''}`}
+            aria-label="Điều hướng chính"
+          >
+            {NAV_LINKS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="nav-link-btn"
+                onClick={() => scrollToSection(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
           <a
             href="/ban-do/"
             className="nav-link-btn nav-link-btn--map"
@@ -854,7 +929,17 @@ export default function App() {
           >
             Bản đồ số
           </a>
-        </nav>
+
+          <button
+            type="button"
+            className="editorial-nav__menu-btn"
+            onClick={() => setMobileNavOpen((prev) => !prev)}
+            aria-expanded={mobileNavOpen}
+            aria-label={mobileNavOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
+          >
+            {mobileNavOpen ? <X size={18} strokeWidth={1.8} /> : <Menu size={18} strokeWidth={1.8} />}
+          </button>
+        </div>
       </header>
 
       {/* =====================================================================
@@ -969,11 +1054,6 @@ export default function App() {
             </div>
 
             <div className="hero-cinema-scrim" aria-hidden="true" />
-          </div>
-
-          {/* Editorial top-left coordinate dateline (fades out cleanly before scrolled navbar brand appears) */}
-          <div className="hero-bottom-enter hero-masthead-coord" aria-hidden="true">
-            10°27′N · 107°03′E — CỬA SÔNG CHÀ VÀ
           </div>
 
           {/* Clean Bottom Bar on Arrival */}
@@ -1114,6 +1194,9 @@ export default function App() {
           </div>
         </section>
       </div>
+
+      {/* ACT 3B: 3D MULTI-PLANE PARALLAX HISTORICAL TIMELINE */}
+      <HistoryStage onScrollToY={scrollToY} />
 
       {/* ACT 4: PINNED HORIZONTAL BOAT-DRIFT GALLERY & TRADITIONAL PRINTED PAPER MENU */}
       <section
@@ -1447,6 +1530,10 @@ export default function App() {
               </p>
 
               <nav className="monograph-inline-index" aria-label="Mục lục các chương">
+                <button type="button" onClick={() => scrollToSection('history-timeline')}>
+                  Lịch sử Long Sơn
+                </button>
+                <span aria-hidden="true">·</span>
                 <button type="button" onClick={() => scrollToSection('chapter-nha-lon')}>
                   Nhà Lớn 1910
                 </button>
@@ -1495,15 +1582,110 @@ export default function App() {
                   <span aria-hidden="true">↑</span>
                 </button>
               </div>
+
+              <div className="monograph-connect">
+                <div className="monograph-connect__channels">
+                  <span className="monograph-connect__label">Kết nối &amp; Khảo sát ý kiến</span>
+                  <div className="social-links-row">
+                    {SOCIAL_LINKS.map((item) => {
+                      const isPlaceholder = !item.href || item.href === '#';
+                      return (
+                        <a
+                          key={item.id}
+                          href={item.href || '#'}
+                          target={isPlaceholder ? undefined : '_blank'}
+                          rel={isPlaceholder ? undefined : 'noopener noreferrer'}
+                          className="social-link-btn"
+                          title={isPlaceholder ? `${item.label} (chưa gắn liên kết)` : item.label}
+                          aria-label={item.label}
+                          onClick={(event) => handleSocialClick(event, item)}
+                        >
+                          <SocialIcon id={item.id} />
+                          <span>{item.label}</span>
+                        </a>
+                      );
+                    })}
+
+                    <button
+                      type="button"
+                      className="social-link-btn social-link-btn--survey"
+                      onClick={() => setSurveyModalOpen(true)}
+                    >
+                      <QrCode size={15} strokeWidth={1.9} aria-hidden="true" />
+                      <span>Khảo sát ý kiến</span>
+                    </button>
+                  </div>
+                  {socialNotice && (
+                    <p className="social-links-notice" role="status">
+                      {socialNotice}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  className="survey-qr-card"
+                  onClick={() => setSurveyModalOpen(true)}
+                  aria-label="Mở mã QR khảo sát ý kiến du khách"
+                >
+                  <img src="/images/khao-sat-qr.png" alt="Mã QR khảo sát ý kiến" />
+                  <span className="survey-qr-card__text">
+                    <strong>Quét mã QR</strong>
+                    <span>Khảo sát ý kiến</span>
+                    <small>Nhấp để phóng to ↗</small>
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
 
           <div className="monograph-colophon">
-            <span>Long Sơn — Ấn phẩm giới thiệu du lịch xã đảo · TP. Hồ Chí Minh</span>
-            <span>Tư liệu ảnh thực địa: Wikimedia Commons &amp; Unsplash</span>
+            <span>Long Sơn — Du lịch cộng đồng · Tư liệu ảnh thực địa: Wikimedia Commons &amp; Unsplash</span>
+            <span className="monograph-colophon__copyright">
+              © 2026 Thiết kế bởi Đoàn - Hội Trường Cao đẳng Công nghệ Thủ Đức
+            </span>
           </div>
         </div>
       </footer>
+
+      {surveyModalOpen && (
+        <div
+          className="survey-qr-modal-backdrop"
+          onClick={() => setSurveyModalOpen(false)}
+          role="presentation"
+          data-lenis-prevent
+        >
+          <div
+            className="survey-qr-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="surveyQrTitle"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="survey-qr-modal__close"
+              onClick={() => setSurveyModalOpen(false)}
+              aria-label="Đóng mã QR khảo sát"
+            >
+              <X size={18} strokeWidth={1.9} />
+            </button>
+            <span className="survey-qr-modal__kicker">
+              Đoàn – Hội Trường Cao đẳng Công nghệ Thủ Đức
+            </span>
+            <h2 id="surveyQrTitle" className="survey-qr-modal__title">
+              Khảo sát ý kiến du khách
+            </h2>
+            <p className="survey-qr-modal__desc">
+              Dùng camera điện thoại hoặc Zalo quét mã QR bên dưới để tham gia khảo sát.
+            </p>
+            <div className="survey-qr-modal__frame">
+              <img src="/images/khao-sat-qr.png" alt="Mã QR khảo sát ý kiến Long Sơn" />
+            </div>
+          </div>
+        </div>
+      )}
+
       <ChatAssistant revealAfterHero />
     </div>
   );

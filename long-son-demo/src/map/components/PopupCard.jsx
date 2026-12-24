@@ -1,8 +1,9 @@
-import { ArrowUpRight, Check, MapPin, Navigation, Plus, X } from 'lucide-react';
-import { CategoryIcon, getCategoryMeta } from './CategoryIcon';
+import { Check, ChevronRight, Compass, Navigation, Plus, X } from 'lucide-react';
+import { getCategoryMeta } from './CategoryIcon';
 
 export default function PopupCard({
   item,
+  indexNumber = null,
   itineraryIndex = -1,
   onClose,
   onOpenArticle,
@@ -11,74 +12,66 @@ export default function PopupCard({
   if (!item) return null;
   const meta = getCategoryMeta(item.category);
   const inItinerary = itineraryIndex >= 0;
+  const formattedIndex = indexNumber ? String(indexNumber).padStart(2, '0') : null;
+  const timeNote = item.bestTime || item.openingHours || item.address;
 
   return (
     <aside className="popup-card" aria-label={`Tóm tắt ${item.name}`}>
-      <button
-        type="button"
-        className="popup-card__close"
-        onClick={onClose}
-        aria-label="Đóng thẻ tóm tắt"
-      >
-        <X size={16} strokeWidth={1.9} />
-      </button>
-
-      <div className="popup-card__media">
-        <img
-          src={item.coverImage}
-          alt={item.name}
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = '/covers/longson-default.svg';
-          }}
-        />
-        <span
-          className="popup-card__badge"
-          style={{ color: meta.color, backgroundColor: meta.softBg }}
+      <div className="popup-card__top">
+        <span className="popup-card__eyebrow">
+          {formattedIndex ? `${formattedIndex} · ` : ''}
+          {item.categoryLabel || meta.label}
+        </span>
+        <button
+          type="button"
+          className="popup-card__close"
+          onClick={onClose}
+          aria-label="Đóng thẻ tóm tắt"
         >
-          <CategoryIcon category={item.category} size={13} />
-          <span>{item.categoryLabel || meta.label}</span>
+          <X size={15} strokeWidth={1.9} />
+        </button>
+      </div>
+
+      <h2 className="popup-card__title">{item.name}</h2>
+
+      <p className="popup-card__desc">{item.shortDesc}</p>
+
+      <div className="popup-card__quote">
+        <span className="popup-card__quote-main">{timeNote}</span>
+        <span className="popup-card__quote-sub">
+          <Navigation size={11} strokeWidth={2} />
+          <span>
+            {item.distanceLabel} · {item.readingTime}
+          </span>
         </span>
       </div>
 
-      <div className="popup-card__body">
-        <div className="popup-card__meta-row">
-          <span className="popup-card__distance">
-            <Navigation size={12} strokeWidth={2} />
-            {item.distanceLabel}
+      <div className="popup-card__actions">
+        <button
+          type="button"
+          className="popup-card__explore-btn"
+          onClick={() => onOpenArticle(item.id)}
+        >
+          <span className="popup-card__explore-left">
+            <span className="popup-card__compass-icon" aria-hidden="true">
+              <Compass size={15} strokeWidth={1.7} />
+            </span>
+            <span className="popup-card__explore-text">Khám phá</span>
           </span>
-          <span className="popup-card__dot" aria-hidden="true" />
-          <span>{item.readingTime}</span>
-        </div>
+          <span className="popup-card__explore-arrow" aria-hidden="true">
+            <ChevronRight size={15} strokeWidth={1.9} />
+          </span>
+        </button>
 
-        <h2 className="popup-card__title">{item.name}</h2>
-
-        <p className="popup-card__address">
-          <MapPin size={13} strokeWidth={1.8} />
-          <span>{item.address}</span>
-        </p>
-
-        <p className="popup-card__desc">{item.shortDesc}</p>
-
-        <div className="popup-card__actions">
-          <button
-            type="button"
-            className="btn-primary popup-card__cta"
-            onClick={() => onOpenArticle(item.id)}
-          >
-            <span>Đọc bài chi tiết</span>
-            <ArrowUpRight size={16} strokeWidth={2} />
-          </button>
-          <button
-            type="button"
-            className={`btn-route-toggle ${inItinerary ? 'is-added' : ''}`}
-            onClick={() => onToggleItinerary(item.id)}
-            title={inItinerary ? 'Bỏ khỏi lịch trình' : 'Thêm vào lịch trình'}
-          >
-            {inItinerary ? <Check size={15} /> : <Plus size={15} />}
-            <span>{inItinerary ? `Chặng ${itineraryIndex + 1}` : 'Lịch trình'}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          className={`btn-route-toggle ${inItinerary ? 'is-added' : ''}`}
+          onClick={() => onToggleItinerary(item.id)}
+          title={inItinerary ? 'Bỏ khỏi lịch trình' : 'Thêm vào lịch trình'}
+        >
+          {inItinerary ? <Check size={14} /> : <Plus size={14} />}
+          <span>{inItinerary ? `Chặng ${itineraryIndex + 1}` : 'Lịch trình'}</span>
+        </button>
       </div>
     </aside>
   );
