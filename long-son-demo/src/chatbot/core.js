@@ -102,8 +102,13 @@ const INTENT_DEFS = [
   },
   {
     category: 'lang-be-am-thuc',
-    phrases: ['ăn', 'ẩm thực', 'ăn uống', 'hải sản', 'hàu', 'sò', 'sò huyết', 'bạch tuộc', 'cháo', 'món',
-      'đặc sản', 'quán', 'nhà hàng', 'bè', 'làng bè', 'nhà bè', 'nuôi hàu', 'câu cá', 'thực đơn'],
+    phrases: ['ăn', 'ẩm thực', 'ăn uống', 'hải sản', 'món', 'đặc sản', 'bè', 'làng bè', 'nhà bè',
+      'nuôi hàu', 'hàu', 'sò', 'sò huyết', 'bạch tuộc', 'cháo', 'câu cá', 'thực đơn'],
+  },
+  {
+    category: 'an-uong',
+    phrases: ['ăn', 'ẩm thực', 'ăn uống', 'hải sản', 'món', 'đặc sản', 'quán', 'quán ăn',
+      'nhà hàng', 'bún riêu', 'ốc', 'bè cá'],
   },
   {
     category: 'sinh-thai-canh-quan',
@@ -112,7 +117,12 @@ const INTENT_DEFS = [
   },
   {
     category: 'cau-ngam-canh',
-    phrases: ['cầu', 'ngắm', 'hoàng hôn', 'bình minh', 'check in', 'chụp ảnh', 'sống ảo', 'view'],
+    phrases: ['cầu', 'ngắm', 'hoàng hôn', 'bình minh'],
+  },
+  {
+    category: 'check-in',
+    phrases: ['check in', 'chụp ảnh', 'sống ảo', 'view', 'viewpoint', 'ruộng muối', 'bà trao',
+      'sông rạng', 'bà nanh', 'góc chụp'],
   },
   {
     category: 'tong-quan',
@@ -122,6 +132,7 @@ const INTENT_DEFS = [
 ].map((def) => ({ ...def, list: phraseList(def.phrases) }));
 
 const FOOD_CATEGORY = 'lang-be-am-thuc';
+const FOOD_CATEGORIES = new Set(['lang-be-am-thuc', 'an-uong']);
 
 // Hoi dung 1 mon cu the -> chi lay muc co nhac mon do (khong lay mon khac chi vi cung "ngon").
 // Mon 1 am tiet chi xet khi go co dau (khong dau de nham: "hau"~"hậu", "ghe"~"ghe" (thuyen)).
@@ -132,7 +143,7 @@ const DISH_LIST = phraseList(DISH_PHRASES);
 const TRAVEL_TOPICS = phraseList([
   'du lịch', 'tham quan', 'địa điểm', 'điểm đến', 'long sơn', 'lịch trình', 'nhà lớn', 'ông trần',
   'nhà bè', 'làng bè', 'bè', 'chà và', 'rừng đước', 'đước', 'núi nứa', 'giồng lớn', 'gò găng',
-  'bà nanh', 'hàu', 'sò', 'hải sản', 'ẩm thực', 'ăn', 'uống', 'quán', 'nhà hàng', 'món', 'đặc sản',
+  'bà nanh', 'bà trao', 'sông rạng', 'ruộng muối', 'bè cá', 'hàu', 'sò', 'hải sản', 'ẩm thực', 'ăn', 'uống', 'quán', 'nhà hàng', 'món', 'đặc sản',
   'bún', 'cà phê', 'cafe', 'nhậu', 'chợ', 'mua sắm', 'tâm linh', 'văn hóa', 'lịch sử', 'di tích',
   'đền', 'chùa', 'đình', 'miếu', 'lễ hội', 'bản đồ', 'giờ mở cửa', 'địa chỉ', 'đường đi', 'đi lại',
   'xe máy', 'ô tô', 'xe buýt', 'phà', 'cầu', 'chỉ đường', 'khách sạn', 'homestay', 'nhà nghỉ', 'ngủ',
@@ -323,7 +334,7 @@ export function findRelevant(question, knowledge = [], limit = 6) {
   }
 
   const intents = INTENT_DEFS.filter((def) => matchesAny(analysis, def.list)).map((def) => def.category);
-  const foodIntent = intents.includes(FOOD_CATEGORY);
+  const foodIntent = intents.some((cat) => FOOD_CATEGORIES.has(cat));
   const dish = firstMatch(analysis, DISH_LIST, DISH_PHRASES);
   const dishTokens = dish ? toTokens(analysis.useTones ? cleanText(dish) : stripTones(cleanText(dish))) : null;
   const ignoreDish = dishTokens && !analysis.useTones && dishTokens.length < 2;
@@ -355,7 +366,7 @@ export function findRelevant(question, knowledge = [], limit = 6) {
       if (dishTokens && !ignoreDish && !tk.joined.includes(` ${dishTokens.join(' ')} `)) {
         score = 0;
         tokenScore = 0;
-      } else if (foodIntent && item.category !== FOOD_CATEGORY) {
+      } else if (foodIntent && !FOOD_CATEGORIES.has(item.category)) {
         score = Math.floor(score / 3);
       }
 
@@ -418,13 +429,13 @@ export const OUT_OF_SCOPE_REPLY =
   'Mình là Trợ lý du lịch của website xã đảo Long Sơn nên chỉ hỗ trợ các câu hỏi về địa điểm, tham quan, lịch trình, ẩm thực, văn hóa, lịch sử và đường đi tới Long Sơn nhé.';
 
 export const GREETING_REPLY =
-  'Chào bạn! Mình là Trợ lý du lịch của website xã đảo Long Sơn. Bạn có thể hỏi mình về Nhà Lớn – Đền Ông Trần, làng bè và hàu sữa, núi Nứa, rừng đước, cầu Chà Và, đường đi hoặc lịch trình một ngày nhé.';
+  'Chào bạn! Mình là Trợ lý du lịch của website xã đảo Long Sơn. Bạn có thể hỏi mình về Nhà Lớn – Đền Ông Trần, làng bè và hàu sữa, quán ăn ngon, điểm check-in chụp ảnh, núi Nứa, rừng đước, cầu Chà Và, đường đi hoặc lịch trình một ngày nhé.';
 
 export const THANKS_REPLY =
   'Rất vui được giúp bạn! Cần thêm thông tin gì về Long Sơn thì cứ hỏi mình nhé.';
 
 export const NO_MATCH_REPLY =
-  'Mình chưa tìm thấy thông tin phù hợp trong dữ liệu của website. Bạn thử hỏi theo tên địa điểm (Nhà Lớn, làng bè, núi Nứa, rừng đước, cầu Chà Và, Giồng Lớn), món ăn, đường đi hoặc lịch trình nhé.';
+  'Mình chưa tìm thấy thông tin phù hợp trong dữ liệu của website. Bạn thử hỏi theo tên địa điểm (Nhà Lớn, làng bè, quán ăn, ruộng muối, cầu Bà Nanh, núi Nứa, rừng đước, cầu Chà Và, Giồng Lớn), món ăn, điểm check-in, đường đi hoặc lịch trình nhé.';
 
 // Khoi du lieu gui cho Gemini.
 export function toContext(item) {

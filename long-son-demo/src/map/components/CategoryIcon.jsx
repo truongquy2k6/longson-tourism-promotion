@@ -1,4 +1,4 @@
-import { Fish, Landmark, MapPin, Sunset, Trees } from 'lucide-react';
+import { Camera, Fish, Landmark, MapPin, Sunset, Trees, Utensils } from 'lucide-react';
 import { CATEGORIES } from '../../data/categories.js';
 
 const CATEGORY_ICONS = {
@@ -6,6 +6,8 @@ const CATEGORY_ICONS = {
   'lang-be-am-thuc': Fish,
   'sinh-thai-canh-quan': Trees,
   'cau-ngam-canh': Sunset,
+  'an-uong': Utensils,
+  'check-in': Camera,
 };
 
 // Nhan + mau lay tu src/data/categories.js (dung chung voi chatbot), icon gan them o day.
@@ -24,6 +26,15 @@ export const COVER_PRESETS = [
   { label: 'Rễ đước khi nước ròng', value: '/images/mangrove-roots.jpg' },
   { label: 'Hoàng hôn trên bè', value: '/images/sunset-rafts.jpg' },
   { label: 'Sông nước Long Sơn', value: '/images/hero-river.jpg' },
+  { label: 'Nhà Lớn Long Sơn (Wikipedia)', value: '/images/places/nha-lon-wiki.jpg' },
+  { label: 'Hành lang ngói âm dương (Commons)', value: '/images/places/nha-ngoi-ls.jpg' },
+  { label: 'Làng bè nhìn từ cầu Gò Găng (Commons)', value: '/images/places/cau-go-gang.jpg' },
+  { label: 'Thuyền gỗ & nhà bè Long Sơn (Commons)', value: '/images/places/huyen-dao-pan.jpg' },
+  { label: 'Đường vào đảo Long Sơn (Commons)', value: '/images/places/long-son-island.jpg' },
+  { label: 'Cầu đường bộ Long Sơn (Commons)', value: '/images/places/cau-long-son.jpg' },
+  { label: 'Minh họa Bún riêu (Commons)', value: '/images/places/bun-rieu.jpg' },
+  { label: 'Minh họa Ruộng muối Sa Huỳnh (Commons)', value: '/images/places/muoi-sa-huynh.jpg' },
+  { label: 'Minh họa Thuyền cá VN (Commons)', value: '/images/places/fishing-boats-vn.jpg' },
 ];
 
 export function getCategoryMeta(category) {

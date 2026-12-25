@@ -6,6 +6,7 @@ import {
   BOUNDARY_URL,
   MAP_HOME_BOUNDS,
   MAP_MAX_BOUNDS,
+  TIME_OF_DAY_PALETTES,
   applyMapTimeOfDayTheme,
   buildEditorialMapStyle,
 } from '../styles/mapTheme';
@@ -20,7 +21,7 @@ let pmtilesProtocolRegistered = false;
 const OVERVIEW_ZOOM = 14.3;
 const HOME_PADDING = { top: 102, right: 36, bottom: 54, left: 36 };
 
-// Icon lucide (Landmark, Fish, Trees, Sunset) ve truc tiep trong ghim DOM.
+// Icon lucide (Landmark, Fish, Trees, Sunset, Utensils, Camera) ve truc tiep trong ghim DOM.
 const CATEGORY_SVG_PATHS = {
   'di-tich-tam-linh':
     '<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
@@ -30,6 +31,10 @@ const CATEGORY_SVG_PATHS = {
     '<path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z"/><path d="M7 16v6"/><path d="M13 19v3"/><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"/>',
   'cau-ngam-canh':
     '<path d="M12 10V2"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m16 6-4 4-4-4"/><path d="M16 18a4 4 0 0 0-8 0"/>',
+  'an-uong':
+    '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  'check-in':
+    '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
 };
 
 function escapeHtml(text) {
@@ -184,6 +189,7 @@ function createMarkerNode(item, isSelected, indexNumber) {
     </span>
     <span class="editorial-pin__tick" aria-hidden="true"></span>
     <span class="editorial-pin__route-step" aria-hidden="true"></span>
+    <span class="editorial-pin__checkin-mark" aria-hidden="true">✓</span>
     <span class="editorial-pin__label">
       <span class="editorial-pin__index">${formattedIndex}</span>
       <span class="editorial-pin__name">${escapeHtml(item.name)}</span>
@@ -348,9 +354,11 @@ export default function TravelMap({
   orbitSignal = 0,
   onTriggerOrbit,
   onToggle3D,
+  onChangeTimeOfDay,
   onOpenArticle,
   draftCoords,
   itineraryItems = [],
+  checkedInIds = [],
   onSelectMarker,
   onPickLocation,
   recenterSignal,
@@ -704,12 +712,39 @@ export default function TravelMap({
         },
       });
 
+      // 4b. Extruded real OSM buildings in 3D mode for island neighborhood depth
+      if (!map.getLayer('buildings-3d-extrusion')) {
+        const pal = TIME_OF_DAY_PALETTES[timeOfDayRef.current] || TIME_OF_DAY_PALETTES.day;
+        const firstLabelId = map.getStyle()?.layers?.find((l) => l.type === 'symbol')?.id;
+        map.addLayer(
+          {
+            id: 'buildings-3d-extrusion',
+            type: 'fill-extrusion',
+            source: 'protomaps',
+            'source-layer': 'buildings',
+            minzoom: 12.2,
+            paint: {
+              'fill-extrusion-color': pal.buildings,
+              'fill-extrusion-height': [
+                'coalesce',
+                ['get', 'height'],
+                ['*', ['coalesce', ['get', 'levels'], 2], 4.2],
+                8,
+              ],
+              'fill-extrusion-base': ['coalesce', ['get', 'min_height'], 0],
+              'fill-extrusion-opacity': is3DRef.current && modeRef.current === 'explore' ? 0.82 : 0,
+              'fill-extrusion-vertical-gradient': true,
+            },
+          },
+          firstLabelId
+        );
+      }
+
       // 5. Upgraded Living 3D Island Diorama Layer
       const custom3D = createLongSon3DLayer(timeOfDayRef.current);
       custom3D.setVisible(is3DRef.current && modeRef.current === 'explore');
       layer3dRef.current = custom3D;
       map.addLayer(custom3D);
-
       applyMapTimeOfDayTheme(map, timeOfDayRef.current);
     });
 
@@ -760,12 +795,27 @@ export default function TravelMap({
     map.getCanvas().style.cursor = mode === 'admin' ? 'crosshair' : '';
     const active3D = is3D && mode === 'explore';
     layer3dRef.current?.setVisible(active3D);
+    if (map.getLayer('buildings-3d-extrusion')) {
+      map.setPaintProperty('buildings-3d-extrusion', 'fill-extrusion-opacity', active3D ? 0.82 : 0);
+    }
     map.easeTo({
       pitch: active3D ? 58 : 0,
       bearing: active3D ? -16 : 0,
       duration: 650,
     });
   }, [mode, is3D]);
+
+  // Smoothly transition map palette, 3D sun lighting, sunset lanterns & extruded buildings
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    applyMapTimeOfDayTheme(map, timeOfDay);
+    layer3dRef.current?.setTimeOfDay(timeOfDay);
+    if (map.getLayer('buildings-3d-extrusion')) {
+      const pal = TIME_OF_DAY_PALETTES[timeOfDay] || TIME_OF_DAY_PALETTES.day;
+      map.setPaintProperty('buildings-3d-extrusion', 'fill-extrusion-color', pal.buildings);
+    }
+  }, [timeOfDay]);
 
   // Nut "Toan canh": dua ban do ve khung nhin ca dao
   useEffect(() => {
@@ -946,13 +996,15 @@ export default function TravelMap({
 
   // Update active pin visual state without recreating MapLibre Marker instances
   useEffect(() => {
+    const checkedSet = checkedInIds instanceof Set ? checkedInIds : new Set(checkedInIds || []);
     markersRef.current.forEach(({ id, isCluster, node }) => {
       if (!isCluster) {
         node.classList.toggle('is-selected', id === selectedId);
         node.classList.toggle('has-plaque', mode === 'explore' && id === selectedId);
+        node.classList.toggle('is-checked-in', checkedSet.has(id));
       }
     });
-  }, [selectedId, mode, clusteredEntries]);
+  }, [selectedId, mode, clusteredEntries, checkedInIds]);
 
   // Render Original Editorial Brass-Pin & Archival Postcard Flag above [item.lng, item.lat]
   useEffect(() => {

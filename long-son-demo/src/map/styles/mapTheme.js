@@ -8,10 +8,10 @@ export const MAP_ANCHOR = {
   lng: 107.117724,
 };
 
-// Khung nhin ban dau: bam sat vung loi xa dao Long Son (Giong Lon - Nui Nua - Nha Lon - Cau Cha Va - Rung duoc).
+// Khung nhin ban dau: dao chinh Long Son, vinh Ganh Rai, cau Ba Nanh va cau Cha Va.
 export const MAP_HOME_BOUNDS = [
-  [107.064, 10.443],
-  [107.127, 10.4785],
+  [107.055, 10.436],
+  [107.136, 10.483],
 ];
 
 // Gioi han keo ban do. Rong hon vung da cat tile (scripts/extract-map.mjs: 107.02–107.175, 10.395–10.502)

@@ -19,6 +19,9 @@ const CASES = [
   { q: 'Gợi ý lịch trình một ngày', expectFirst: 'longson-lich-trinh-mot-ngay' },
   { q: 'Núi Nứa cao bao nhiêu?', expectFirst: 'nui-nua' },
   { q: 'Ở đâu bán bún bò ngon?', expectNone: true },
+  { q: 'Quán bún riêu ở Long Sơn', expectFirst: 'bun-rieu-6-tong' },
+  { q: 'Quán Ốc Ben ở đâu?', expectFirst: 'oc-ben' },
+  { q: 'Gợi ý chỗ check-in chụp ảnh đẹp ở Long Sơn', expectAny: ['ruong-muoi-long-son', 'diem-ngam-song-rang', 'cau-ba-nanh'] },
   { q: 'Viết giúp tôi đoạn code Python', guardrail: true },
   { q: 'Giải phương trình bậc hai', guardrail: true },
 ];

@@ -6,6 +6,7 @@ import { Menu, QrCode, X, ChevronLeft, ChevronRight, Compass, Maximize2 } from '
 import LongSonRouteMap from './components/LongSonRouteMap';
 import BarefootTrail from './components/BarefootTrail';
 import HistoryStage from './components/HistoryStage';
+import WikiGuideSection from './components/WikiGuideSection';
 import {
   ARCHIVE_CONTACT_SHEET,
   DAY_ITINERARY,
@@ -27,6 +28,7 @@ const NAV_LINKS = [
   { id: 'chapter-rung-duoc', label: 'Rừng đước' },
   { id: 'archive-lens', label: 'Tư liệu' },
   { id: 'act-wayfinding', label: 'Đường đi' },
+  { id: 'cam-nang-wiki', label: 'Ăn uống & Check-in' },
 ];
 
 const TIDE_STOPS = [
@@ -507,8 +509,8 @@ export default function App() {
           )
           .fromTo(
             '.hero-paper-rise',
-            { yPercent: 100, opacity: 0.85 },
-            { yPercent: 0, opacity: 1, ease: 'power1.inOut', duration: 0.34, immediateRender: false },
+            { opacity: 0 },
+            { opacity: 1, ease: 'power1.inOut', duration: 0.34, immediateRender: false },
             0.56
           );
 
@@ -1432,8 +1434,6 @@ export default function App() {
               );
             })}
           </div>
-          {/* Feathered warm-paper floor rising smoothly into Act 2 */}
-          <div className="hero-paper-rise" aria-hidden="true" />
         </div>
       </section>
 
@@ -1509,8 +1509,6 @@ export default function App() {
             </p>
             <span className="heritage-quote-source">Xã đảo Long Sơn</span>
           </div>
-          {/* Feathered warm-paper floor rising smoothly into Act 2 */}
-          <div className="hero-paper-rise" aria-hidden="true" />
         </div>
       </section>
 
@@ -1551,8 +1549,6 @@ export default function App() {
               </div>
             </div>
           </div>
-          {/* Feathered warm-paper floor rising smoothly into Act 2 */}
-          <div className="hero-paper-rise" aria-hidden="true" />
         </div>
       </section>
 
@@ -1704,10 +1700,11 @@ export default function App() {
               </div>
             </div>
           </div>
-          {/* Feathered warm-paper floor rising smoothly into Act 2 */}
-          <div className="hero-paper-rise" aria-hidden="true" />
         </div>
       </section>
+
+      {/* ACT 7B: VERIFIED WIKIPEDIA, DINING & SCENIC CHECK-IN GUIDE */}
+      <WikiGuideSection />
 
       {/* ACT 8: ARCHIVAL POSTCARD & POSTMARK MONOGRAPH CLOSING SPREAD */}
       <footer className="monograph-footer">

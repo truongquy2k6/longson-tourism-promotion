@@ -1,4 +1,4 @@
-import { BookOpen, Check, MapPin, Navigation, Plus, RotateCw, X } from 'lucide-react';
+import { BadgeCheck, BookOpen, Camera, Check, MapPin, Navigation, Plus, RotateCw, X } from 'lucide-react';
 import { getCategoryMeta } from './CategoryIcon';
 
 // Curated archival fallback photography keyed by destination slug for richer field-note cards
@@ -15,14 +15,17 @@ export default function PopupCard({
   item,
   indexNumber = null,
   itineraryIndex = -1,
+  checkInEntry = null,
   onClose,
   onOpenArticle,
   onToggleItinerary,
   onOrbit360,
+  onToggleCheckIn,
 }) {
   if (!item) return null;
   const meta = getCategoryMeta(item.category);
   const inItinerary = itineraryIndex >= 0;
+  const isCheckedIn = Boolean(checkInEntry);
   const formattedIndex = indexNumber ? String(indexNumber).padStart(2, '0') : '01';
   const coverSrc =
     item.coverImage && item.coverImage !== '/covers/longson-default.svg'
@@ -90,6 +93,19 @@ export default function PopupCard({
             <BookOpen size={14} strokeWidth={1.9} />
             <span>Đọc hồ sơ chi tiết</span>
           </button>
+
+          {onToggleCheckIn && (
+            <button
+              type="button"
+              className={`fieldnote-btn btn-checkin-toggle ${isCheckedIn ? 'is-checked' : ''}`}
+              onClick={() => onToggleCheckIn(item.id)}
+              aria-pressed={isCheckedIn}
+              title={isCheckedIn ? 'Đã check-in điểm này (bấm để bỏ)' : 'Đóng dấu check-in điểm này'}
+            >
+              {isCheckedIn ? <BadgeCheck size={14} /> : <Camera size={14} />}
+              <span>{isCheckedIn ? 'Đã đi' : 'Check-in'}</span>
+            </button>
+          )}
 
           <button
             type="button"
