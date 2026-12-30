@@ -124,7 +124,7 @@ export default function PopupCard({
             title={inItinerary ? 'Bỏ khỏi lịch trình' : 'Thêm vào lịch trình'}
           >
             {inItinerary ? <Check size={14} /> : <Plus size={14} />}
-            <span>{inItinerary ? `Chặng ${itineraryIndex + 1}` : 'Thêm lịch trình'}</span>
+            <span>{inItinerary ? `Chặng ${itineraryIndex + 1}` : 'Lịch trình'}</span>
           </button>
         </div>
       </div>

@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   BadgeCheck,
   Box,
+  ChevronUp,
   Compass,
   Eye,
   EyeOff,
@@ -511,36 +512,34 @@ export default function MapApp() {
           </a>
         </div>
 
-        {/* Center Lighting Mood Switcher */}
+        {/* Center Lighting Mood Switcher + Mobile Quick Explore Strip */}
         {mode === 'explore' && (
-          <div
-            className="mood-switcher"
-            role="group"
-            aria-label="Chế độ ánh sáng thời gian trên sa bàn"
-          >
-            {TIME_OF_DAY_MODES.map((m) => {
-              const Icon = TIME_ICON_MAP[m.id] || Sun;
-              const isActive = timeOfDay === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  aria-pressed={isActive}
-                  className={`mood-switcher__btn ${isActive ? 'is-active' : ''} is-mood-${m.id}`}
-                  onClick={() => setTimeOfDay(m.id)}
-                  title={m.caption}
-                >
-                  <Icon size={13} strokeWidth={2} />
-                  <span>{m.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+          <div className="command-bar__explore-strip">
+            <div
+              className="mood-switcher"
+              role="group"
+              aria-label="Chế độ ánh sáng thời gian trên sa bàn"
+            >
+              {TIME_OF_DAY_MODES.map((m) => {
+                const Icon = TIME_ICON_MAP[m.id] || Sun;
+                const isActive = timeOfDay === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    className={`mood-switcher__btn ${isActive ? 'is-active' : ''} is-mood-${m.id}`}
+                    onClick={() => setTimeOfDay(m.id)}
+                    title={m.caption}
+                  >
+                    <Icon size={13} strokeWidth={2} />
+                    <span>{m.label}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-        <div className="command-bar__right">
-          {mode === 'explore' && (
-            <>
+            <div className="command-bar__quick-tools">
               <button
                 type="button"
                 className={`cmd-chip ${tourActive ? 'is-active' : ''}`}
@@ -548,7 +547,7 @@ export default function MapApp() {
                 title={`Tự động bay 3D qua ${destinations.length || 10} không gian trên đảo`}
               >
                 {tourActive ? <Square size={12} strokeWidth={2.2} /> : <Play size={13} strokeWidth={2} />}
-                <span className="hide-md">{tourActive ? 'Dừng bay' : 'Bay quanh đảo'}</span>
+                <span className="cmd-chip__label">{tourActive ? 'Dừng bay' : 'Bay quanh đảo'}</span>
               </button>
 
               <button
@@ -560,6 +559,7 @@ export default function MapApp() {
               >
                 {soundOn ? <Volume2 size={13} strokeWidth={2} /> : <VolumeX size={13} strokeWidth={2} />}
                 <span className="hide-xl">Âm thanh sông nước</span>
+                <span className="show-mobile-chip">Âm thanh</span>
               </button>
 
               <button
@@ -571,9 +571,11 @@ export default function MapApp() {
                 <Box size={13} strokeWidth={2} />
                 <span>{is3D ? '3D' : '2D'}</span>
               </button>
-            </>
-          )}
+            </div>
+          </div>
+        )}
 
+        <div className="command-bar__right">
           <div className="mode-switch" role="tablist" aria-label="Chế độ sử dụng">
             <button
               type="button"
@@ -799,7 +801,17 @@ export default function MapApp() {
             <aside className="directory-popover" aria-label="Mục lục điểm đến">
               <div className="directory-popover__header">
                 <span>{destinations.length} không gian trên sa bàn</span>
-                <small>{filteredDestinations.length} điểm</small>
+                <div className="directory-popover__header-right">
+                  <small>{filteredDestinations.length} điểm</small>
+                  <button
+                    type="button"
+                    className="icon-btn directory-popover__close"
+                    onClick={() => setShowDirectory(false)}
+                    aria-label="Đóng mục lục điểm đến"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
               </div>
               <ul className="directory-popover__list">
                 {filteredDestinations.map((item, idx) => (
@@ -883,6 +895,11 @@ export default function MapApp() {
             checkedInIds={checkedInIds}
             onSelectMarker={(item) => {
               setTourActive(false);
+              if (window.innerWidth <= 760) {
+                setShowDirectory(false);
+                setShowItinerary(false);
+                setShowCheckIn(false);
+              }
               setSelectedSummary(item);
             }}
             onPickLocation={(coords) => setPickedCoords(coords)}

@@ -50,8 +50,29 @@ textarea {
   background: var(--bg-paper);
 }
 
-.show-xs {
+.show-xs,
+.show-mobile-chip {
   display: none;
+}
+
+.command-bar__explore-strip {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.command-bar__explore-strip > .mood-switcher {
+  margin: 0 auto;
+}
+
+.command-bar__quick-tools {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
 }
 
 /* ===== Signature Top Command Bar — Đoàn – Hội CĐ Công nghệ Thủ Đức · Sa bàn số Long Sơn ===== */
@@ -246,7 +267,8 @@ h1.command-bar__title,
 }
 
 @media (max-width: 1080px) {
-  .hide-md {
+  .hide-md,
+  .cmd-chip__label {
     display: none;
   }
   .command-bar__subtitle {
@@ -1514,18 +1536,23 @@ h1.command-bar__title,
 
 .fieldnote-card__actions {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 7px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
   padding-top: 10px;
   border-top: 1px solid rgba(118, 99, 73, 0.18);
+}
+
+.fieldnote-card__actions:not(:has(.btn-checkin-toggle)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .fieldnote-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 7px 11px;
+  gap: 4px;
+  min-height: 36px;
+  padding: 7px 8px;
   border-radius: 9px;
   font-size: 11.5px;
   font-weight: 600;
@@ -1712,6 +1739,18 @@ h1.command-bar__title,
 .directory-popover__header small {
   font-weight: 600;
   color: var(--ink-muted);
+}
+
+.directory-popover__header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.directory-popover__close {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
 }
 
 .directory-popover__list {
@@ -2532,24 +2571,51 @@ body:has(.drawer-backdrop) .travel-chat-launcher {
   .command-bar {
     flex-wrap: wrap;
     padding: 6px 10px;
+    padding-top: max(6px, env(safe-area-inset-top));
     gap: 6px;
+    min-height: 0;
   }
 
   .command-bar__title {
-    font-size: 16px;
+    font-size: 15.5px;
+  }
+
+  .command-bar__explore-strip {
+    flex: none;
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    justify-content: space-between;
+    gap: 6px;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .command-bar__explore-strip > .mood-switcher {
+    margin: 0;
+  }
+
+  .command-bar__explore-strip::-webkit-scrollbar {
+    display: none;
   }
 
   .mood-switcher {
-    order: 3;
-    width: 100%;
-    justify-content: center;
+    flex-shrink: 0;
   }
 
   .mood-switcher__btn {
-    flex: 1;
     justify-content: center;
-    font-size: 10.5px;
-    padding: 4px 6px;
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+
+  .cmd-chip__label {
+    display: inline;
+  }
+
+  .show-mobile-chip {
+    display: inline;
   }
 
   .nautical-compass-wrap {
@@ -2581,7 +2647,7 @@ body:has(.drawer-backdrop) .travel-chat-launcher {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .hide-xs {
     display: none;
   }
@@ -2590,79 +2656,128 @@ body:has(.drawer-backdrop) .travel-chat-launcher {
     display: inline;
   }
 
+  .command-bar {
+    padding: 6px 8px;
+    padding-top: max(6px, env(safe-area-inset-top));
+    gap: 5px;
+  }
+
+  .command-bar__brand {
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+
   .command-bar__emblems {
     padding: 2px 4px;
     gap: 3px;
   }
 
   .command-bar__emblems img {
-    width: 20px;
-    height: 20px;
+    width: 19px;
+    height: 19px;
+  }
+
+  h1.command-bar__title,
+  .command-bar__title {
+    font-size: 14.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .command-bar__back {
-    padding: 5px 7px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
     margin-left: 0;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mode-switch {
+    padding: 2px;
   }
 
   .mode-switch__btn {
-    padding: 5px 9px;
+    padding: 5px 8px;
     font-size: 11px;
-    gap: 4px;
+    gap: 3px;
   }
 
   .mode-switch__btn svg {
     display: none;
   }
 
+  .cmd-chip {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
   .diorama-toolbar {
     top: 8px;
-    left: 10px;
-    right: 10px;
+    left: 8px;
+    right: 8px;
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
+    gap: 5px;
   }
 
   .diorama-toolbar__left {
     width: 100%;
+    gap: 5px;
   }
 
   .search-wrap {
     width: 100%;
   }
 
+  .search-box {
+    height: 36px;
+  }
+
   .search-box__input {
     font-size: 16px;
   }
 
-  .filter-strip {
+  .filter-strip,
+  .map-utility-btns {
     flex-wrap: nowrap;
     overflow-x: auto;
     max-width: 100%;
+    gap: 5px;
     padding-bottom: 2px;
     scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .filter-strip::-webkit-scrollbar {
+  .filter-strip::-webkit-scrollbar,
+  .map-utility-btns::-webkit-scrollbar {
     display: none;
   }
 
   .filter-pill,
   .utility-btn {
     flex-shrink: 0;
+    min-height: 32px;
     padding: 5px 10px;
     font-size: 11px;
+    white-space: nowrap;
   }
 
   .nautical-cam-controls {
-    top: 138px;
-    right: 10px;
+    top: 122px;
+    right: 8px;
+    gap: 5px;
   }
 
   .nautical-cam-btn {
-    width: 31px;
-    height: 31px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .nautical-cam-btn--rotate {
+    display: none;
   }
 
   .nautical-legend,
@@ -2670,73 +2785,161 @@ body:has(.drawer-backdrop) .travel-chat-launcher {
     display: none;
   }
 
-  .directory-popover,
-  .itinerary-panel {
-    top: 132px;
+  /* Đưa nút ĐỊA ĐIỂM sang góc trái dưới để không đè lên nút Chat góc phải dưới */
+  .nautical-bottom-dock {
     left: 10px;
-    right: 10px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    transform: none;
+    min-height: 40px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 10.5px;
+  }
+
+  /* Biến Mục lục, Lịch trình & Sổ Check-in thành Bottom Sheet chuẩn mobile dễ chạm một tay */
+  .directory-popover,
+  .itinerary-panel,
+  .checkin-panel {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
     width: auto;
-    max-height: 48dvh;
+    max-height: 58dvh;
+    z-index: 22;
+    border-radius: 16px;
+  }
+
+  .directory-item {
+    min-height: 44px;
+    align-items: center;
   }
 
   .tour-banner {
-    top: 132px;
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    max-width: calc(100% - 20px);
+    top: auto;
+    bottom: calc(62px + env(safe-area-inset-bottom));
+    left: 8px;
+    right: 8px;
+    transform: none;
+    max-width: none;
+    justify-content: space-between;
     font-size: 11px;
+    padding: 6px 10px;
   }
 
-  .brass-flag__card {
-    min-width: 210px;
-    max-width: 248px;
+  .tour-banner__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .brass-flag__thumb-btn {
-    width: 50px;
-    height: 50px;
+  .tour-banner__actions button {
+    width: 32px;
+    height: 32px;
   }
 
-  .brass-flag__title {
-    font-size: 13.5px;
+  /* Trên điện thoại đã có Bottom Sheet chi tiết nên ẩn thẻ cờ nổi trùng lặp để nhìn rõ công trình 3D */
+  .brass-flag {
+    display: none !important;
   }
 
   .editorial-pin:not(.is-selected) .editorial-pin__label {
     display: none;
   }
 
+  /* Thẻ địa điểm dạng Mobile Bottom Sheet gọn gàng */
   .fieldnote-card {
-    left: 10px;
-    right: 10px;
-    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
     width: auto;
     max-width: none;
+    border-radius: 15px;
+    z-index: 20;
   }
 
   .fieldnote-card__media {
-    height: 92px;
+    height: 84px;
+  }
+
+  .fieldnote-card__close {
+    width: 34px;
+    height: 34px;
+    top: 8px;
+    right: 8px;
+  }
+
+  .fieldnote-card__body {
+    padding: 10px 12px 12px;
+  }
+
+  .fieldnote-card__coords {
+    margin-bottom: 4px;
   }
 
   .fieldnote-card__title {
     font-size: 18px;
+    margin-bottom: 4px;
   }
 
   .fieldnote-card__desc {
     font-size: 12px;
+    margin-bottom: 6px;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
 
+  .fieldnote-card__note {
+    margin-bottom: 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fieldnote-card__actions {
+    padding-top: 8px;
+    gap: 6px;
+  }
+
+  .fieldnote-btn {
+    min-height: 36px;
+    font-size: 11px;
+    padding: 6px 7px;
+  }
+
+  .fieldnote-btn--primary {
+    min-height: 38px;
+    font-size: 12px;
+  }
+
+  /* Tự động ẩn các nút nổi phía dưới khi đang mở Bottom Sheet trên điện thoại */
+  .map-stage:has(.directory-popover, .itinerary-panel, .checkin-panel) .fieldnote-card,
+  .map-stage:has(.fieldnote-card, .directory-popover, .itinerary-panel, .checkin-panel) .nautical-bottom-dock,
+  .map-stage:has(.fieldnote-card) .tour-banner {
+    display: none;
+  }
+
+  body:has(.fieldnote-card, .directory-popover, .itinerary-panel, .checkin-panel) .travel-chat-launcher {
+    display: none;
+  }
+
+  .clean-map-restore-btn {
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+    min-height: 38px;
+  }
+
   .article-drawer__topbar {
-    height: 48px;
+    height: 50px;
     padding: 0 14px;
+    padding-top: env(safe-area-inset-top);
   }
 
   .article-drawer__hero {
-    height: 170px;
+    height: 176px;
   }
 
   .article-drawer__content {
@@ -2744,13 +2947,30 @@ body:has(.drawer-backdrop) .travel-chat-launcher {
   }
 
   .article-drawer__title {
-    font-size: 25px;
+    font-size: 24px;
   }
 
   .form-field input,
   .form-field select,
   .form-field textarea {
     font-size: 16px;
+  }
+}
+
+@media (max-width: 390px) {
+  h1.command-bar__title,
+  .command-bar__title {
+    font-size: 13.5px;
+  }
+
+  .mood-switcher__btn {
+    padding: 5px 7px;
+    font-size: 10.5px;
+  }
+
+  .fieldnote-btn {
+    font-size: 10.5px;
+    padding: 6px 5px;
   }
 }
 
@@ -2792,8 +3012,13 @@ body:has(.drawer-backdrop) .travel-chat-launcher {
 .app-shell.is-clean-map .diorama-toolbar,
 .app-shell.is-clean-map .map-toolbar,
 .app-shell.is-clean-map .popup-card,
+.app-shell.is-clean-map .fieldnote-card,
+.app-shell.is-clean-map .brass-flag,
 .app-shell.is-clean-map .directory-popover,
 .app-shell.is-clean-map .itinerary-panel,
+.app-shell.is-clean-map .checkin-panel,
+.app-shell.is-clean-map .nautical-bottom-dock,
+.app-shell.is-clean-map .nautical-time-bar,
 .app-shell.is-clean-map .nautical-cam-controls,
 .app-shell.is-clean-map .nautical-compass-wrap,
 .app-shell.is-clean-map .nautical-compass,
@@ -3250,11 +3475,12 @@ body:has(.drawer-backdrop) .travel-chat-launcher {
 
 @media (max-width: 760px) {
   .checkin-panel {
-    top: 148px;
-    left: 10px;
-    right: 10px;
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
     width: auto;
-    max-height: 55dvh;
+    max-height: 58dvh;
   }
 
   .article-checkin-note__row input,

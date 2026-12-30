@@ -756,9 +756,11 @@ export default function App() {
         },
       });
 
+      const sunsetStartClip =
+        window.innerWidth >= 960 ? 'inset(10% 9% 10% 9%)' : 'inset(3% 0% 3% 0%)';
       gsap.fromTo(
         '.sunset-frame',
-        { clipPath: 'inset(10% 9% 10% 9%)' },
+        { clipPath: sunsetStartClip },
         {
           clipPath: 'inset(0% 0% 0% 0%)',
           ease: 'none',
@@ -880,13 +882,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!surveyModalOpen) return undefined;
+    if (!surveyModalOpen && !mobileNavOpen) return undefined;
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') setSurveyModalOpen(false);
+      if (event.key === 'Escape') {
+        setSurveyModalOpen(false);
+        setMobileNavOpen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [surveyModalOpen]);
+  }, [surveyModalOpen, mobileNavOpen]);
 
   // Dong bo metadata anh thuc dia tu /images/archive/manifest.json neu da ton tai
   useEffect(() => {
@@ -1045,7 +1050,14 @@ export default function App() {
       </aside>
 
       {/* Top Bar: Logo Đoàn - Hội + Cụm text Long Sơn · Du lịch cộng đồng */}
-      <header className={`editorial-nav ${isNavLight ? 'is-light' : ''} ${isScrolled ? 'is-scrolled' : ''}`}>
+      {mobileNavOpen && (
+        <div
+          className="editorial-nav__backdrop"
+          aria-hidden="true"
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
+      <header className={`editorial-nav ${isNavLight ? 'is-light' : ''} ${isScrolled ? 'is-scrolled' : ''} ${mobileNavOpen ? 'is-menu-open' : ''}`}>
         <button
           ref={navBrandRef}
           type="button"
@@ -1270,6 +1282,23 @@ export default function App() {
 
       {/* CONTINUOUS MARAUDER'S MAP BAREFOOT WALK STAGE: ACT 2 (ESSAY) -> ALL OF ACT 3 */}
       <div className="journey-walk-stage">
+        <div className="hero-mobile-highlights" aria-label="Điểm nhấn khám phá nhanh trên đảo">
+          {HERO_HIGHLIGHTS.map((item) => (
+            <button
+              key={`mob-hl-${item.num}`}
+              type="button"
+              className="hero-mobile-highlight-card"
+              onClick={() => scrollToSection(item.target)}
+            >
+              <span className="hero-highlight-num">{item.num}</span>
+              <span className="hero-mobile-highlight-card__body">
+                <strong>{item.title}</strong>
+                <span>{item.sub}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+
         <BarefootTrail variant="journey" stageSelector=".journey-walk-stage" />
 
         {/* ACT 2: OPENING LITERARY ESSAY */}

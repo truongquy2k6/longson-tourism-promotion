@@ -365,18 +365,35 @@
   line-height: 1.35;
 }
 
+@media (max-width: 768px) {
+  .travel-chat__form input {
+    font-size: 16px;
+  }
+}
+
 @media (max-width: 520px) {
   .travel-chat {
-    right: 10px;
-    bottom: 10px;
-    width: calc(100vw - 20px);
-    height: min(620px, calc(100dvh - 20px));
+    left: 8px;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    height: min(580px, calc(100dvh - 20px - env(safe-area-inset-bottom)));
+    border-radius: 16px;
+  }
+
+  .travel-chat__suggestions {
+    margin-left: 0;
+  }
+
+  .travel-chat__suggestions button {
+    min-height: 40px;
   }
 
   .travel-chat-launcher {
-    right: 14px;
-    bottom: 14px;
-    padding: 12px 15px;
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    min-height: 44px;
+    padding: 12px 14px;
   }
 
   .travel-chat-launcher span {
