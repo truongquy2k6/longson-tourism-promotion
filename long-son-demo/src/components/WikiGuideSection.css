@@ -604,3 +604,15 @@
     padding: 8px 6px;
   }
 }
+
+/* Keep each photograph within its own frame on every screen size. */
+.ls-feature__media img { position: absolute; inset: 0; }
+.ls-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ls-card, .ls-feature__body, .ls-card__body { min-width: 0; }
+.ls-media-credit { display: inline-block; width: fit-content; margin: 0 0 12px; color: #635744; font-size: 11px; text-decoration: underline; text-underline-offset: 2px; }
+.ls-media-credit:hover, .ls-media-credit:focus-visible { text-decoration: underline; }
+.ls-guide__title, .ls-feature__title, .ls-card__title { letter-spacing: normal; }
+
+.ls-grid.is-six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .ls-grid.is-six { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .ls-grid.is-six { grid-template-columns: minmax(0, 1fr); } }

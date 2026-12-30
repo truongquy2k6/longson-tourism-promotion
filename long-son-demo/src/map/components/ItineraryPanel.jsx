@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { useState } from 'react';
 import {
   ArrowDown,
@@ -46,14 +47,14 @@ export default function ItineraryPanel({
   }
 
   return (
-    <aside className="itinerary-panel" aria-label="Lịch trình khám phá">
+    <aside className="itinerary-panel" aria-label={tr("Lịch trình khám phá")}>
       <div className="itinerary-panel__header">
         <div className="itinerary-panel__title-wrap">
           <Route size={16} strokeWidth={1.9} />
           <div>
-            <h3>Lịch trình của bạn</h3>
+            <h3>{tr("Lịch trình của bạn")}</h3>
             <small>
-              {items.length} điểm · {stats.estimatedLabel}
+              {items.length} {tr("điểm ·")} {stats.estimatedLabel}
             </small>
           </div>
         </div>
@@ -63,16 +64,14 @@ export default function ItineraryPanel({
               type="button"
               className="btn-ghost btn-xs"
               onClick={onClearAll}
-              title="Xóa toàn bộ lịch trình"
-            >
-              Xóa hết
-            </button>
+              title={tr("Xóa toàn bộ lịch trình")}
+            >{tr("Xóa hết")}</button>
           )}
           <button
             type="button"
             className="icon-btn-sm"
             onClick={onClose}
-            aria-label="Đóng bảng lịch trình"
+            aria-label={tr("Đóng bảng lịch trình")}
           >
             <X size={14} />
           </button>
@@ -81,10 +80,8 @@ export default function ItineraryPanel({
 
       {items.length === 0 ? (
         <div className="itinerary-empty">
-          <p>
-            Chưa có điểm nào trong lịch trình. Hãy bấm vào một ghim trên bản đồ rồi chọn{' '}
-            <strong>Thêm vào lịch trình</strong> để tạo cung đường đi riêng.
-          </p>
+          <p>{tr("Chưa có điểm nào trong lịch trình. Hãy bấm vào một ghim trên bản đồ rồi chọn")}{' '}
+            <strong>{tr("Thêm vào lịch trình")}</strong> {tr("để tạo cung đường đi riêng.")}</p>
         </div>
       ) : (
         <>
@@ -110,8 +107,8 @@ export default function ItineraryPanel({
                     className="icon-btn-sm"
                     disabled={idx === 0}
                     onClick={() => onMoveItem(idx, idx - 1)}
-                    aria-label="Đưa lên trước"
-                    title="Đưa lên trước"
+                    aria-label={tr("Đưa lên trước")}
+                    title={tr("Đưa lên trước")}
                   >
                     <ArrowUp size={12} />
                   </button>
@@ -120,8 +117,8 @@ export default function ItineraryPanel({
                     className="icon-btn-sm"
                     disabled={idx === items.length - 1}
                     onClick={() => onMoveItem(idx, idx + 1)}
-                    aria-label="Đưa xuống sau"
-                    title="Đưa xuống sau"
+                    aria-label={tr("Đưa xuống sau")}
+                    title={tr("Đưa xuống sau")}
                   >
                     <ArrowDown size={12} />
                   </button>
@@ -129,8 +126,8 @@ export default function ItineraryPanel({
                     type="button"
                     className="icon-btn-sm is-danger"
                     onClick={() => onRemoveItem(item.id)}
-                    aria-label="Bỏ khỏi lịch trình"
-                    title="Bỏ khỏi lịch trình"
+                    aria-label={tr("Bỏ khỏi lịch trình")}
+                    title={tr("Bỏ khỏi lịch trình")}
                   >
                     <Trash2 size={12} />
                   </button>
@@ -139,9 +136,7 @@ export default function ItineraryPanel({
             ))}
           </ol>
 
-          <p className="itinerary-note">
-            Đường cong trên bản đồ biểu thị thứ tự các chặng tham quan. Bấm mở Google Maps để xem đường đi thực tế từng ngã rẽ.
-          </p>
+          <p className="itinerary-note">{tr("Đường cong trên bản đồ biểu thị thứ tự các chặng tham quan. Bấm mở Google Maps để xem đường đi thực tế từng ngã rẽ.")}</p>
 
           <div className="itinerary-panel__footer">
             <button
@@ -160,7 +155,7 @@ export default function ItineraryPanel({
                 rel="noopener noreferrer"
                 className="btn-primary itinerary-btn"
               >
-                <span>Mở Google Maps</span>
+                <span>{tr("Mở Google Maps")}</span>
                 <ExternalLink size={14} />
               </a>
             )}

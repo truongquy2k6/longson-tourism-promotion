@@ -1,5 +1,5 @@
 :root {
-  --font-serif: 'Newsreader', Georgia, serif;
+  --font-serif: 'Long Son Serif', Georgia, serif;
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   --bg-paper: #F5F1E8;
   --ink: #191B19;
@@ -2313,7 +2313,7 @@ body:has(.survey-qr-modal-backdrop) .travel-chat-launcher {
 /* =========================================================================
    RESPONSIVE: TABLET & MOBILE
    ========================================================================= */
-@media (max-width: 1080px) {
+@media (max-width: 1450px) {
   .editorial-nav {
     padding: 10px 16px;
     padding-top: max(10px, env(safe-area-inset-top));
@@ -3535,4 +3535,30 @@ body:has(.archive-lightbox-backdrop) .travel-chat-launcher {
   .archive-contact-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Vietnamese headings use the locally hosted font with complete accent coverage. */
+:lang(vi) :is(.tide-hero__subtitle, .field-heading h2, .field-food h2, .field-land__copy h3,
+.field-food__steps button, .story-step__title, .tide-atlas__copy h2, .ls-guide__title,
+.ls-feature__title, .ls-card__title) {
+  font-family: var(--font-serif);
+  letter-spacing: normal;
+  font-kerning: normal;
+}
+@media (min-width: 761px) {
+  .journey-walk-stage { padding-bottom: clamp(24px, 4vh, 64px); }
+  .story-step:last-child { min-height: 62vh; }
+}
+
+@media (max-width: 480px) {
+  .editorial-nav { padding-left: 12px; padding-right: 12px; gap: 6px; }
+  .editorial-nav__brand { gap: 6px; }
+  .editorial-nav__brand-text small { display: none; }
+  .editorial-nav__logos { gap: 3px; padding: 2px 4px; }
+  .editorial-nav__logos img { width: 18px; height: 18px; }
+  .editorial-nav__right { gap: 6px; }
+  .editorial-nav .language-switch { padding: 2px; }
+  .editorial-nav .language-switch button { padding: 0.35rem 0.35rem; }
+  .editorial-nav .nav-link-btn--map { padding: 6px 8px; white-space: nowrap; font-size: 11px; }
+  .editorial-nav__menu-btn { width: 36px; height: 36px; flex-shrink: 0; }
 }

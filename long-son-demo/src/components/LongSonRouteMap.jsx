@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { useEffect, useRef } from 'react';
 
 const CAR_PATH =
@@ -39,7 +40,7 @@ export default function LongSonRouteMap({
         viewBox="0 0 840 500"
         className="carto-svg"
         role="img"
-        aria-label="Bản đồ minh họa lộ trình từ Sài Gòn qua Quốc lộ 51 và cầu Chà Và đến xã đảo Long Sơn"
+        aria-label={tr("Bản đồ minh họa lộ trình từ Sài Gòn qua Quốc lộ 51 và cầu Chà Và đến xã đảo Long Sơn")}
       >
         <defs>
           <pattern
@@ -212,20 +213,14 @@ export default function LongSonRouteMap({
           >
             Phà Cát Lái · Nhơn Trạch
           </text>
-          <text x="682" y="198" textAnchor="start" className="carto-label-road">
-            Quốc lộ 51 · Phú Mỹ
-          </text>
-          <text x="690" y="268" textAnchor="start" className="carto-label-bridge">
-            Cầu Chà Và
-          </text>
+          <text x="682" y="198" textAnchor="start" className="carto-label-road">{tr("Quốc lộ 51 · Phú Mỹ")}</text>
+          <text x="690" y="268" textAnchor="start" className="carto-label-bridge">{tr("Cầu Chà Và")}</text>
 
           {/* Water & Landform Italics */}
           <text x="236" y="396" textAnchor="middle" className="carto-label-water">
             Vịnh Gành Rái
           </text>
-          <text x="588" y="274" textAnchor="middle" className="carto-label-water-sm">
-            Sông Chà Và
-          </text>
+          <text x="588" y="274" textAnchor="middle" className="carto-label-water-sm">{tr("Sông Chà Và")}</text>
           <text x="572" y="379" textAnchor="middle" className="carto-label-peak">
             ▲ Núi Nứa
           </text>

@@ -1,3 +1,5 @@
+import { localize } from '../i18n';
+import { tr } from "../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -15,6 +17,7 @@ import {
   RotateCw,
   Route,
   Search,
+  SlidersHorizontal,
   ShieldCheck,
   SkipBack,
   SkipForward,
@@ -26,6 +29,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import LanguageSwitch from '../components/LanguageSwitch';
 import TravelMap from './components/TravelMap';
 import PopupCard from './components/PopupCard';
 import ArticleDrawer from './components/ArticleDrawer';
@@ -44,12 +48,15 @@ import {
 } from './services/checkinStore';
 import { filterDestinations } from './services/clusterUtils';
 import { TIME_OF_DAY_MODES } from './styles/mapTheme';
+import JourneyDock from './components/JourneyDock';
+import { ISLAND_JOURNEY, readJourneyProgress, recordJourneyStop } from '../data/islandJourney';
 
 const TIME_ICON_MAP = {
   dawn: Sunrise,
   day: Sun,
   sunset: Sunset,
 };
+const EMPTY_JOURNEY = [];
 
 // Synthesize gentle river surf + soft pentatonic ambient coastal breeze via Web Audio API
 function createCoastalAmbientAudio() {
@@ -216,6 +223,8 @@ export default function MapApp() {
   const [tourIndex, setTourIndex] = useState(0);
 
   const [hideUi, setHideUi] = useState(false);
+  const [journeyMode, setJourneyMode] = useState(() => !window.location.hash.startsWith('#dia-diem/'));
+  const [journeyProgress, setJourneyProgress] = useState(readJourneyProgress);
   const soundRef = useRef(null);
 
   useEffect(() => {
@@ -263,7 +272,7 @@ export default function MapApp() {
 
   const loadInitialData = useCallback(async () => {
     try {
-      const items = await listDestinations();
+      const items = localize(await listDestinations());
       setDestinations(items);
       setLoadError('');
       return items;
@@ -277,7 +286,7 @@ export default function MapApp() {
     setTourActive(false);
     setArticleLoading(true);
     try {
-      const detail = await getDestinationDetail(idOrSlug);
+      const detail = localize(await getDestinationDetail(idOrSlug));
       if (!detail) return;
       setArticleDetail(detail);
       setSelectedSummary(detail);
@@ -298,6 +307,11 @@ export default function MapApp() {
       }
 
       const hash = window.location.hash;
+      const journeyId = new URLSearchParams(window.location.search).get('journey');
+      if (ISLAND_JOURNEY.some((stop) => stop.id === journeyId)) {
+        const stop = items.find((item) => item.id === journeyId);
+        if (stop) { setJourneyMode(true); setSelectedSummary(stop); }
+      }
       if (hash.startsWith('#dia-diem/')) {
         const slug = hash.replace('#dia-diem/', '').trim();
         if (slug) {
@@ -316,6 +330,36 @@ export default function MapApp() {
     [destinations, activeCategory, searchQuery]
   );
 
+  const journeyItems = useMemo(() => ISLAND_JOURNEY.map((stop) =>
+    destinations.find((item) => item.id === stop.id)).filter(Boolean), [destinations]);
+  const journeyStops = useMemo(() => ISLAND_JOURNEY.filter((stop) =>
+    journeyItems.some((item) => item.id === stop.id)), [journeyItems]);
+
+  useEffect(() => {
+    if (journeyMode && selectedSummary && ISLAND_JOURNEY.some((stop) => stop.id === selectedSummary.id)) {
+      setJourneyProgress(recordJourneyStop(selectedSummary.id));
+    }
+  }, [journeyMode, selectedSummary]);
+
+  function changeJourneyMode(enabled) {
+    setTourActive(false);
+    setJourneyMode(enabled);
+    setSelectedSummary(null);
+    setActiveCategory('all');
+    setSearchQuery('');
+    setRecenterSignal((n) => n + 1);
+  }
+
+  function selectJourneyStop(id) {
+    const item = journeyItems.find((stop) => stop.id === id);
+    if (!item) return;
+    setTourActive(false);
+    setShowDirectory(false);
+    setShowItinerary(false);
+    setShowCheckIn(false);
+    setSelectedSummary(item);
+  }
+
   const itineraryItems = useMemo(() => {
     const byId = new Map(destinations.map((item) => [item.id, item]));
     return itineraryIds.map((id) => byId.get(id)).filter(Boolean);
@@ -326,7 +370,7 @@ export default function MapApp() {
     [destinations, checkIns]
   );
 
-  const tourList = filteredDestinations.length > 0 ? filteredDestinations : destinations;
+  const tourList = journeyMode ? journeyItems : filteredDestinations.length > 0 ? filteredDestinations : destinations;
 
   const selectedIndexNumber = useMemo(() => {
     if (!selectedSummary) return null;
@@ -349,6 +393,7 @@ export default function MapApp() {
         setTourActive(false);
         setTourPaused(false);
         setTourIndex(0);
+        setSelectedSummary(null);
         setRecenterSignal((n) => n + 1);
       } else {
         setTourIndex(safeIdx + 1);
@@ -483,10 +528,10 @@ export default function MapApp() {
           type="button"
           className="clean-map-restore-btn"
           onClick={() => setHideUi(false)}
-          title="Hiện lại các thanh điều khiển (phím H hoặc Esc)"
+          title={tr("Hiện lại các thanh điều khiển (phím H hoặc Esc)")}
         >
           <Eye size={14} strokeWidth={2} />
-          <span>Hiện giao diện</span>
+          <span>{tr("Hiện giao diện")}</span>
         </button>
       )}
       {/* Signature Top Command Bar — Đoàn – Hội CĐ Công nghệ Thủ Đức · Sa bàn số Long Sơn */}
@@ -496,87 +541,23 @@ export default function MapApp() {
             <img src="/images/logo-doan.png" alt="" />
             <img src="/images/logo-hoi.png" alt="" />
           </div>
+          <LanguageSwitch />
           <div className="command-bar__titles">
-            <h1 className="command-bar__title">Sa bàn số Long Sơn</h1>
-            <span className="command-bar__subtitle">
-              Du lịch cộng đồng · {destinations.length || 6} không gian di sản &amp; sinh thái
-            </span>
+            <h1 className="command-bar__title">{tr("Sa bàn số Long Sơn")}</h1>
+            <span className="command-bar__subtitle">{tr("Du lịch cộng đồng ·")} {destinations.length || 6} {tr("không gian di sản & sinh thái")}</span>
           </div>
           <a
             className="command-bar__back"
             href="/"
-            title="Về trang kể chuyện Long Sơn"
+            title={tr("Về trang kể chuyện Long Sơn")}
           >
             <ArrowLeft size={13} strokeWidth={2.1} />
-            <span className="hide-xs">Về trang kể chuyện</span>
+            <span className="hide-xs">{tr("Về trang kể chuyện")}</span>
           </a>
         </div>
 
-        {/* Center Lighting Mood Switcher + Mobile Quick Explore Strip */}
-        {mode === 'explore' && (
-          <div className="command-bar__explore-strip">
-            <div
-              className="mood-switcher"
-              role="group"
-              aria-label="Chế độ ánh sáng thời gian trên sa bàn"
-            >
-              {TIME_OF_DAY_MODES.map((m) => {
-                const Icon = TIME_ICON_MAP[m.id] || Sun;
-                const isActive = timeOfDay === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    aria-pressed={isActive}
-                    className={`mood-switcher__btn ${isActive ? 'is-active' : ''} is-mood-${m.id}`}
-                    onClick={() => setTimeOfDay(m.id)}
-                    title={m.caption}
-                  >
-                    <Icon size={13} strokeWidth={2} />
-                    <span>{m.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="command-bar__quick-tools">
-              <button
-                type="button"
-                className={`cmd-chip ${tourActive ? 'is-active' : ''}`}
-                onClick={startOrStopTour}
-                title={`Tự động bay 3D qua ${destinations.length || 10} không gian trên đảo`}
-              >
-                {tourActive ? <Square size={12} strokeWidth={2.2} /> : <Play size={13} strokeWidth={2} />}
-                <span className="cmd-chip__label">{tourActive ? 'Dừng bay' : 'Bay quanh đảo'}</span>
-              </button>
-
-              <button
-                type="button"
-                className={`cmd-chip ${soundOn ? 'is-active' : ''}`}
-                onClick={handleToggleSound}
-                aria-pressed={soundOn}
-                title="Âm thanh sông nước Chà Và & gió đảo"
-              >
-                {soundOn ? <Volume2 size={13} strokeWidth={2} /> : <VolumeX size={13} strokeWidth={2} />}
-                <span className="hide-xl">Âm thanh sông nước</span>
-                <span className="show-mobile-chip">Âm thanh</span>
-              </button>
-
-              <button
-                type="button"
-                className={`cmd-chip ${is3D ? 'is-active' : ''}`}
-                onClick={() => setIs3D((prev) => !prev)}
-                title="Chuyển góc nhìn Sa bàn 3D / Phẳng 2D"
-              >
-                <Box size={13} strokeWidth={2} />
-                <span>{is3D ? '3D' : '2D'}</span>
-              </button>
-            </div>
-          </div>
-        )}
-
         <div className="command-bar__right">
-          <div className="mode-switch" role="tablist" aria-label="Chế độ sử dụng">
+          <div className="mode-switch" role="tablist" aria-label={tr("Chế độ sử dụng")}>
             <button
               type="button"
               role="tab"
@@ -585,7 +566,7 @@ export default function MapApp() {
               onClick={() => handleSwitchMode('explore')}
             >
               <Layers size={13} strokeWidth={2} />
-              <span>Khám phá</span>
+              <span>{tr("Khám phá")}</span>
             </button>
             <button
               type="button"
@@ -596,7 +577,7 @@ export default function MapApp() {
             >
               <ShieldCheck size={13} strokeWidth={2} />
               <span>
-                <span className="hide-xs">Quản trị </span>Admin
+                <span className="hide-xs">{tr("Quản trị")} </span>Admin
               </span>
             </button>
           </div>
@@ -615,7 +596,7 @@ export default function MapApp() {
           />
         )}
 
-        <section className="map-stage" aria-label="Sa bàn số tương tác 3D Long Sơn">
+        <section className={`map-stage ${journeyMode && mode === 'explore' ? 'is-journey-mode' : ''}`} aria-label={tr("Sa bàn số tương tác 3D Long Sơn")}>
           {mode === 'explore' && (
             <div className="diorama-toolbar">
               <div className="diorama-toolbar__left">
@@ -625,11 +606,14 @@ export default function MapApp() {
                     <input
                       type="search"
                       className="search-box__input"
-                      placeholder="Tìm địa điểm, di tích, làng bè..."
+                      placeholder={tr("Tìm địa điểm, di tích, làng bè...")}
                       value={searchQuery}
                       onFocus={() => setSearchFocused(true)}
                       onBlur={() => setTimeout(() => setSearchFocused(false), 160)}
-                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        if (e.target.value.trim()) { setJourneyMode(false); setSelectedSummary(null); }
+                      }}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && filteredDestinations.length > 0) {
                           setSelectedSummary(filteredDestinations[0]);
@@ -642,7 +626,7 @@ export default function MapApp() {
                         type="button"
                         className="search-box__clear"
                         onClick={() => setSearchQuery('')}
-                        aria-label="Xóa tìm kiếm"
+                        aria-label={tr("Xóa tìm kiếm")}
                       >
                         <X size={13} />
                       </button>
@@ -653,11 +637,10 @@ export default function MapApp() {
                     <div
                       className="search-dropdown"
                       role="listbox"
-                      aria-label="Kết quả tìm kiếm"
+                      aria-label={tr("Kết quả tìm kiếm")}
                     >
                       {filteredDestinations.length === 0 ? (
-                        <div className="search-dropdown__empty">
-                          Không tìm thấy địa điểm khớp "{searchQuery.trim()}"
+                        <div className="search-dropdown__empty">{tr("Không tìm thấy địa điểm khớp \"")}{searchQuery.trim()}"
                         </div>
                       ) : (
                         filteredDestinations.slice(0, 6).map((item) => (
@@ -683,14 +666,40 @@ export default function MapApp() {
                   )}
                 </div>
 
-                <div className="filter-strip" role="group" aria-label="Lọc theo chủ đề">
+                <button type="button" className={`journey-mode-toggle ${journeyMode ? 'is-active' : ''}`}
+                  aria-pressed={journeyMode} onClick={() => changeJourneyMode(!journeyMode)}>
+                  <Route size={15} /> {tr('Tuyến gợi ý')}
+                </button>
+                <details className="journey-settings">
+                  <summary><SlidersHorizontal size={15} /> {tr('Góc nhìn')}</summary>
+                  <div className="journey-settings__panel">
+                    <div className="journey-settings__label">{tr('Chế độ ánh sáng thời gian trên sa bàn')}</div>
+                    {TIME_OF_DAY_MODES.map((m) => {
+                      const Icon = TIME_ICON_MAP[m.id] || Sun;
+                      return <button type="button" key={m.id} aria-pressed={timeOfDay === m.id}
+                        onClick={() => setTimeOfDay(m.id)}><Icon size={15} /> {tr(m.label)}</button>;
+                    })}
+                    <button type="button" aria-pressed={is3D} onClick={() => setIs3D((v) => !v)}>
+                      <Box size={15} /> {is3D ? '3D' : '2D'}
+                    </button>
+                    <button type="button" aria-pressed={soundOn} onClick={handleToggleSound}>
+                      {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />} {tr('Âm thanh sông nước')}
+                    </button>
+                    <button type="button" onClick={(event) => {
+                      startOrStopTour();
+                      event.currentTarget.closest('details').open = false;
+                    }}>{tourActive ? <Square size={15} /> : <Play size={15} />} {tourActive ? tr('Dừng bay') : tr('Bay quanh đảo')}</button>
+                  </div>
+                </details>
+
+                <div className="filter-strip" role="group" aria-label={tr("Lọc theo chủ đề")}>
                   <button
                     type="button"
                     className={`filter-pill ${activeCategory === 'all' ? 'is-active' : ''}`}
                     onClick={() => setActiveCategory('all')}
                   >
                     <Compass size={12} strokeWidth={2} />
-                    <span>Tất cả ({destinations.length})</span>
+                    <span>{tr("Tất cả (")}{destinations.length})</span>
                   </button>
                   {Object.entries(CATEGORY_CONFIG).map(([key, cfg]) => {
                     const count = destinations.filter((d) => d.category === key).length;
@@ -722,10 +731,10 @@ export default function MapApp() {
                     setShowCheckIn(false);
                     setHideUi(true);
                   }}
-                  title="Ẩn toàn bộ thanh công cụ để xem bản đồ rõ nhất (phím H)"
+                  title={tr("Ẩn toàn bộ thanh công cụ để xem bản đồ rõ nhất (phím H)")}
                 >
                   <EyeOff size={13} strokeWidth={2} />
-                  <span className="hide-xs">Ẩn giao diện</span>
+                  <span className="hide-xs">{tr("Ẩn giao diện")}</span>
                 </button>
                 <button
                   type="button"
@@ -735,16 +744,16 @@ export default function MapApp() {
                     setSelectedSummary(null);
                     setRecenterSignal((n) => n + 1);
                   }}
-                  title="Đưa sa bàn về góc nhìn toàn đảo"
+                  title={tr("Đưa sa bàn về góc nhìn toàn đảo")}
                 >
                   <LocateFixed size={13} strokeWidth={2} />
-                  <span className="hide-xs">Toàn đảo</span>
+                  <span className="hide-xs">{tr("Toàn đảo")}</span>
                 </button>
                 <button
                   type="button"
                   className="utility-btn"
                   onClick={() => handleTriggerOrbit(selectedSummary)}
-                  title="Xoay 360° quanh điểm đang chọn (hoặc toàn đảo)"
+                  title={tr("Xoay 360° quanh điểm đang chọn (hoặc toàn đảo)")}
                 >
                   <RotateCw size={13} strokeWidth={2} />
                   <span className="hide-xs">Xoay 360°</span>
@@ -777,8 +786,7 @@ export default function MapApp() {
                   }}
                 >
                   <Route size={13} strokeWidth={2} />
-                  <span>
-                    Lịch trình {itineraryItems.length > 0 ? `(${itineraryItems.length})` : ''}
+                  <span>{tr("Lịch trình")} {itineraryItems.length > 0 ? `(${itineraryItems.length})` : ''}
                   </span>
                 </button>
                 <button
@@ -791,23 +799,23 @@ export default function MapApp() {
                   }}
                 >
                   <List size={13} strokeWidth={2} />
-                  <span>Mục lục</span>
+                  <span>{tr("Mục lục")}</span>
                 </button>
               </div>
             </div>
           )}
 
           {mode === 'explore' && showDirectory && (
-            <aside className="directory-popover" aria-label="Mục lục điểm đến">
+            <aside className="directory-popover" aria-label={tr("Mục lục điểm đến")}>
               <div className="directory-popover__header">
-                <span>{destinations.length} không gian trên sa bàn</span>
+                <span>{destinations.length} {tr("không gian trên sa bàn")}</span>
                 <div className="directory-popover__header-right">
-                  <small>{filteredDestinations.length} điểm</small>
+                  <small>{filteredDestinations.length} {tr("điểm")}</small>
                   <button
                     type="button"
                     className="icon-btn directory-popover__close"
                     onClick={() => setShowDirectory(false)}
-                    aria-label="Đóng mục lục điểm đến"
+                    aria-label={tr("Đóng mục lục điểm đến")}
                   >
                     <X size={14} />
                   </button>
@@ -874,13 +882,14 @@ export default function MapApp() {
 
           {loadError && (
             <div className="map-load-error" role="alert">
-              {loadError} Hãy tải lại trang.
-            </div>
+              {loadError} {tr("Hãy tải lại trang.")}</div>
           )}
 
           <TravelMap
-            destinations={mode === 'explore' ? filteredDestinations : destinations}
+            destinations={mode === 'explore' ? (journeyMode ? journeyItems : filteredDestinations) : destinations}
             allDestinations={destinations}
+            journeyItems={journeyMode && mode === 'explore' ? journeyItems : EMPTY_JOURNEY}
+            journeyMode={journeyMode && mode === 'explore'}
             selectedId={selectedSummary?.id || null}
             mode={mode}
             is3D={is3D}
@@ -907,29 +916,28 @@ export default function MapApp() {
           />
 
           {mode === 'explore' && tourActive && tourList.length > 0 && (
-            <div className="tour-banner" role="region" aria-label="Điều khiển bay quanh đảo 3D">
-              <span className="tour-banner__label">
-                Chặng {(tourIndex % tourList.length) + 1}/{tourList.length} ·{' '}
+            <div className="tour-banner" role="region" aria-label={tr("Điều khiển bay quanh đảo 3D")}>
+              <span className="tour-banner__label">{tr("Chặng")} {(tourIndex % tourList.length) + 1}/{tourList.length} ·{' '}
                 <strong>{tourList[tourIndex % tourList.length]?.name}</strong>
               </span>
               <div className="tour-banner__actions">
-                <button type="button" onClick={() => stepTour(-1)} aria-label="Điểm trước">
+                <button type="button" onClick={() => stepTour(-1)} aria-label={tr("Điểm trước")}>
                   <SkipBack size={14} />
                 </button>
                 <button
                   type="button"
                   onClick={() => setTourPaused((p) => !p)}
-                  aria-label={tourPaused ? 'Tiếp tục bay' : 'Tạm dừng'}
+                  aria-label={tourPaused ? tr("Tiếp tục bay") : tr("Tạm dừng")}
                 >
                   {tourPaused ? <Play size={14} /> : <Pause size={14} />}
                 </button>
-                <button type="button" onClick={() => stepTour(1)} aria-label="Điểm tiếp theo">
+                <button type="button" onClick={() => stepTour(1)} aria-label={tr("Điểm tiếp theo")}>
                   <SkipForward size={14} />
                 </button>
                 <button
                   type="button"
                   onClick={() => setTourActive(false)}
-                  aria-label="Dừng hành trình"
+                  aria-label={tr("Dừng hành trình")}
                 >
                   <X size={14} />
                 </button>
@@ -937,14 +945,13 @@ export default function MapApp() {
             </div>
           )}
 
-          {mode === 'explore' && !tourActive && !selectedSummary && (
+          {mode === 'explore' && !journeyMode && !tourActive && !selectedSummary && (
             <div className="map-3d-hint" aria-hidden="true">
-              {activeTimeMeta.caption} · Kéo để bay · Chuột phải để xoay 360°
-            </div>
+              {tr(activeTimeMeta.caption)} {tr("· Kéo để bay · Chuột phải để xoay 360°")}</div>
           )}
 
           {/* Bottom-center quick directory pill matching reference nautical chart */}
-          {mode === 'explore' && (
+          {mode === 'explore' && !journeyMode && (
             <button
               type="button"
               className={`nautical-bottom-dock ${showDirectory ? 'is-active' : ''}`}
@@ -955,8 +962,13 @@ export default function MapApp() {
               }}
             >
               <ChevronUp size={13} strokeWidth={2.2} />
-              <span>ĐỊA ĐIỂM · {filteredDestinations.length}</span>
+              <span>{tr("ĐỊA ĐIỂM ·")} {filteredDestinations.length}</span>
             </button>
+          )}
+
+          {mode === 'explore' && journeyMode && !tourActive && (
+            <JourneyDock stops={journeyStops} selectedId={selectedSummary?.id} explored={journeyProgress}
+              onSelect={selectJourneyStop} onShowAll={() => changeJourneyMode(false)} />
           )}
 
           {mode === 'explore' && (
@@ -972,6 +984,13 @@ export default function MapApp() {
               onToggleItinerary={handleToggleItinerary}
               onOrbit360={handleTriggerOrbit}
               onToggleCheckIn={handleToggleCheckIn}
+              journeyStops={journeyStops}
+              journeyIndex={journeyMode ? journeyStops.findIndex((stop) => stop.id === selectedSummary?.id) : -1}
+              onJourneyStep={(delta) => {
+                const index = journeyStops.findIndex((stop) => stop.id === selectedSummary?.id);
+                const next = journeyStops[index + delta];
+                if (next) selectJourneyStop(next.id);
+              }}
             />
           )}
         </section>

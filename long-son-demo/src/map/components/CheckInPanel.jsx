@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { useMemo, useState } from 'react';
 import {
   BadgeCheck,
@@ -93,14 +94,14 @@ export default function CheckInPanel({
   }
 
   return (
-    <aside className="checkin-panel" aria-label="Sổ check-in Long Sơn">
+    <aside className="checkin-panel" aria-label={tr("Sổ check-in Long Sơn")}>
       <div className="checkin-panel__header">
         <div className="checkin-panel__title-wrap">
           <BadgeCheck size={17} strokeWidth={1.9} />
           <div>
-            <h3>Sổ Check-in Long Sơn</h3>
+            <h3>{tr("Sổ Check-in Long Sơn")}</h3>
             <small>
-              {checkedCount}/{totalCount} điểm · {rank}
+              {checkedCount}/{totalCount} {tr("điểm ·")} {rank}
             </small>
           </div>
         </div>
@@ -110,7 +111,7 @@ export default function CheckInPanel({
               type="button"
               className="btn-ghost btn-xs"
               onClick={handleReset}
-              title="Xóa toàn bộ dấu check-in"
+              title={tr("Xóa toàn bộ dấu check-in")}
             >
               <RotateCcw size={12} />
             </button>
@@ -119,7 +120,7 @@ export default function CheckInPanel({
             type="button"
             className="icon-btn-sm"
             onClick={onClose}
-            aria-label="Đóng sổ check-in"
+            aria-label={tr("Đóng sổ check-in")}
           >
             <X size={14} />
           </button>
@@ -137,13 +138,13 @@ export default function CheckInPanel({
           aria-valuenow={percent}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label="Tiến độ check-in điểm đến"
+          aria-label={tr("Tiến độ check-in điểm đến")}
         >
           <div className="checkin-progress__fill" style={{ width: `${percent}%` }} />
         </div>
       </div>
 
-      <div className="checkin-filters" role="tablist" aria-label="Lọc sổ check-in">
+      <div className="checkin-filters" role="tablist" aria-label={tr("Lọc sổ check-in")}>
         {CHECKIN_FILTERS.map((tab) => (
           <button
             key={tab.id}
@@ -208,7 +209,7 @@ export default function CheckInPanel({
                     type="button"
                     className="icon-btn-sm"
                     onClick={() => onSelectItem(item)}
-                    title="Xem vị trí trên bản đồ"
+                    title={tr("Xem vị trí trên bản đồ")}
                     aria-label={`Xem ${item.name} trên bản đồ`}
                   >
                     <MapPin size={13} />
@@ -220,7 +221,7 @@ export default function CheckInPanel({
                     {entry.note ? (
                       <p className="checkin-item__note">“{entry.note}”</p>
                     ) : (
-                      <span className="checkin-item__note-placeholder">Chưa có ghi chú kỉ niệm</span>
+                      <span className="checkin-item__note-placeholder">{tr("Chưa có ghi chú kỉ niệm")}</span>
                     )}
                     <button
                       type="button"
@@ -244,22 +245,18 @@ export default function CheckInPanel({
                     <input
                       type="text"
                       maxLength={280}
-                      placeholder="Ghi lại món đã ăn hoặc góc chụp ưng ý..."
+                      placeholder={tr("Ghi lại món đã ăn hoặc góc chụp ưng ý...")}
                       value={draftNote}
                       onChange={(e) => setDraftNote(e.target.value)}
                       autoFocus
                     />
                     <div className="checkin-note-form__actions">
-                      <button type="submit" className="btn-primary btn-xs">
-                        Lưu
-                      </button>
+                      <button type="submit" className="btn-primary btn-xs">{tr("Lưu")}</button>
                       <button
                         type="button"
                         className="btn-ghost btn-xs"
                         onClick={() => setEditingNoteId(null)}
-                      >
-                        Hủy
-                      </button>
+                      >{tr("Hủy")}</button>
                     </div>
                   </form>
                 )}
@@ -279,9 +276,7 @@ export default function CheckInPanel({
           {copied ? <Check size={14} /> : <Share2 size={14} />}
           <span>{copied ? 'Đã sao chép hành trình check-in' : 'Sao chép thành tích check-in'}</span>
         </button>
-        <p className="checkin-panel__hint">
-          Dấu check-in và ghi chú được lưu riêng trên trình duyệt của bạn.
-        </p>
+        <p className="checkin-panel__hint">{tr("Dấu check-in và ghi chú được lưu riêng trên trình duyệt của bạn.")}</p>
       </div>
     </aside>
   );

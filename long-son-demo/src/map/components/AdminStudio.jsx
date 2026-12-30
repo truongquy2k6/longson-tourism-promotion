@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Crosshair, Download, Pencil, Plus, RotateCcw, Search, Trash2 } from 'lucide-react';
 import { CATEGORY_CONFIG, COVER_PRESETS, CategoryIcon } from './CategoryIcon';
@@ -198,10 +199,10 @@ export default function AdminStudio({
   }
 
   return (
-    <aside className="admin-panel" aria-label="Quản trị điểm đến bản đồ">
+    <aside className="admin-panel" aria-label={tr("Quản trị điểm đến bản đồ")}>
       <div className="admin-panel__header">
         <div>
-          <span className="admin-panel__eyebrow">QUẢN TRỊ NỘI DUNG BẢN ĐỒ</span>
+          <span className="admin-panel__eyebrow">{tr("QUẢN TRỊ NỘI DUNG BẢN ĐỒ")}</span>
           <h2 className="admin-panel__title">
             {editingId ? 'Chỉnh sửa điểm đến' : 'Ghim điểm đến mới'}
           </h2>
@@ -209,17 +210,14 @@ export default function AdminStudio({
         {editingId && (
           <button type="button" className="btn-ghost" onClick={resetToCreate}>
             <Plus size={14} />
-            <span>Tạo mới</span>
+            <span>{tr("Tạo mới")}</span>
           </button>
         )}
       </div>
 
       <div className="admin-instruction">
         <Crosshair size={15} strokeWidth={1.9} />
-        <span>
-          Bấm lên bản đồ để lấy tọa độ, rồi điền thông tin. Thay đổi chỉ lưu trên trình duyệt này; muốn cập nhật
-          website cho mọi người thì bấm <strong>Xuất JSON</strong> và thay file dữ liệu gốc.
-          {edited && <em className="admin-instruction__state"> Đang dùng bản đã sửa trên trình duyệt.</em>}
+        <span>{tr("Bấm lên bản đồ để lấy tọa độ, rồi điền thông tin. Thay đổi chỉ lưu trên trình duyệt này; muốn cập nhật website cho mọi người thì bấm")} <strong>{tr("Xuất JSON")}</strong> {tr("và thay file dữ liệu gốc.")}{edited && <em className="admin-instruction__state"> {tr("Đang dùng bản đã sửa trên trình duyệt.")}</em>}
         </span>
       </div>
 
@@ -233,21 +231,21 @@ export default function AdminStudio({
       <form className="admin-form" onSubmit={handleSubmit}>
         <div className="form-row-2">
           <label className="form-field">
-            <span>Vĩ độ (Lat)</span>
+            <span>{tr("Vĩ độ (Lat)")}</span>
             <input
               type="text"
               required
-              placeholder="Chạm bản đồ..."
+              placeholder={tr("Chạm bản đồ...")}
               value={form.lat}
               onChange={(e) => setForm({ ...form, lat: e.target.value })}
             />
           </label>
           <label className="form-field">
-            <span>Kinh độ (Lng)</span>
+            <span>{tr("Kinh độ (Lng)")}</span>
             <input
               type="text"
               required
-              placeholder="Chạm bản đồ..."
+              placeholder={tr("Chạm bản đồ...")}
               value={form.lng}
               onChange={(e) => setForm({ ...form, lng: e.target.value })}
             />
@@ -255,11 +253,11 @@ export default function AdminStudio({
         </div>
 
         <label className="form-field">
-          <span>Tên điểm đến (hiện trên ghim & tiêu đề)</span>
+          <span>{tr("Tên điểm đến (hiện trên ghim & tiêu đề)")}</span>
           <input
             type="text"
             required
-            placeholder="Nhập tên địa điểm"
+            placeholder={tr("Nhập tên địa điểm")}
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
@@ -267,7 +265,7 @@ export default function AdminStudio({
 
         <div className="form-row-2">
           <label className="form-field">
-            <span>Phân loại</span>
+            <span>{tr("Phân loại")}</span>
             <select
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
@@ -280,7 +278,7 @@ export default function AdminStudio({
             </select>
           </label>
           <label className="form-field">
-            <span>Ảnh minh họa bìa</span>
+            <span>{tr("Ảnh minh họa bìa")}</span>
             <select
               value={form.coverImage}
               onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
@@ -295,21 +293,21 @@ export default function AdminStudio({
         </div>
 
         <label className="form-field">
-          <span>Địa chỉ cụ thể</span>
+          <span>{tr("Địa chỉ cụ thể")}</span>
           <input
             type="text"
-            placeholder="Thôn/ấp, tên đường, xã Long Sơn..."
+            placeholder={tr("Thôn/ấp, tên đường, xã Long Sơn...")}
             value={form.address}
             onChange={(e) => setForm({ ...form, address: e.target.value })}
           />
         </label>
 
         <label className="form-field">
-          <span>Mô tả ngắn (hiển thị ngay ở bước bấm lần 1)</span>
+          <span>{tr("Mô tả ngắn (hiển thị ngay ở bước bấm lần 1)")}</span>
           <textarea
             rows={2}
             required
-            placeholder="1 - 2 câu tóm tắt hấp dẫn khi du khách bấm vào ghim..."
+            placeholder={tr("1 - 2 câu tóm tắt hấp dẫn khi du khách bấm vào ghim...")}
             value={form.shortDesc}
             onChange={(e) => setForm({ ...form, shortDesc: e.target.value })}
           />
@@ -317,7 +315,7 @@ export default function AdminStudio({
 
         <div className="form-row-2">
           <label className="form-field">
-            <span>Giờ tham quan</span>
+            <span>{tr("Giờ tham quan")}</span>
             <input
               type="text"
               value={form.openingHours}
@@ -325,7 +323,7 @@ export default function AdminStudio({
             />
           </label>
           <label className="form-field">
-            <span>Thời điểm đẹp</span>
+            <span>{tr("Thời điểm đẹp")}</span>
             <input
               type="text"
               value={form.bestTime}
@@ -335,30 +333,30 @@ export default function AdminStudio({
         </div>
 
         <label className="form-field">
-          <span>Điểm nhấn (mỗi dòng 1 ý)</span>
+          <span>{tr("Điểm nhấn (mỗi dòng 1 ý)")}</span>
           <textarea
             rows={2}
-            placeholder="Mỗi dòng một ý nổi bật"
+            placeholder={tr("Mỗi dòng một ý nổi bật")}
             value={form.highlightsText}
             onChange={(e) => setForm({ ...form, highlightsText: e.target.value })}
           />
         </label>
 
         <label className="form-field">
-          <span>Bài viết chi tiết (hiển thị ở bước bấm lần 2)</span>
+          <span>{tr("Bài viết chi tiết (hiển thị ở bước bấm lần 2)")}</span>
           <textarea
             rows={4}
-            placeholder="Viết bài giới thiệu chi tiết, phân đoạn bằng Enter..."
+            placeholder={tr("Viết bài giới thiệu chi tiết, phân đoạn bằng Enter...")}
             value={form.articleText}
             onChange={(e) => setForm({ ...form, articleText: e.target.value })}
           />
         </label>
 
         <label className="form-field">
-          <span>Lưu ý du khách</span>
+          <span>{tr("Lưu ý du khách")}</span>
           <input
             type="text"
-            placeholder="Gợi ý gửi xe, trang phục hoặc khung giờ vắng..."
+            placeholder={tr("Gợi ý gửi xe, trang phục hoặc khung giờ vắng...")}
             value={form.tips}
             onChange={(e) => setForm({ ...form, tips: e.target.value })}
           />
@@ -375,28 +373,27 @@ export default function AdminStudio({
 
       <div className="admin-list-section">
         <div className="admin-list-header">
-          <h3 className="admin-list-title">
-            Danh sách điểm đã ghim ({destinations.length})
+          <h3 className="admin-list-title">{tr("Danh sách điểm đã ghim (")}{destinations.length})
           </h3>
           <div className="admin-list-header__actions">
             <button
               type="button"
               className="btn-ghost"
               onClick={handleExport}
-              title="Tải dữ liệu hiện tại về dạng destinations.json"
+              title={tr("Tải dữ liệu hiện tại về dạng destinations.json")}
             >
               <Download size={13} />
-              <span>Xuất JSON</span>
+              <span>{tr("Xuất JSON")}</span>
             </button>
             <button
               type="button"
               className="btn-ghost"
               onClick={handleResetSeed}
               disabled={!edited}
-              title="Bỏ chỉnh sửa trên trình duyệt, quay về dữ liệu gốc"
+              title={tr("Bỏ chỉnh sửa trên trình duyệt, quay về dữ liệu gốc")}
             >
               <RotateCcw size={13} />
-              <span>Khôi phục gốc</span>
+              <span>{tr("Khôi phục gốc")}</span>
             </button>
           </div>
         </div>
@@ -404,7 +401,7 @@ export default function AdminStudio({
           <Search size={13} strokeWidth={2} />
           <input
             type="search"
-            placeholder="Tìm nhanh trong danh sách đã ghim..."
+            placeholder={tr("Tìm nhanh trong danh sách đã ghim...")}
             value={adminSearch}
             onChange={(e) => setAdminSearch(e.target.value)}
           />
@@ -433,7 +430,7 @@ export default function AdminStudio({
                   type="button"
                   className="icon-btn-sm"
                   onClick={() => startEdit(item)}
-                  title="Chỉnh sửa"
+                  title={tr("Chỉnh sửa")}
                 >
                   <Pencil size={13} />
                 </button>
@@ -441,7 +438,7 @@ export default function AdminStudio({
                   type="button"
                   className="icon-btn-sm is-danger"
                   onClick={() => handleDelete(item)}
-                  title="Xóa"
+                  title={tr("Xóa")}
                 >
                   <Trash2 size={13} />
                 </button>

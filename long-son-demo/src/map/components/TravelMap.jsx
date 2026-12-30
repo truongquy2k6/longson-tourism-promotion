@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { useEffect, useMemo, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import { Protocol } from 'pmtiles';
@@ -11,6 +12,7 @@ import {
   buildEditorialMapStyle,
 } from '../styles/mapTheme';
 import { buildItineraryArcData } from '../services/itineraryStore';
+import { buildJourneyLine } from '../services/journeyLine';
 import { clusterDestinations } from '../services/clusterUtils';
 import { createLongSon3DLayer } from '../services/map3dLayer';
 import { getCategoryMeta } from './CategoryIcon';
@@ -157,7 +159,7 @@ function buildNuiNuaCartographyGeoJSON() {
         },
         {
           type: 'Feature',
-          properties: { title: 'Sông Chà Và', kind: 'river' },
+          properties: { title: tr("Sông Chà Và"), kind: 'river' },
           geometry: { type: 'Point', coordinates: [107.1165, 10.4455] },
         },
         {
@@ -180,7 +182,7 @@ function buildNuiNuaCartographyGeoJSON() {
   };
 }
 
-function createMarkerNode(item, isSelected, indexNumber) {
+function createMarkerNode(item, isSelected, indexNumber, journeyNumber = null) {
   const { color } = getCategoryMeta(item.category);
   const svgPaths =
     CATEGORY_SVG_PATHS[item.category] ||
@@ -188,18 +190,18 @@ function createMarkerNode(item, isSelected, indexNumber) {
 
   const wrapper = document.createElement('button');
   wrapper.type = 'button';
-  wrapper.className = `editorial-pin ${isSelected ? 'is-selected' : ''}`;
+    wrapper.className = `editorial-pin ${isSelected ? 'is-selected' : ''} ${journeyNumber ? 'is-journey-stop' : ''} ${journeyNumber === 3 ? 'is-journey-east' : ''}`;
   wrapper.setAttribute('aria-label', item.name);
   wrapper.style.setProperty('--pin-color', color);
 
-  const formattedIndex = String(indexNumber).padStart(2, '0');
+    const formattedIndex = String(journeyNumber || indexNumber).padStart(2, '0');
   wrapper.innerHTML = `
     <span class="editorial-pin__pulse"></span>
     <span class="editorial-pin__badge">
       <svg class="editorial-pin__icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         ${svgPaths}
       </svg>
-      <span class="editorial-pin__medallion-num">${formattedIndex}</span>
+      <span class="editorial-pin__medallion-num">${journeyNumber ? String(journeyNumber).padStart(2, '0') : formattedIndex}</span>
     </span>
     <span class="editorial-pin__tick" aria-hidden="true"></span>
     <span class="editorial-pin__route-step" aria-hidden="true"></span>
@@ -372,6 +374,8 @@ export default function TravelMap({
   onOpenArticle,
   draftCoords,
   itineraryItems = [],
+  journeyItems = [],
+  journeyMode = false,
   checkedInIds = [],
   onSelectMarker,
   onPickLocation,
@@ -388,6 +392,8 @@ export default function TravelMap({
   const is3DRef = useRef(is3D);
   const timeOfDayRef = useRef(timeOfDay);
   const itineraryItemsRef = useRef(itineraryItems);
+  const journeyItemsRef = useRef(journeyItems);
+  const selectedIdRef = useRef(selectedId);
   const onPickRef = useRef(onPickLocation);
   const onSelectRef = useRef(onSelectMarker);
   const onOpenArticleRef = useRef(onOpenArticle);
@@ -397,17 +403,21 @@ export default function TravelMap({
   const [bearing, setBearing] = useState(-14);
   const [pitch, setPitch] = useState(is3D ? 48 : 0);
   const [legendOpen, setLegendOpen] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
 
   modeRef.current = mode;
   is3DRef.current = is3D;
   timeOfDayRef.current = timeOfDay;
   itineraryItemsRef.current = itineraryItems;
+  journeyItemsRef.current = journeyItems;
+  selectedIdRef.current = selectedId;
   onPickRef.current = onPickLocation;
   onSelectRef.current = onSelectMarker;
   onOpenArticleRef.current = onOpenArticle;
   onTriggerOrbitRef.current = onTriggerOrbit;
 
   const masterList = allDestinations?.length ? allDestinations : destinations;
+  const journeyOrder = useMemo(() => new Map(journeyItems.map((item, i) => [item.id, i + 1])), [journeyItems]);
 
   const cancelOrbit = () => {
     if (orbitRafRef.current) {
@@ -418,13 +428,14 @@ export default function TravelMap({
 
   const clusteredEntries = useMemo(() => {
     const preserveIds = new Set(itineraryItems.map((i) => i.id));
+    journeyItems.forEach((item) => preserveIds.add(item.id));
     if (selectedId) preserveIds.add(selectedId);
     return clusterDestinations(destinations, mode === 'admin' ? 18 : currentZoom, {
       radiusPx: 38,
       maxClusterZoom: 13.5,
       preserveIds,
     });
-  }, [destinations, currentZoom, mode, itineraryItems, selectedId]);
+  }, [destinations, currentZoom, mode, itineraryItems, selectedId, journeyItems]);
 
   useEffect(() => {
     if (!containerRef.current) return undefined;
@@ -761,7 +772,15 @@ export default function TravelMap({
       custom3D.setVisible(is3DRef.current && modeRef.current === 'explore');
       layer3dRef.current = custom3D;
       map.addLayer(custom3D);
+      map.addSource('island-journey', { type: 'geojson', data: buildJourneyLine(journeyItemsRef.current) });
+      map.addLayer({ id: 'island-journey-outline', type: 'line', source: 'island-journey',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#704729', 'line-width': 7, 'line-opacity': .8 } });
+      map.addLayer({ id: 'island-journey-line', type: 'line', source: 'island-journey',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#f6c65c', 'line-width': 4, 'line-opacity': 1 } });
       applyMapTimeOfDayTheme(map, timeOfDayRef.current);
+      setMapReady(true);
     });
 
     map.on('click', (event) => {
@@ -847,6 +866,23 @@ export default function TravelMap({
     });
   }, [recenterSignal]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    map.getSource('island-journey')?.setData(buildJourneyLine(journeyItems));
+    if (!journeyMode || journeyItems.length < 2 || selectedIdRef.current) return;
+    const bounds = new maplibregl.LngLatBounds();
+    journeyItems.forEach((item) => bounds.extend([item.lng, item.lat]));
+    const mobile = window.innerWidth <= 760;
+    const compact = window.innerWidth <= 960;
+    map.fitBounds(bounds, {
+      padding: compact ? { top: mobile ? 100 : 75, bottom: mobile ? 240 : 280, left: 30, right: 65 }
+        : { top: 80, bottom: 75, left: 415, right: 150 },
+      pitch: is3DRef.current ? 52 : 0, bearing: is3DRef.current ? -12 : 0, maxZoom: 14.5,
+      duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900,
+    });
+  }, [journeyItems, journeyMode, selectedId, mapReady]);
+
   // Smooth 360° camera orbit around selected landmark (or island center)
   useEffect(() => {
     const map = mapRef.current;
@@ -930,8 +966,8 @@ export default function TravelMap({
         entry.items.some((item) => item.id === selectedId)
     );
 
-    const focusOffset =
-      modeRef.current === 'explore' ? getResponsiveFocusOffset(active3D) : [0, 0];
+    const focusOffset = modeRef.current === 'explore'
+      ? (journeyMode && window.innerWidth > 720 ? [-150, -20] : getResponsiveFocusOffset(active3D)) : [0, 0];
 
     if (active3D || isClustered) {
       map.flyTo({
@@ -950,7 +986,7 @@ export default function TravelMap({
         duration: 450,
       });
     }
-  }, [selectedId, destinations, masterList]);
+  }, [selectedId, destinations, masterList, journeyMode]);
 
   // Render single pins and auto-grouped cluster pins anchored strictly at center
   useEffect(() => {
@@ -1000,7 +1036,7 @@ export default function TravelMap({
 
       const { item, indexNumber } = entry;
       const displayIdx = masterIndexMap.get(item.id) || indexNumber;
-      const node = createMarkerNode(item, item.id === selectedId, displayIdx);
+      const node = createMarkerNode(item, item.id === selectedId, displayIdx, journeyOrder.get(item.id));
       node.addEventListener('click', (event) => {
         event.stopPropagation();
         cancelOrbit();
@@ -1015,10 +1051,11 @@ export default function TravelMap({
       })
         .setLngLat([item.lng, item.lat])
         .addTo(map);
+      node.setAttribute('aria-label', item.name);
 
       markersRef.current.push({ id: item.id, isCluster: false, node, marker });
     });
-  }, [clusteredEntries, masterList]);
+  }, [clusteredEntries, masterList, journeyOrder]);
 
   // Update active pin visual state without recreating MapLibre Marker instances
   useEffect(() => {
@@ -1026,11 +1063,11 @@ export default function TravelMap({
     markersRef.current.forEach(({ id, isCluster, node }) => {
       if (!isCluster) {
         node.classList.toggle('is-selected', id === selectedId);
-        node.classList.toggle('has-plaque', mode === 'explore' && id === selectedId);
+        node.classList.toggle('has-plaque', mode === 'explore' && id === selectedId && !journeyMode);
         node.classList.toggle('is-checked-in', checkedSet.has(id));
       }
     });
-  }, [selectedId, mode, clusteredEntries, checkedInIds]);
+  }, [selectedId, mode, clusteredEntries, checkedInIds, journeyMode]);
 
   // Render Original Editorial Brass-Pin & Archival Postcard Flag above [item.lng, item.lat]
   useEffect(() => {
@@ -1039,7 +1076,7 @@ export default function TravelMap({
       flagMarkerRef.current.remove();
       flagMarkerRef.current = null;
     }
-    if (!map || mode !== 'explore' || !selectedId) return undefined;
+    if (!map || mode !== 'explore' || !selectedId || journeyMode) return undefined;
 
     const idx = masterList.findIndex((d) => d.id === selectedId);
     const found = idx >= 0 ? masterList[idx] : destinations.find((d) => d.id === selectedId);
@@ -1068,7 +1105,7 @@ export default function TravelMap({
         flagMarkerRef.current = null;
       }
     };
-  }, [selectedId, mode, is3D, destinations, masterList]);
+  }, [selectedId, mode, is3D, destinations, masterList, journeyMode]);
 
   // Update itinerary connecting curve and numbered route badges on pins
   useEffect(() => {
@@ -1177,13 +1214,13 @@ export default function TravelMap({
       <div className="travel-map-vignette" aria-hidden="true" />
 
       {/* Right-side Diorama Camera Quick Controls */}
-      <div className="nautical-cam-controls" role="group" aria-label="Điều khiển góc nhìn sa bàn">
+      <div className="nautical-cam-controls" role="group" aria-label={tr("Điều khiển góc nhìn sa bàn")}>
         <button
           type="button"
           className="nautical-cam-btn"
           onClick={handleResetNorth}
-          title="Hướng chính Bắc"
-          aria-label="Hướng chính Bắc"
+          title={tr("Hướng chính Bắc")}
+          aria-label={tr("Hướng chính Bắc")}
         >
           <svg
             viewBox="0 0 24 24"
@@ -1201,8 +1238,8 @@ export default function TravelMap({
           type="button"
           className="nautical-cam-btn nautical-cam-btn--rotate"
           onClick={() => handleRotateBy(-35)}
-          title="Xoay trái 35°"
-          aria-label="Xoay trái 35 độ"
+          title={tr("Xoay trái 35°")}
+          aria-label={tr("Xoay trái 35 độ")}
         >
           <span aria-hidden="true" className="nautical-cam-glyph">↺</span>
         </button>
@@ -1210,8 +1247,8 @@ export default function TravelMap({
           type="button"
           className="nautical-cam-btn nautical-cam-btn--rotate"
           onClick={() => handleRotateBy(35)}
-          title="Xoay phải 35°"
-          aria-label="Xoay phải 35 độ"
+          title={tr("Xoay phải 35°")}
+          aria-label={tr("Xoay phải 35 độ")}
         >
           <span aria-hidden="true" className="nautical-cam-glyph">↻</span>
         </button>
@@ -1219,8 +1256,8 @@ export default function TravelMap({
           type="button"
           className={`nautical-cam-btn ${pitch > 20 ? 'is-pitched' : ''}`}
           onClick={handleTogglePitch}
-          title="Đổi góc nghiêng 3D / Phẳng 2D"
-          aria-label="Đổi góc nghiêng 3D hoặc phẳng"
+          title={tr("Đổi góc nghiêng 3D / Phẳng 2D")}
+          aria-label={tr("Đổi góc nghiêng 3D hoặc phẳng")}
         >
           <span className="nautical-cam-label">{pitch > 20 ? '3D' : '2D'}</span>
         </button>
@@ -1228,8 +1265,8 @@ export default function TravelMap({
           type="button"
           className="nautical-cam-btn"
           onClick={handleZoomIn}
-          title="Phóng to"
-          aria-label="Phóng to sa bàn"
+          title={tr("Phóng to")}
+          aria-label={tr("Phóng to sa bàn")}
         >
           <span aria-hidden="true" className="nautical-cam-glyph">+</span>
         </button>
@@ -1237,8 +1274,8 @@ export default function TravelMap({
           type="button"
           className="nautical-cam-btn"
           onClick={handleZoomOut}
-          title="Thu nhỏ"
-          aria-label="Thu nhỏ sa bàn"
+          title={tr("Thu nhỏ")}
+          aria-label={tr("Thu nhỏ sa bàn")}
         >
           <span aria-hidden="true" className="nautical-cam-glyph">−</span>
         </button>
@@ -1291,7 +1328,7 @@ export default function TravelMap({
       {mode === 'explore' && (
         <aside
           className={`nautical-legend ${legendOpen ? 'is-open' : 'is-collapsed'}`}
-          aria-label="Chú giải địa hình sa bàn"
+          aria-label={tr("Chú giải địa hình sa bàn")}
         >
           <button
             type="button"
@@ -1299,34 +1336,34 @@ export default function TravelMap({
             onClick={() => setLegendOpen((prev) => !prev)}
             aria-expanded={legendOpen}
           >
-            <span>CHÚ GIẢI SA BÀN</span>
+            <span>{tr("CHÚ GIẢI SA BÀN")}</span>
             <span aria-hidden="true">{legendOpen ? '▾' : '▴'}</span>
           </button>
           {legendOpen && (
             <ul className="nautical-legend__list">
               <li>
                 <span className="legend-swatch legend-swatch--highway" />
-                <span>Trục đường chính</span>
+                <span>{tr("Trục đường chính")}</span>
               </li>
               <li>
                 <span className="legend-swatch legend-swatch--minor" />
-                <span>Đường nhánh nội đảo</span>
+                <span>{tr("Đường nhánh nội đảo")}</span>
               </li>
               <li>
                 <span className="legend-swatch legend-swatch--water" />
-                <span>Sông Chà Và &amp; Vịnh biển</span>
+                <span>{tr("Sông Chà Và & Vịnh biển")}</span>
               </li>
               <li>
                 <span className="legend-swatch legend-swatch--forest" />
-                <span>Núi Nứa &amp; Rừng đước</span>
+                <span>{tr("Núi Nứa & Rừng đước")}</span>
               </li>
               <li>
                 <span className="legend-swatch legend-swatch--lantern">●</span>
-                <span>Lên đèn lúc Hoàng hôn</span>
+                <span>{tr("Lên đèn lúc Hoàng hôn")}</span>
               </li>
               <li>
                 <span className="legend-swatch legend-swatch--peak">▲</span>
-                <span>Đỉnh Núi Nứa (183m)</span>
+                <span>{tr("Đỉnh Núi Nứa (183m)")}</span>
               </li>
             </ul>
           )}
