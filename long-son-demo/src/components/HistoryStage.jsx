@@ -7,7 +7,7 @@ import {
   HISTORY_BACKDROP,
   HISTORY_MILESTONES,
 } from '../data/longSonHistory';
-import './HistoryStage.css';
+import './HistoryCorridor.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -219,9 +219,10 @@ export default function HistoryStage({ onScrollToY }) {
     }));
 
     const resize = () => {
-      const rect = section.getBoundingClientRect();
-      width = Math.max(320, Math.floor(rect.width || window.innerWidth));
-      height = Math.max(480, Math.floor(rect.height || window.innerHeight));
+      const targetEl = canvas.parentElement || section;
+      const rect = targetEl.getBoundingClientRect();
+      width = Math.min(3840, Math.max(320, Math.floor(rect.width || window.innerWidth)));
+      height = Math.min(2048, Math.max(480, Math.floor(rect.height || window.innerHeight)));
       dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -588,6 +589,17 @@ export default function HistoryStage({ onScrollToY }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [inspectedMilestone]);
 
+  // Cuộn ngang thanh pill giai đoạn trên mobile để thẻ đang chọn luôn nằm gọn trong tầm nhìn
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.innerWidth >= 960) return;
+    const container = sectionRef.current?.querySelector('.history-mobile-pills');
+    const activePill = container?.querySelector('.history-mobile-pill.is-active');
+    if (!container || !activePill) return;
+    const targetLeft =
+      activePill.offsetLeft - container.clientWidth / 2 + activePill.offsetWidth / 2;
+    container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [activeIndex]);
+
   const handleSelectStep = (idx) => {
     const count = HISTORY_MILESTONES.length;
     const clamped = Math.max(0, Math.min(count - 1, idx));
@@ -615,6 +627,13 @@ export default function HistoryStage({ onScrollToY }) {
 
   const handleTouchStart = (event) => {
     if (window.innerWidth >= 960) return;
+    if (
+      event.target instanceof Element &&
+      event.target.closest('.history-mobile-pills, .history-archive-modal')
+    ) {
+      touchStartRef.current = null;
+      return;
+    }
     const touch = event.touches?.[0];
     if (!touch) return;
     touchStartRef.current = { x: touch.clientX, y: touch.clientY };

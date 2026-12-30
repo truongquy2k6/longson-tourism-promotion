@@ -21,6 +21,20 @@ let pmtilesProtocolRegistered = false;
 const OVERVIEW_ZOOM = 14.3;
 const HOME_PADDING = { top: 102, right: 36, bottom: 54, left: 36 };
 
+function getResponsiveHomePadding() {
+  if (typeof window !== 'undefined' && window.innerWidth <= 720) {
+    return { top: 132, right: 18, bottom: 68, left: 18 };
+  }
+  return HOME_PADDING;
+}
+
+function getResponsiveFocusOffset(active3D) {
+  if (typeof window !== 'undefined' && window.innerWidth <= 720) {
+    return [0, -72];
+  }
+  return [56, active3D ? 68 : 40];
+}
+
 // Icon lucide (Landmark, Fish, Trees, Sunset, Utensils, Camera) ve truc tiep trong ghim DOM.
 const CATEGORY_SVG_PATHS = {
   'di-tich-tam-linh':
@@ -428,15 +442,17 @@ export default function TravelMap({
       style: buildEditorialMapStyle(origin),
       bounds: MAP_HOME_BOUNDS,
       fitBoundsOptions: {
-        padding: HOME_PADDING,
+        padding: getResponsiveHomePadding(),
         pitch: initial3D ? 58 : 0,
         bearing: initial3D ? -16 : 0,
       },
-      minZoom: 12.1,
+      minZoom: 11.9,
       maxZoom: 17.5,
       maxPitch: 68,
       dragRotate: true,
       pitchWithRotate: true,
+      touchZoomRotate: true,
+      touchPitch: true,
       antialias: true,
       maxBounds: MAP_MAX_BOUNDS,
       attributionControl: false,
@@ -824,7 +840,7 @@ export default function TravelMap({
     cancelOrbit();
     const active3D = is3DRef.current && modeRef.current === 'explore';
     map.fitBounds(MAP_HOME_BOUNDS, {
-      padding: HOME_PADDING,
+      padding: getResponsiveHomePadding(),
       pitch: active3D ? 58 : 0,
       bearing: active3D ? -16 : 0,
       duration: 780,
@@ -852,11 +868,18 @@ export default function TravelMap({
     const targetPitch = target ? 58 : 50;
     const targetZoom = target ? Math.max(map.getZoom(), 15.25) : 13.4;
 
+    const orbitOffset =
+      target && typeof window !== 'undefined' && window.innerWidth <= 720
+        ? [0, -72]
+        : target
+          ? [48, 52]
+          : [0, 0];
+
     map.easeTo({
       center,
       pitch: targetPitch,
       zoom: targetZoom,
-      offset: target ? [48, 52] : [0, 0],
+      offset: orbitOffset,
       duration: 420,
     });
 
@@ -879,7 +902,7 @@ export default function TravelMap({
         zoom: targetZoom,
         pitch: targetPitch,
         bearing: startBearing + eased * 360,
-        offset: target ? [48, 52] : [0, 0],
+        offset: orbitOffset,
       });
       if (p < 1) {
         orbitRafRef.current = window.requestAnimationFrame(step);
@@ -907,20 +930,23 @@ export default function TravelMap({
         entry.items.some((item) => item.id === selectedId)
     );
 
+    const focusOffset =
+      modeRef.current === 'explore' ? getResponsiveFocusOffset(active3D) : [0, 0];
+
     if (active3D || isClustered) {
       map.flyTo({
         center: [found.lng, found.lat],
         zoom: Math.max(map.getZoom(), active3D ? 15.15 : 14.6),
         pitch: active3D ? 60 : 0,
         bearing: active3D ? -16 + ((idx >= 0 ? idx : 0) % 4) * 10 : 0,
-        offset: modeRef.current === 'explore' ? [56, 68] : [0, 0],
+        offset: focusOffset,
         duration: active3D ? 1100 : 520,
         essential: true,
       });
     } else {
       map.easeTo({
         center: [found.lng, found.lat],
-        offset: modeRef.current === 'explore' ? [56, 40] : [0, 0],
+        offset: focusOffset,
         duration: 450,
       });
     }
@@ -1173,7 +1199,7 @@ export default function TravelMap({
         </button>
         <button
           type="button"
-          className="nautical-cam-btn"
+          className="nautical-cam-btn nautical-cam-btn--rotate"
           onClick={() => handleRotateBy(-35)}
           title="Xoay trái 35°"
           aria-label="Xoay trái 35 độ"
@@ -1182,7 +1208,7 @@ export default function TravelMap({
         </button>
         <button
           type="button"
-          className="nautical-cam-btn"
+          className="nautical-cam-btn nautical-cam-btn--rotate"
           onClick={() => handleRotateBy(35)}
           title="Xoay phải 35°"
           aria-label="Xoay phải 35 độ"
