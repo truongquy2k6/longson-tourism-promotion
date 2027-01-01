@@ -10,7 +10,6 @@ import {
   ExternalLink,
   MapPin,
   Navigation,
-  Plus,
   Sparkles,
   Sun,
   X,
@@ -23,10 +22,8 @@ const EMPTY = 'Chưa có thông tin';
 export default function ArticleDrawer({
   article,
   loading,
-  itineraryIndex = -1,
   checkInEntry = null,
   onClose,
-  onToggleItinerary,
   onToggleCheckIn,
   onUpdateCheckInNote,
 }) {
@@ -51,7 +48,6 @@ export default function ArticleDrawer({
   if (!isOpen) return null;
 
   const meta = article ? getCategoryMeta(article.category) : null;
-  const inItinerary = itineraryIndex >= 0;
   const isCheckedIn = Boolean(checkInEntry);
 
   function handleSaveNote(e) {
@@ -125,20 +121,7 @@ export default function ArticleDrawer({
               <h1 className="article-drawer__title">{article.name}</h1>
               <p className="article-drawer__lead">{article.shortDesc}</p>
 
-              <div className="article-drawer__route-bar">
-                <button
-                  type="button"
-                  className={`btn-route-toggle is-wide ${inItinerary ? 'is-added' : ''}`}
-                  onClick={() => onToggleItinerary(article.id)}
-                >
-                  {inItinerary ? <Check size={15} /> : <Plus size={15} />}
-                  <span>
-                    {inItinerary
-                      ? `Đã trong lịch trình (Chặng ${itineraryIndex + 1}) — Bấm để gỡ`
-                      : 'Thêm điểm này vào lịch trình'}
-                  </span>
-                </button>
-
+              <div className="article-drawer__checkin-bar">
                 {onToggleCheckIn && (
                   <button
                     type="button"

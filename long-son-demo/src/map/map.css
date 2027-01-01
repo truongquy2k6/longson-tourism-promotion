@@ -1964,7 +1964,7 @@ h1.command-bar__title,
 }
 
 /* Full Article Drawer */
-.article-drawer__route-bar {
+.article-drawer__checkin-bar {
   margin-bottom: 18px;
 }
 
@@ -3113,7 +3113,7 @@ body:has(.drawer-backdrop) .travel-chat-launcher {
   font-size: 12.5px;
 }
 
-.article-drawer__route-bar {
+.article-drawer__checkin-bar {
   display: flex;
   flex-direction: column;
   gap: 8px;
