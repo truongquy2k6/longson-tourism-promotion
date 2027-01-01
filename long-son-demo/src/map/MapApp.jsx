@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   BadgeCheck,
-  ChevronUp,
   Compass,
   Layers,
   List,

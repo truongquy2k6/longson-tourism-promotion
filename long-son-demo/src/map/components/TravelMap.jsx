@@ -380,8 +380,8 @@ export default function TravelMap({
       bounds: MAP_HOME_BOUNDS,
       fitBoundsOptions: {
         padding: getResponsiveHomePadding(),
-        pitch: initial3D ? 58 : 0,
-        bearing: initial3D ? -16 : 0,
+        pitch: initial3D ? 62 : 0,
+        bearing: initial3D ? -20 : 0,
       },
       minZoom: 11.9,
       maxZoom: 17.5,
@@ -680,8 +680,8 @@ export default function TravelMap({
       map.setPaintProperty('buildings-3d-extrusion', 'fill-extrusion-opacity', active3D ? 0.82 : 0);
     }
     map.easeTo({
-      pitch: active3D ? 58 : 0,
-      bearing: active3D ? -16 : 0,
+      pitch: active3D ? 62 : 0,
+      bearing: active3D ? -20 : 0,
       duration: 650,
     });
   }, [mode, is3D]);
@@ -719,8 +719,8 @@ export default function TravelMap({
       map.flyTo({
         center: [found.lng, found.lat],
         zoom: Math.max(map.getZoom(), active3D ? 15.15 : 14.6),
-        pitch: active3D ? 60 : 0,
-        bearing: active3D ? -16 + ((idx >= 0 ? idx : 0) % 4) * 10 : 0,
+        pitch: active3D ? 64 : 0,
+        bearing: active3D ? -20 + ((idx >= 0 ? idx : 0) % 4) * 8 : 0,
         offset: focusOffset,
         duration: active3D ? 1100 : 520,
         essential: true,
@@ -882,6 +882,7 @@ export default function TravelMap({
         ref={containerRef}
         className={`travel-map-canvas ${currentZoom < OVERVIEW_ZOOM ? 'is-overview' : ''}`}
       />
+      <div className="travel-map-grid" aria-hidden="true" />
       <div className="travel-map-paper-grain" aria-hidden="true" />
       <div className="travel-map-sky-mist" aria-hidden="true" />
       <div className="travel-map-atmosphere-tint" aria-hidden="true" />

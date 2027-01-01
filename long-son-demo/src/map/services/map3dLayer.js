@@ -22,14 +22,14 @@ const LIGHTING_PRESETS = {
     ocEoGlow: 0.65,
   },
   day: {
-    hemiSky: new THREE.Color('#FAF6EB'),
-    hemiGround: new THREE.Color('#475A44'),
-    hemiIntensity: 0.74,
-    sunColor: new THREE.Color('#FFF0CC'),
+    hemiSky: new THREE.Color('#F7F3EA'),
+    hemiGround: new THREE.Color('#536452'),
+    hemiIntensity: 0.62,
+    sunColor: new THREE.Color('#F5E8CE'),
     sunPos: new THREE.Vector3(-240, 195, 195),
-    sunIntensity: 1.68,
-    fillColor: new THREE.Color('#B5D7DC'),
-    fillIntensity: 0.36,
+    sunIntensity: 1.36,
+    fillColor: new THREE.Color('#B7CFCD'),
+    fillIntensity: 0.42,
     treeTint: new THREE.Color('#FFFFFF'),
     cloudTint: new THREE.Color('#FFFFFF'),
     nightGlow: 0.0,
@@ -1207,12 +1207,12 @@ function buildNuiNuaMassifAndSummit(
   const colors = [];
   const indices = [];
 
-  const cBase = new THREE.Color('#B8D69E');
-  const cLower = new THREE.Color('#7FAF60');
-  const cMid = new THREE.Color('#538544');
-  const cUpper = new THREE.Color('#3C6B3B');
-  const cRock = new THREE.Color('#8D8C73');
-  const cCrown = new THREE.Color('#ABA48C');
+  const cBase = new THREE.Color('#B9C6A8');
+  const cLower = new THREE.Color('#879D78');
+  const cMid = new THREE.Color('#637B61');
+  const cUpper = new THREE.Color('#49634D');
+  const cRock = new THREE.Color('#858477');
+  const cCrown = new THREE.Color('#A19B8B');
   const tmpColor = new THREE.Color();
 
   const pushElevationColor = (h, radialT) => {
