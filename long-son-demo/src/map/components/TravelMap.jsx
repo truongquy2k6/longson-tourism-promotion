@@ -7,7 +7,6 @@ import {
   BOUNDARY_URL,
   MAP_HOME_BOUNDS,
   MAP_MAX_BOUNDS,
-  TIME_OF_DAY_PALETTES,
   applyMapTimeOfDayTheme,
   buildEditorialMapStyle,
 } from '../styles/mapTheme';
@@ -18,7 +17,7 @@ import { getCategoryMeta } from './CategoryIcon';
 let pmtilesProtocolRegistered = false;
 
 // Duoi muc zoom nay chi hien nhan cua ghim dang chon/trong lich trinh/dang hover (tranh chong nhan).
-const OVERVIEW_ZOOM = 14.3;
+const OVERVIEW_ZOOM = 15.1;
 const HOME_PADDING = { top: 102, right: 36, bottom: 54, left: 36 };
 
 function getResponsiveHomePadding() {
@@ -596,34 +595,6 @@ export default function TravelMap({
         })
         .catch((error) => console.warn('Không tải được ranh giới xã:', error.message));
 
-      // 4b. Extruded real OSM buildings in 3D mode for island neighborhood depth
-      if (!map.getLayer('buildings-3d-extrusion')) {
-        const pal = TIME_OF_DAY_PALETTES[timeOfDayRef.current] || TIME_OF_DAY_PALETTES.day;
-        const firstLabelId = map.getStyle()?.layers?.find((l) => l.type === 'symbol')?.id;
-        map.addLayer(
-          {
-            id: 'buildings-3d-extrusion',
-            type: 'fill-extrusion',
-            source: 'protomaps',
-            'source-layer': 'buildings',
-            minzoom: 12.2,
-            paint: {
-              'fill-extrusion-color': pal.buildings,
-              'fill-extrusion-height': [
-                'coalesce',
-                ['get', 'height'],
-                ['*', ['coalesce', ['get', 'levels'], 2], 4.2],
-                8,
-              ],
-              'fill-extrusion-base': ['coalesce', ['get', 'min_height'], 0],
-              'fill-extrusion-opacity': is3DRef.current && modeRef.current === 'explore' ? 0.82 : 0,
-              'fill-extrusion-vertical-gradient': true,
-            },
-          },
-          firstLabelId
-        );
-      }
-
       // 5. Upgraded Living 3D Island Diorama Layer
       const custom3D = createLongSon3DLayer(timeOfDayRef.current);
       custom3D.setVisible(is3DRef.current && modeRef.current === 'explore');
@@ -676,9 +647,6 @@ export default function TravelMap({
     map.getCanvas().style.cursor = mode === 'admin' ? 'crosshair' : '';
     const active3D = is3D && mode === 'explore';
     layer3dRef.current?.setVisible(active3D);
-    if (map.getLayer('buildings-3d-extrusion')) {
-      map.setPaintProperty('buildings-3d-extrusion', 'fill-extrusion-opacity', active3D ? 0.82 : 0);
-    }
     map.easeTo({
       pitch: active3D ? 62 : 0,
       bearing: active3D ? -20 : 0,
@@ -692,10 +660,6 @@ export default function TravelMap({
     if (!map) return;
     applyMapTimeOfDayTheme(map, timeOfDay);
     layer3dRef.current?.setTimeOfDay(timeOfDay);
-    if (map.getLayer('buildings-3d-extrusion')) {
-      const pal = TIME_OF_DAY_PALETTES[timeOfDay] || TIME_OF_DAY_PALETTES.day;
-      map.setPaintProperty('buildings-3d-extrusion', 'fill-extrusion-color', pal.buildings);
-    }
   }, [timeOfDay]);
 
   // Fly camera to selected destination

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   BadgeCheck,
-  Compass,
   Layers,
   List,
   Search,
@@ -18,7 +17,7 @@ import ArticleDrawer from './components/ArticleDrawer';
 import AdminStudio from './components/AdminStudio';
 import CheckInPanel from './components/CheckInPanel';
 import ChatAssistant from '../components/ChatAssistant';
-import { CATEGORY_CONFIG, CategoryIcon } from './components/CategoryIcon';
+import { CategoryIcon } from './components/CategoryIcon';
 import { getDestinationDetail, listDestinations } from './services/destinationStore';
 import {
   loadCheckIns,
@@ -32,7 +31,6 @@ export default function MapApp() {
   const [destinations, setDestinations] = useState([]);
   const [loadError, setLoadError] = useState('');
   const [mode, setMode] = useState('explore'); // 'explore' | 'admin'
-  const [activeCategory, setActiveCategory] = useState('all');
   const [selectedSummary, setSelectedSummary] = useState(null);
   const [articleDetail, setArticleDetail] = useState(null);
   const [articleLoading, setArticleLoading] = useState(false);
@@ -88,10 +86,9 @@ export default function MapApp() {
   const filteredDestinations = useMemo(
     () =>
       filterDestinations(destinations, {
-        category: activeCategory,
         query: searchQuery,
       }),
-    [destinations, activeCategory, searchQuery]
+    [destinations, searchQuery]
   );
 
   const checkedInIds = useMemo(
@@ -295,33 +292,6 @@ export default function MapApp() {
                   )}
                 </div>
 
-                <div className="filter-strip" role="group" aria-label={tr("Lọc theo chủ đề")}>
-                  <button
-                    type="button"
-                    className={`filter-pill ${activeCategory === 'all' ? 'is-active' : ''}`}
-                    onClick={() => setActiveCategory('all')}
-                  >
-                    <Compass size={12} strokeWidth={2} />
-                    <span>{tr("Tất cả (")}{destinations.length})</span>
-                  </button>
-                  {Object.entries(CATEGORY_CONFIG).map(([key, cfg]) => {
-                    const count = destinations.filter((d) => d.category === key).length;
-                    if (count === 0) return null;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        className={`filter-pill ${activeCategory === key ? 'is-active' : ''}`}
-                        onClick={() => setActiveCategory(key)}
-                      >
-                        <CategoryIcon category={key} size={12} />
-                        <span>
-                          {cfg.label} ({count})
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
 
               <div className="map-utility-btns">

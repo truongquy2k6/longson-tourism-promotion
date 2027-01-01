@@ -16,8 +16,6 @@ const LIGHTING_PRESETS = {
     sunIntensity: 1.55,
     fillColor: new THREE.Color('#A9C6DC'),
     fillIntensity: 0.42,
-    treeTint: new THREE.Color('#FCECE6'),
-    cloudTint: new THREE.Color('#FFE8DF'),
     nightGlow: 0.28,
     ocEoGlow: 0.65,
   },
@@ -30,8 +28,6 @@ const LIGHTING_PRESETS = {
     sunIntensity: 1.36,
     fillColor: new THREE.Color('#B7CFCD'),
     fillIntensity: 0.42,
-    treeTint: new THREE.Color('#FFFFFF'),
-    cloudTint: new THREE.Color('#FFFFFF'),
     nightGlow: 0.0,
     ocEoGlow: 0.42,
   },
@@ -44,8 +40,6 @@ const LIGHTING_PRESETS = {
     sunIntensity: 1.88,
     fillColor: new THREE.Color('#7C6B94'),
     fillIntensity: 0.3,
-    treeTint: new THREE.Color('#FFD2AE'),
-    cloudTint: new THREE.Color('#FFC69E'),
     nightGlow: 1.0,
     ocEoGlow: 0.98,
   },
@@ -69,502 +63,6 @@ function createSeededRng(seed = 1910) {
 }
 
 // Wrap any painted botanical canvas with a crisp gouache cream sticker rim
-function addStickerRim(artCanvas, rimColor = '#F7F2E4', rimRadius = 3.6) {
-  const w = artCanvas.width;
-  const h = artCanvas.height;
-
-  const maskCanvas = document.createElement('canvas');
-  maskCanvas.width = w;
-  maskCanvas.height = h;
-  const mctx = maskCanvas.getContext('2d');
-  mctx.drawImage(artCanvas, 0, 0);
-  mctx.globalCompositeOperation = 'source-in';
-  mctx.fillStyle = rimColor;
-  mctx.fillRect(0, 0, w, h);
-
-  const out = document.createElement('canvas');
-  out.width = w;
-  out.height = h;
-  const octx = out.getContext('2d');
-
-  const steps = 14;
-  octx.globalAlpha = 0.94;
-  for (let i = 0; i < steps; i += 1) {
-    const a = (i / steps) * Math.PI * 2;
-    const r = i % 2 === 0 ? rimRadius : rimRadius * 0.78;
-    const sunBiasX = -0.7;
-    const sunBiasY = -0.8;
-    octx.drawImage(
-      maskCanvas,
-      Math.cos(a) * r + sunBiasX,
-      Math.sin(a) * r + sunBiasY
-    );
-  }
-  octx.globalAlpha = 1;
-  octx.drawImage(artCanvas, 0, 0);
-  return out;
-}
-
-function drawPuffCluster(ctx, puffs, color) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  puffs.forEach(([x, y, rx, ry = rx]) => {
-    ctx.moveTo(x + rx, y);
-    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  });
-  ctx.fill();
-}
-
-function drawSlenderTrunk(ctx, baseX, baseY, topY, branches = []) {
-  ctx.strokeStyle = '#483728';
-  ctx.fillStyle = '#483728';
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  ctx.beginPath();
-  ctx.moveTo(baseX - 5.5, baseY);
-  ctx.quadraticCurveTo(baseX - 2.2, (baseY + topY) * 0.52, baseX - 1.8, topY);
-  ctx.lineTo(baseX + 1.8, topY);
-  ctx.quadraticCurveTo(baseX + 2.4, (baseY + topY) * 0.52, baseX + 5.5, baseY);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.strokeStyle = '#6E553F';
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(baseX - 2, baseY - 4);
-  ctx.quadraticCurveTo(baseX - 1, (baseY + topY) * 0.55, baseX - 0.8, topY + 12);
-  ctx.stroke();
-
-  ctx.strokeStyle = '#483728';
-  branches.forEach(([sx, sy, cx, cy, ex, ey, w]) => {
-    ctx.lineWidth = w;
-    ctx.beginPath();
-    ctx.moveTo(sx, sy);
-    ctx.quadraticCurveTo(cx, cy, ex, ey);
-    ctx.stroke();
-  });
-}
-
-// 5 Hand-Painted Gouache Botanical Tree Varieties
-function createStorybookTreeTextures() {
-  const W = 256;
-  const H = 320;
-
-  // Variety 0: Lush Olive & Chartreuse Cloud Tree
-  const makeOliveCloud = () => {
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    const ctx = c.getContext('2d');
-
-    drawSlenderTrunk(ctx, 128, 308, 170, [
-      [128, 224, 108, 200, 92, 180, 3.6],
-      [128, 214, 148, 194, 166, 174, 3.4],
-      [128, 195, 118, 172, 112, 152, 2.6],
-    ]);
-
-    drawPuffCluster(
-      ctx,
-      [
-        [82, 174, 42, 36],
-        [174, 176, 42, 36],
-        [128, 184, 54, 40],
-        [104, 134, 44, 38],
-        [154, 136, 44, 38],
-      ],
-      '#557E3B'
-    );
-
-    drawPuffCluster(
-      ctx,
-      [
-        [74, 156, 38, 34],
-        [180, 158, 36, 33],
-        [128, 162, 50, 38],
-        [96, 116, 40, 35],
-        [160, 120, 38, 34],
-        [128, 104, 42, 36],
-      ],
-      '#7EA846'
-    );
-
-    drawPuffCluster(
-      ctx,
-      [
-        [68, 146, 26, 24],
-        [94, 106, 30, 26],
-        [130, 96, 31, 25],
-        [166, 112, 26, 23],
-        [110, 144, 30, 24],
-        [152, 148, 27, 22],
-      ],
-      '#C8D85B'
-    );
-
-    drawPuffCluster(
-      ctx,
-      [
-        [88, 98, 18, 15],
-        [124, 88, 20, 15],
-        [64, 138, 16, 14],
-      ],
-      '#DEE778'
-    );
-
-    ctx.fillStyle = '#1E4A38';
-    [
-      [122, 82, -0.35],
-      [135, 82, 0.35],
-      [128, 76, 0],
-    ].forEach(([lx, ly, rot]) => {
-      ctx.save();
-      ctx.translate(lx, ly);
-      ctx.rotate(rot);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 7.5, 13, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
-
-    ctx.strokeStyle = '#436930';
-    ctx.lineWidth = 2.2;
-    ctx.lineCap = 'round';
-    [
-      [104, 146, 14],
-      [142, 138, 15],
-      [122, 164, 16],
-    ].forEach(([ax, ay, ar]) => {
-      ctx.beginPath();
-      ctx.arc(ax, ay, ar, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-    });
-
-    ctx.fillStyle = '#F6F2E2';
-    [
-      [82, 124, 2.4],
-      [90, 118, 1.8],
-      [148, 108, 2.3],
-      [166, 142, 2.1],
-      [114, 126, 2.0],
-    ].forEach(([dx, dy, dr]) => {
-      ctx.beginPath();
-      ctx.arc(dx, dy, dr, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    return applySRGB(new THREE.CanvasTexture(addStickerRim(c)));
-  };
-
-  // Variety 1: Tall Golden-Chartreuse Botanical Feather Tree
-  const makeGoldenOval = () => {
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    const ctx = c.getContext('2d');
-
-    drawSlenderTrunk(ctx, 128, 308, 195, [
-      [128, 245, 112, 228, 102, 212, 3.0],
-      [128, 234, 144, 218, 154, 204, 2.8],
-    ]);
-
-    drawPuffCluster(
-      ctx,
-      [
-        [128, 192, 54, 42],
-        [128, 148, 60, 48],
-        [128, 104, 50, 44],
-        [128, 70, 34, 30],
-        [86, 154, 28, 36],
-        [170, 154, 28, 36],
-        [94, 110, 26, 32],
-        [162, 110, 26, 32],
-      ],
-      '#9AB544'
-    );
-
-    drawPuffCluster(
-      ctx,
-      [
-        [114, 182, 42, 34],
-        [112, 140, 46, 40],
-        [116, 98, 40, 36],
-        [122, 66, 28, 24],
-        [82, 148, 22, 28],
-        [90, 106, 22, 26],
-      ],
-      '#D4DF65'
-    );
-
-    drawPuffCluster(
-      ctx,
-      [
-        [104, 88, 22, 20],
-        [96, 130, 24, 22],
-        [120, 58, 17, 15],
-      ],
-      '#E5EC82'
-    );
-
-    ctx.strokeStyle = '#627A2E';
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(128, 214);
-    ctx.quadraticCurveTo(126, 140, 128, 68);
-    ctx.stroke();
-
-    ctx.lineWidth = 1.9;
-    [
-      [128, 186, 96, 164],
-      [128, 178, 160, 156],
-      [128, 150, 92, 126],
-      [128, 144, 164, 120],
-      [128, 116, 98, 92],
-      [128, 110, 156, 88],
-      [128, 86, 108, 68],
-    ].forEach(([x1, y1, x2, y2]) => {
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.quadraticCurveTo((x1 + x2) * 0.5, y1 - 4, x2, y2);
-      ctx.stroke();
-    });
-
-    return applySRGB(new THREE.CanvasTexture(addStickerRim(c)));
-  };
-
-  // Variety 2: Deep Coastal Pine / Cypress Tree
-  const makeDeepPine = () => {
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    const ctx = c.getContext('2d');
-
-    drawSlenderTrunk(ctx, 128, 308, 248, []);
-
-    ctx.beginPath();
-    ctx.moveTo(126, 40);
-    ctx.quadraticCurveTo(154, 106, 186, 238);
-    ctx.quadraticCurveTo(188, 258, 166, 260);
-    ctx.lineTo(90, 260);
-    ctx.quadraticCurveTo(68, 258, 72, 238);
-    ctx.quadraticCurveTo(98, 112, 126, 40);
-    ctx.closePath();
-    ctx.fillStyle = '#204C39';
-    ctx.fill();
-
-    ctx.save();
-    ctx.clip();
-    ctx.fillStyle = '#366B4B';
-    ctx.beginPath();
-    ctx.moveTo(126, 36);
-    ctx.quadraticCurveTo(123, 150, 127, 265);
-    ctx.lineTo(50, 265);
-    ctx.lineTo(50, 36);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = '#D5E27C';
-    ctx.lineWidth = 2.4;
-    ctx.lineCap = 'round';
-    for (let i = 0; i < 6; i += 1) {
-      const y = 78 + i * 29;
-      const span = 12 + i * 7.2;
-      ctx.beginPath();
-      ctx.moveTo(125, y);
-      ctx.lineTo(125 - span, y + 13);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#8AB976';
-      ctx.beginPath();
-      ctx.moveTo(127, y + 5);
-      ctx.lineTo(127 + span * 0.92, y + 18);
-      ctx.stroke();
-      ctx.strokeStyle = '#D5E27C';
-    }
-
-    ctx.strokeStyle = 'rgba(247, 242, 228, 0.72)';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(126, 54);
-    ctx.quadraticCurveTo(124, 155, 127, 254);
-    ctx.stroke();
-
-    ctx.fillStyle = '#F7F2E4';
-    [
-      [108, 122, 2.2],
-      [96, 178, 2.4],
-      [146, 150, 2.2],
-      [156, 212, 2.4],
-      [88, 226, 2.1],
-    ].forEach(([dx, dy, dr]) => {
-      ctx.beginPath();
-      ctx.arc(dx, dy, dr, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.restore();
-
-    return applySRGB(new THREE.CanvasTexture(addStickerRim(c)));
-  };
-
-  // Variety 3: Wide Layered Emerald Heritage Banyan Canopy
-  const makeEmeraldBanyan = () => {
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    const ctx = c.getContext('2d');
-
-    drawSlenderTrunk(ctx, 128, 308, 184, [
-      [126, 236, 98, 206, 74, 182, 4.2],
-      [130, 232, 160, 204, 184, 180, 4.0],
-      [128, 210, 114, 184, 106, 164, 3.0],
-      [128, 208, 142, 184, 150, 164, 2.8],
-    ]);
-
-    drawPuffCluster(
-      ctx,
-      [
-        [66, 178, 36, 26],
-        [190, 178, 36, 26],
-        [128, 184, 58, 28],
-      ],
-      '#7FA649'
-    );
-
-    drawPuffCluster(
-      ctx,
-      [
-        [56, 156, 38, 30],
-        [200, 156, 38, 30],
-        [94, 154, 46, 34],
-        [162, 154, 46, 34],
-        [128, 142, 56, 38],
-        [88, 120, 40, 32],
-        [168, 122, 40, 32],
-        [128, 108, 48, 34],
-      ],
-      '#24543F'
-    );
-
-    drawPuffCluster(
-      ctx,
-      [
-        [58, 146, 28, 22],
-        [92, 114, 34, 26],
-        [130, 102, 38, 26],
-        [168, 116, 30, 23],
-        [114, 134, 36, 24],
-      ],
-      '#3B7452'
-    );
-
-    drawPuffCluster(
-      ctx,
-      [
-        [84, 106, 20, 15],
-        [122, 94, 24, 16],
-        [56, 140, 16, 12],
-      ],
-      '#9EC054'
-    );
-
-    ctx.fillStyle = '#F6F1DF';
-    [
-      [74, 146, 2.8],
-      [82, 152, 2.0],
-      [106, 118, 2.6],
-      [114, 112, 2.0],
-      [148, 126, 2.8],
-      [156, 132, 2.1],
-      [182, 148, 2.6],
-      [132, 148, 2.3],
-    ].forEach(([dx, dy, dr]) => {
-      ctx.beginPath();
-      ctx.arc(dx, dy, dr, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    return applySRGB(new THREE.CanvasTexture(addStickerRim(c)));
-  };
-
-  // Variety 4: Lush Mangrove Tree (Rừng Đước) with arched stilt prop-roots
-  const makeMangrove = () => {
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    const ctx = c.getContext('2d');
-
-    ctx.strokeStyle = '#523D2D';
-    ctx.lineCap = 'round';
-    [
-      [126, 246, 94, 266, 82, 306, 3.4],
-      [127, 254, 106, 276, 98, 308, 3.0],
-      [128, 260, 118, 282, 114, 308, 2.8],
-      [129, 260, 138, 282, 142, 308, 2.8],
-      [130, 254, 150, 276, 158, 308, 3.0],
-      [131, 246, 162, 266, 174, 306, 3.4],
-    ].forEach(([sx, sy, cx, cy, ex, ey, w]) => {
-      ctx.lineWidth = w;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.quadraticCurveTo(cx, cy, ex, ey);
-      ctx.stroke();
-    });
-
-    drawSlenderTrunk(ctx, 128, 274, 178, [
-      [128, 224, 102, 200, 84, 182, 3.4],
-      [128, 220, 154, 198, 172, 180, 3.4],
-    ]);
-
-    drawPuffCluster(
-      ctx,
-      [
-        [74, 174, 40, 32],
-        [182, 174, 40, 32],
-        [128, 176, 52, 36],
-        [98, 138, 42, 34],
-        [158, 140, 42, 34],
-      ],
-      '#2F674A'
-    );
-
-    drawPuffCluster(
-      ctx,
-      [
-        [70, 162, 32, 26],
-        [128, 154, 46, 32],
-        [180, 162, 30, 24],
-        [98, 126, 36, 28],
-        [154, 128, 34, 27],
-        [128, 114, 38, 28],
-      ],
-      '#589158'
-    );
-
-    drawPuffCluster(
-      ctx,
-      [
-        [92, 116, 24, 19],
-        [126, 104, 27, 20],
-        [68, 152, 20, 16],
-        [154, 120, 20, 16],
-      ],
-      '#B8CF5E'
-    );
-
-    return applySRGB(new THREE.CanvasTexture(addStickerRim(c)));
-  };
-
-  return [
-    makeOliveCloud(),
-    makeGoldenOval(),
-    makeDeepPine(),
-    makeEmeraldBanyan(),
-    makeMangrove(),
-  ];
-}
-
-// Soft radial shadow disc texture for grounding trees and heritage buildings
 function createShadowDiscTexture() {
   const size = 128;
   const c = document.createElement('canvas');
@@ -692,140 +190,6 @@ function createDioramaEffectTextures() {
   return { haloTex, waterReflectTex, boatWakeTex, summitBadgeTex };
 }
 
-// Hand-drawn Ink-Outlined Nautical Clouds
-function createNauticalCloudTextures() {
-  const variants = [
-    {
-      puffs: [
-        [125, 156, 56, 40],
-        [186, 132, 64, 54],
-        [262, 116, 74, 66],
-        [338, 138, 58, 48],
-        [390, 160, 44, 32],
-      ],
-      baseLeft: 74,
-      baseRight: 432,
-      baseY: 184,
-    },
-    {
-      puffs: [
-        [118, 158, 48, 34],
-        [176, 126, 68, 58],
-        [254, 134, 62, 50],
-        [324, 122, 64, 56],
-        [388, 156, 50, 36],
-      ],
-      baseLeft: 72,
-      baseRight: 436,
-      baseY: 184,
-    },
-    {
-      puffs: [
-        [140, 156, 52, 36],
-        [214, 122, 76, 64],
-        [298, 132, 66, 52],
-        [366, 158, 48, 34],
-      ],
-      baseLeft: 90,
-      baseRight: 412,
-      baseY: 184,
-    },
-  ];
-
-  return variants.map((v) => {
-    const W = 512;
-    const H = 240;
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    const ctx = c.getContext('2d');
-
-    ctx.save();
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(v.baseLeft, v.baseY);
-    v.puffs.forEach(([px, py, rx, ry]) => {
-      ctx.ellipse(px, py, rx, ry, 0, Math.PI * 1.05, Math.PI * 1.98);
-    });
-    ctx.lineTo(v.baseRight, v.baseY);
-    ctx.closePath();
-    ctx.fillStyle = '#FAF6EC';
-    ctx.fill();
-
-    ctx.save();
-    ctx.clip();
-    ctx.fillStyle = '#FAF6EC';
-    v.puffs.forEach(([px, py, rx, ry]) => {
-      ctx.beginPath();
-      ctx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.fillRect(v.baseLeft, v.baseY - 36, v.baseRight - v.baseLeft, 40);
-
-    const bellyGrad = ctx.createLinearGradient(0, v.baseY - 46, 0, v.baseY);
-    bellyGrad.addColorStop(0, 'rgba(221, 213, 197, 0)');
-    bellyGrad.addColorStop(0.65, 'rgba(214, 205, 188, 0.52)');
-    bellyGrad.addColorStop(1, 'rgba(198, 188, 170, 0.78)');
-    ctx.fillStyle = bellyGrad;
-    ctx.fillRect(v.baseLeft - 20, v.baseY - 48, v.baseRight - v.baseLeft + 40, 52);
-
-    ctx.strokeStyle = 'rgba(92, 84, 72, 0.32)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(v.baseLeft + 24, v.baseY - 9);
-    ctx.lineTo(v.baseRight - 32, v.baseY - 9);
-    ctx.moveTo(v.baseLeft + 54, v.baseY - 16);
-    ctx.lineTo(v.baseRight - 78, v.baseY - 16);
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.strokeStyle = '#4B453C';
-    ctx.lineWidth = 3.2;
-    ctx.beginPath();
-    ctx.moveTo(v.baseLeft - 18, v.baseY);
-    ctx.lineTo(v.baseRight + 18, v.baseY);
-    ctx.stroke();
-
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(v.baseLeft - 32, v.baseY + 7);
-    ctx.lineTo(v.baseLeft + 36, v.baseY + 7);
-    ctx.moveTo(v.baseRight - 42, v.baseY + 7);
-    ctx.lineTo(v.baseRight + 26, v.baseY + 7);
-    ctx.stroke();
-
-    ctx.lineWidth = 3.0;
-    v.puffs.forEach(([px, py, rx, ry], idx) => {
-      const startA = idx === 0 ? Math.PI * 0.88 : Math.PI * 1.08;
-      const endA = idx === v.puffs.length - 1 ? Math.PI * 0.12 : Math.PI * 1.94;
-      ctx.beginPath();
-      ctx.ellipse(px, py, rx, ry, 0, startA, endA, false);
-      ctx.stroke();
-    });
-
-    ctx.strokeStyle = 'rgba(75, 69, 60, 0.58)';
-    ctx.lineWidth = 2.0;
-    v.puffs.slice(1, -1).forEach(([px, py, rx, ry]) => {
-      ctx.beginPath();
-      ctx.ellipse(
-        px - rx * 0.22,
-        py + ry * 0.28,
-        rx * 0.42,
-        ry * 0.34,
-        0,
-        Math.PI * 1.15,
-        Math.PI * 1.78
-      );
-      ctx.stroke();
-    });
-
-    ctx.restore();
-    return applySRGB(new THREE.CanvasTexture(c));
-  });
-}
-
-// Architectural textures: terracotta yin-yang roof tiles, heritage colonnade walls, courtyard stone
 function createArchitecturalTextures() {
   // 1. Terracotta Yin-Yang Roof Tiles (ngói âm dương)
   const roofCanvas = document.createElement('canvas');
@@ -1069,34 +433,78 @@ function createHippedRoofGroup(width, depth, height, roofTexture, ridgeColor = 0
   return group;
 }
 
-// Create a single gouache tree instance (camera-facing plane + soft ground shadow)
-function createTreeBillboard(
-  treeMaterials,
-  shadowMat,
-  sharedTreeGeo,
-  varietyIdx,
-  scale,
-  flipX = false
-) {
+// Create a compact volumetric tree with a trunk, layered canopy, and soft ground shadow
+function createLandmarkTree(scale = 1, varietyIdx = 0) {
   const group = new THREE.Group();
+  group.scale.setScalar(scale);
 
-  const baseW = 46 * scale;
-  const baseH = 58 * scale;
+  const trunkMat = new THREE.MeshLambertMaterial({ color: '#76553A' });
+  const leafSets = [
+    ['#718A5F', '#91A873'],
+    ['#879D64', '#A5B878'],
+    ['#536F53', '#6B8864'],
+    ['#456A4D', '#69885F'],
+    ['#55785B', '#7D9A69'],
+  ];
+  const [leafColor, leafHighlight] = leafSets[varietyIdx % leafSets.length];
+  const leafMat = new THREE.MeshLambertMaterial({ color: leafColor, flatShading: true });
+  const highlightMat = new THREE.MeshLambertMaterial({ color: leafHighlight, flatShading: true });
 
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(baseW * 0.36, 14), shadowMat);
+  const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(varietyIdx === 3 ? 17 : 13, 12),
+    new THREE.MeshBasicMaterial({ color: '#41513E', transparent: true, opacity: 0.15, depthWrite: false })
+  );
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.45;
-  shadow.renderOrder = 2;
+  shadow.position.y = 0.4;
   group.add(shadow);
 
-  const mat = treeMaterials[varietyIdx % treeMaterials.length];
-  const plane = new THREE.Mesh(sharedTreeGeo, mat);
-  plane.scale.set(flipX ? -baseW : baseW, baseH, 1);
-  plane.rotation.order = 'YXZ';
-  plane.renderOrder = 5;
-  group.add(plane);
+  const trunkHeight = varietyIdx === 1 ? 27 : varietyIdx === 4 ? 22 : 18;
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 2.5, trunkHeight, 7), trunkMat);
+  trunk.position.y = trunkHeight / 2;
+  group.add(trunk);
 
-  return { group, billboard: plane, baseScaleX: flipX ? -baseW : baseW, baseScaleY: baseH };
+  if (varietyIdx === 4) {
+    for (let i = 0; i < 5; i += 1) {
+      const angle = (i / 5) * Math.PI * 2;
+      const root = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.2, 12, 5), trunkMat);
+      root.position.set(Math.cos(angle) * 4.4, 5.2, Math.sin(angle) * 4.4);
+      root.rotation.z = Math.cos(angle) * 0.48;
+      root.rotation.x = -Math.sin(angle) * 0.48;
+      group.add(root);
+    }
+  }
+
+  if (varietyIdx === 2) {
+    [
+      [8.5, 17, 10],
+      [6.8, 27, 11],
+      [4.6, 36, 9],
+    ].forEach(([radius, y, height], idx) => {
+      const crown = new THREE.Mesh(
+        new THREE.ConeGeometry(radius, height, 7),
+        idx === 1 ? highlightMat : leafMat
+      );
+      crown.position.y = y;
+      group.add(crown);
+    });
+  } else {
+    const canopyParts = varietyIdx === 3
+      ? [[-7, 24, 1.05, 0.76, 0.88], [7, 26, 1.12, 0.82, 0.9], [0, 32, 1.0, 0.8, 0.92], [0, 21, 0.92, 0.7, 0.84]]
+      : varietyIdx === 1
+        ? [[0, 28, 0.72, 1.25, 0.74], [-5, 23, 0.7, 0.8, 0.7], [5, 23, 0.7, 0.8, 0.7]]
+        : [[-6, 23, 0.88, 0.78, 0.82], [6, 24, 0.92, 0.82, 0.86], [0, 31, 0.92, 0.82, 0.88]];
+    canopyParts.forEach(([x, y, sx, sy, sz], idx) => {
+      const crown = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(10, 1),
+        idx === 1 ? highlightMat : leafMat
+      );
+      crown.position.set(x, y, idx % 2 ? 4 : -2);
+      crown.scale.set(sx, sy, sz);
+      group.add(crown);
+    });
+  }
+
+  return group;
 }
 
 // Helper to add a warm glowing lantern / bulb + soft camera-facing halo sprite
@@ -1149,10 +557,6 @@ function createLanternLightNode(
 function buildNuiNuaMassifAndSummit(
   parent,
   toLocal,
-  treeMaterials,
-  shadowMat,
-  sharedTreeGeo,
-  treeBillboards,
   uprightBadges,
   fxTex
 ) {
@@ -1383,19 +787,9 @@ function buildNuiNuaMassifAndSummit(
     const varietyPool = normR < 0.46 ? [0, 1, 2, 2, 1] : [0, 0, 1, 2, 3];
     const variety = varietyPool[Math.floor(rng() * varietyPool.length)];
     const scale = 1.15 + rng() * 0.62;
-    const flipX = rng() > 0.5;
-
-    const tree = createTreeBillboard(
-      treeMaterials,
-      shadowMat,
-      sharedTreeGeo,
-      variety,
-      scale,
-      flipX
-    );
-    tree.group.position.set(lx, ly, lz);
-    hillGroup.add(tree.group);
-    treeBillboards.push(tree);
+    const tree = createLandmarkTree(scale, variety);
+    tree.position.set(lx, ly, lz);
+    hillGroup.add(tree);
   }
 
   parent.add(hillGroup);
@@ -1407,10 +801,7 @@ function buildNhaLonLandmark(
   toLocal,
   archTex,
   fxTex,
-  treeMaterials,
   shadowMat,
-  sharedTreeGeo,
-  treeBillboards,
   nightGlowEntries
 ) {
   const pos = toLocal(107.096236, 10.454398);
@@ -1611,10 +1002,9 @@ function buildNhaLonLandmark(
   gardenSpots.forEach(([lx, lz, variety, sc, flip]) => {
     const wx = pos.x + lx * cosR + lz * sinR;
     const wz = pos.z - lx * sinR + lz * cosR;
-    const tree = createTreeBillboard(treeMaterials, shadowMat, sharedTreeGeo, variety, sc, flip);
-    tree.group.position.set(wx, 0, wz);
-    parent.add(tree.group);
-    treeBillboards.push(tree);
+    const tree = createLandmarkTree(sc, variety);
+    tree.position.set(wx, 0, wz);
+    parent.add(tree);
   });
 
   parent.add(group);
@@ -1626,10 +1016,6 @@ function buildDiChiGiongLon(
   toLocal,
   archTex,
   fxTex,
-  treeMaterials,
-  shadowMat,
-  sharedTreeGeo,
-  treeBillboards,
   ocEoGlowEntries
 ) {
   const pos = toLocal(107.070176, 10.449422);
@@ -1844,17 +1230,9 @@ function buildDiChiGiongLon(
     const lz = Math.sin(a) * RZ * dist;
     const variety = i % 3 === 0 ? 3 : 4;
     const sc = 0.94 + rng() * 0.36;
-    const tree = createTreeBillboard(
-      treeMaterials,
-      shadowMat,
-      sharedTreeGeo,
-      variety,
-      sc,
-      rng() > 0.5
-    );
-    tree.group.position.set(pos.x + lx, duneElev(lx, lz), pos.z + lz);
-    parent.add(tree.group);
-    treeBillboards.push(tree);
+    const tree = createLandmarkTree(sc, variety);
+    tree.position.set(pos.x + lx, duneElev(lx, lz), pos.z + lz);
+    parent.add(tree);
   }
 
   parent.add(siteGroup);
@@ -1864,11 +1242,7 @@ function buildDiChiGiongLon(
 function buildRungDuocAndEgrets(
   parent,
   toLocal,
-  archTex,
-  treeMaterials,
-  shadowMat,
-  sharedTreeGeo,
-  treeBillboards
+  archTex
 ) {
   const center = toLocal(107.09095, 10.47438);
   const ecoGroup = new THREE.Group();
@@ -1972,15 +1346,13 @@ function buildRungDuocAndEgrets(
   pavRoof.position.set(pavPos.x, 23.5, pavPos.z);
   ecoGroup.add(pavRoof);
 
-  // Dense Mangrove Prop-Root Trees around Rừng Đước + auxiliary coastal groves
+  // Dense volumetric mangrove trees around the Rừng Đước landmark
   const rng = createSeededRng(2026);
   const zones = [
     { lng: 107.09095, lat: 10.47438, rx: 270, rz: 185, count: 34, varieties: [4, 4, 4, 3, 0] },
-    { lng: 107.1035, lat: 10.4615, rx: 170, rz: 130, count: 11, varieties: [4, 0, 1] },
-    { lng: 107.1285, lat: 10.4415, rx: 190, rz: 145, count: 12, varieties: [0, 1, 3, 4] },
   ];
 
-  zones.forEach((zone, zIdx) => {
+  zones.forEach((zone) => {
     const zCenter = toLocal(zone.lng, zone.lat);
     for (let i = 0; i < zone.count; i += 1) {
       const angle = i * 2.39996 + (rng() - 0.5) * 0.3;
@@ -1988,20 +1360,12 @@ function buildRungDuocAndEgrets(
       const lx = Math.cos(angle) * zone.rx * r;
       const lz = Math.sin(angle) * zone.rz * r;
       // Leave breathing room around the central observation pavilion
-      if (zIdx === 0 && Math.hypot(lx - pavPos.x, lz - pavPos.z) < 26) continue;
+      if (Math.hypot(lx - pavPos.x, lz - pavPos.z) < 26) continue;
       const variety = zone.varieties[Math.floor(rng() * zone.varieties.length)];
       const scale = 0.98 + rng() * 0.44;
-      const tree = createTreeBillboard(
-        treeMaterials,
-        shadowMat,
-        sharedTreeGeo,
-        variety,
-        scale,
-        rng() > 0.5
-      );
-      tree.group.position.set(zCenter.x + lx, zIdx === 0 ? 1.8 : 0, zCenter.z + lz);
-      parent.add(tree.group);
-      treeBillboards.push(tree);
+      const tree = createLandmarkTree(scale, variety);
+      tree.position.set(zCenter.x + lx, 1.8, zCenter.z + lz);
+      parent.add(tree);
     }
   });
 
@@ -2503,113 +1867,19 @@ function buildBridgeRaftsAndFerries(parent, toLocal, archTex, fxTex, nightGlowEn
   return { rafts, ferries, ripples: waterRipples };
 }
 
-// Ambient Island Villages, Lush Groves & 4 Additional Real Landmark Miniatures
-// (fills the interior between Giồng Lớn, Rạch Già, Bến Điệp, Thôn 3, Thôn 1, Cầu Bà Nanh & Cầu Gò Găng)
-function buildIslandAmbientLife(
+// Curated miniatures for places with distinct visitor landmarks.
+function buildIslandLandmarkModels(
   parent,
   toLocal,
   archTex,
   fxTex,
-  treeMaterials,
-  shadowMat,
-  sharedTreeGeo,
-  treeBillboards,
   nightGlowEntries
 ) {
   const wallMat = new THREE.MeshLambertMaterial({ color: 0xe9dec9 });
   const timberMat = new THREE.MeshLambertMaterial({ color: 0x6f4e36 });
   const concreteMat = new THREE.MeshLambertMaterial({ color: 0xdfd4bf });
   const parapetMat = new THREE.MeshLambertMaterial({ color: 0xb65d3f });
-  const roofTextures = [
-    archTex.terracottaRoofTex,
-    archTex.ochreRoofTex,
-    archTex.thatchRoofTex,
-    archTex.seafoamRoofTex,
-  ];
   const rng = createSeededRng(2026);
-
-  const addVillageCluster = (lng, lat, houseCount, treeCount, spread = 240) => {
-    const c = toLocal(lng, lat);
-    const g = new THREE.Group();
-    g.position.set(c.x, 0, c.z);
-
-    for (let i = 0; i < houseCount; i += 1) {
-      const a = (i / Math.max(1, houseCount)) * Math.PI * 2 + rng() * 0.8;
-      const dist = (0.28 + rng() * 0.72) * spread * 0.58;
-      const hx = Math.cos(a) * dist;
-      const hz = Math.sin(a) * dist * 0.82;
-      const w = 22 + rng() * 14;
-      const d = 16 + rng() * 10;
-      const h = 11 + rng() * 5;
-
-      const house = new THREE.Group();
-      house.position.set(hx, 0, hz);
-      house.rotation.y = (rng() - 0.5) * 0.9;
-
-      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
-      body.position.y = h / 2;
-      house.add(body);
-
-      const roof = createHippedRoofGroup(
-        w + 5,
-        d + 5,
-        9 + rng() * 4,
-        roofTextures[Math.floor(rng() * roofTextures.length)]
-      );
-      roof.position.y = h;
-      house.add(roof);
-
-      // Tiny warm sunset window glow
-      if (i % 2 === 0) {
-        const winDayColor = new THREE.Color(0x4f4338);
-        const winLitColor = new THREE.Color(0xffd178);
-        const winMat = new THREE.MeshBasicMaterial({
-          color: winDayColor.clone(),
-        });
-        const win = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 4.2), winMat);
-        win.position.set(0, h * 0.5, d / 2 + 0.35);
-        house.add(win);
-        nightGlowEntries.push({
-          type: 'window',
-          mat: winMat,
-          dayColor: winDayColor,
-          litColor: winLitColor,
-        });
-      }
-
-      g.add(house);
-    }
-
-    for (let i = 0; i < treeCount; i += 1) {
-      const a = rng() * Math.PI * 2;
-      const dist = (0.18 + Math.sqrt(rng()) * 0.92) * spread;
-      const variety = [0, 1, 2, 3, 4][Math.floor(rng() * 5)];
-      const tree = createTreeBillboard(
-        treeMaterials,
-        shadowMat,
-        sharedTreeGeo,
-        variety,
-        0.72 + rng() * 0.52,
-        rng() > 0.5
-      );
-      tree.group.position.set(Math.cos(a) * dist, 0, Math.sin(a) * dist * 0.85);
-      g.add(tree.group);
-      treeBillboards.push(tree);
-    }
-
-    parent.add(g);
-  };
-
-  // Populate formerly blank island interior organically (Thôn 3, Bến Điệp, Rạch Già, Thôn 1, Trường Sa)
-  addVillageCluster(107.0755, 10.4485, 5, 14, 240); // Thôn 3
-  addVillageCluster(107.0815, 10.4448, 4, 12, 210); // Bến Điệp
-  addVillageCluster(107.0785, 10.456, 3, 14, 250);  // Rạch Già approach
-  addVillageCluster(107.072, 10.464, 4, 12, 240);   // West interior / Thôn 1
-  addVillageCluster(107.083, 10.469, 4, 12, 240);   // North road toward Cầu Bà Nanh
-  addVillageCluster(107.1035, 10.4508, 5, 13, 220); // Along Trường Sa east of Nhà Lớn
-  addVillageCluster(107.1095, 10.4522, 4, 11, 190); // Bridge approach west
-  addVillageCluster(107.0875, 10.4455, 3, 12, 200); // South foot of Núi Nứa
-  addVillageCluster(107.129, 10.444, 3, 10, 220);   // Gò Găng island entry
 
   // Mini 3D Landmark: Kênh rạch Rạch Già (wooden pier, lush mangroves, sampan & creek bank)
   const rgPos = toLocal(107.077947, 10.454579);
@@ -2647,10 +1917,9 @@ function buildIslandAmbientLife(
     [62, 14, 0.88, 1],
     [10, -48, 0.95, 2],
   ].forEach(([tx, tz, sc, v]) => {
-    const tree = createTreeBillboard(treeMaterials, shadowMat, sharedTreeGeo, v, sc, tx < 0);
-    tree.group.position.set(tx, 3, tz);
-    rgGroup.add(tree.group);
-    treeBillboards.push(tree);
+    const tree = createLandmarkTree(sc, v);
+    tree.position.set(tx, 3, tz);
+    rgGroup.add(tree);
   });
   parent.add(rgGroup);
 
@@ -2725,10 +1994,42 @@ function buildIslandAmbientLife(
 
     const hall = new THREE.Mesh(
       new THREE.BoxGeometry(62, 22, 42),
-      new THREE.MeshLambertMaterial({ color: isMemorial ? 0xeae1cf : 0x875436 })
+      new THREE.MeshLambertMaterial({
+        map: archTex.heritageWallTex,
+        color: isMemorial ? 0xeae1cf : 0xe7d8bf,
+      })
     );
     hall.position.y = 16;
     tg.add(hall);
+
+    const entryMat = new THREE.MeshLambertMaterial({ color: 0x503725 });
+    const windowMat = new THREE.MeshLambertMaterial({ color: 0x52605a });
+    const door = new THREE.Mesh(new THREE.BoxGeometry(9, 14, 1.2), entryMat);
+    door.position.set(0, 12, 21.7);
+    tg.add(door);
+    [-20, 20].forEach((x) => {
+      const window = new THREE.Mesh(new THREE.BoxGeometry(8, 6, 1.2), windowMat);
+      window.position.set(x, 17, 21.7);
+      tg.add(window);
+      const column = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.6, 2.1, 22, 8),
+        new THREE.MeshLambertMaterial({ color: 0xd8c7a8 })
+      );
+      column.position.set(x < 0 ? -29 : 29, 16, 23.4);
+      tg.add(column);
+    });
+
+    [
+      [26, 4, 42],
+      [20, 3, 48],
+    ].forEach(([width, height, z], idx) => {
+      const step = new THREE.Mesh(
+        new THREE.BoxGeometry(width, height, 7),
+        new THREE.MeshLambertMaterial({ color: idx ? 0xcbb99c : 0xd9ccb7 })
+      );
+      step.position.set(0, 2.5 + idx * 2, z);
+      tg.add(step);
+    });
 
     const roof = createHippedRoofGroup(78, 54, 15, roofTex);
     roof.position.y = 27;
@@ -2769,10 +2070,9 @@ function buildIslandAmbientLife(
       [54, 28, 0.92, 2],
       [0, -48, 1.02, 3],
     ].forEach(([tx, tz, sc, v]) => {
-      const tree = createTreeBillboard(treeMaterials, shadowMat, sharedTreeGeo, v, sc, tx < 0);
-      tree.group.position.set(tx, 0, tz);
-      tg.add(tree.group);
-      treeBillboards.push(tree);
+      const tree = createLandmarkTree(sc, v);
+      tree.position.set(tx, 0, tz);
+      tg.add(tree);
     });
 
     parent.add(tg);
@@ -2800,6 +2100,27 @@ function buildIslandAmbientLife(
     body.position.y = 11;
     eg.add(body);
 
+    const doorMat = new THREE.MeshLambertMaterial({ color: 0x60452f });
+    const windowMat = new THREE.MeshLambertMaterial({ color: 0x52615a });
+    const door = new THREE.Mesh(new THREE.BoxGeometry(7, 11, 1.2), doorMat);
+    door.position.set(0, 9.5, 12.5);
+    eg.add(door);
+    [-13, 13].forEach((x) => {
+      const window = new THREE.Mesh(new THREE.BoxGeometry(8, 6, 1.2), windowMat);
+      window.position.set(x, 12, 12.5);
+      eg.add(window);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.4, 14, 7), doorMat);
+      post.position.set(x < 0 ? -18 : 18, 11, 13.4);
+      eg.add(post);
+    });
+
+    const entryStep = new THREE.Mesh(
+      new THREE.BoxGeometry(16, 2.4, 5),
+      new THREE.MeshLambertMaterial({ color: 0xcdbb9c })
+    );
+    entryStep.position.set(0, 3.2, 15);
+    eg.add(entryStep);
+
     const roof = createHippedRoofGroup(50, 32, 11, roofTex);
     roof.position.y = 18;
     eg.add(roof);
@@ -2817,10 +2138,9 @@ function buildIslandAmbientLife(
         [-36, -12, 0.85, 0],
         [36, 10, 0.82, 1],
       ].forEach(([tx, tz, sc, v]) => {
-        const tree = createTreeBillboard(treeMaterials, shadowMat, sharedTreeGeo, v, sc, tx < 0);
-        tree.group.position.set(tx, 0, tz);
-        eg.add(tree.group);
-        treeBillboards.push(tree);
+        const tree = createLandmarkTree(sc, v);
+        tree.position.set(tx, 0, tz);
+        eg.add(tree);
       });
     }
 
@@ -2904,39 +2224,6 @@ function buildFlowingWaterCurrents(parent, toLocal) {
   return { tex, items };
 }
 
-// Hand-drawn ink-outlined nautical clouds drifting along outer sky horizon
-function buildClouds(parent, toLocal, cloudTextures) {
-  const specs = [
-    { lng: 107.078, lat: 10.471, alt: 215, w: 260, h: 120, speed: 6.0, tex: 0 },
-    { lng: 107.108, lat: 10.474, alt: 228, w: 280, h: 130, speed: 5.2, tex: 1 },
-    { lng: 107.122, lat: 10.461, alt: 205, w: 250, h: 116, speed: 6.8, tex: 2 },
-    { lng: 107.064, lat: 10.458, alt: 218, w: 245, h: 114, speed: 5.8, tex: 1 },
-    { lng: 107.128, lat: 10.445, alt: 202, w: 255, h: 118, speed: 6.2, tex: 0 },
-  ];
-
-  const geo = new THREE.PlaneGeometry(1, 1);
-
-  return specs.map((spec) => {
-    const pos = toLocal(spec.lng, spec.lat);
-    const mat = new THREE.MeshBasicMaterial({
-      map: cloudTextures[spec.tex % cloudTextures.length],
-      transparent: true,
-      opacity: 0.68,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(pos.x, spec.alt, pos.z);
-    mesh.scale.set(spec.w, spec.h, 1);
-    mesh.rotation.order = 'YXZ';
-    mesh.renderOrder = 20;
-
-    parent.add(mesh);
-    return { mesh, mat, baseX: pos.x, speed: spec.speed };
-  });
-}
-
-// Quadratic Bezier point & tangent helper for smooth ferry navigation
 function evalQuadBezier(p0, ctrl, p1, t) {
   const inv = 1 - t;
   const x = inv * inv * p0.x + 2 * inv * t * ctrl.x + t * t * p1.x;
@@ -2995,24 +2282,18 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
   scene.add(fillLight);
   scene.add(fillLight.target);
 
-  const curTreeTint = initPreset.treeTint.clone();
-  const curCloudTint = initPreset.cloudTint.clone();
   let curNightGlow = initPreset.nightGlow;
   let curOcEoGlow = initPreset.ocEoGlow;
 
   const worldGroup = new THREE.Group();
   scene.add(worldGroup);
 
-  const treeTextures = createStorybookTreeTextures();
   const shadowTex = createShadowDiscTexture();
-  const cloudTextures = createNauticalCloudTextures();
   const archTex = createArchitecturalTextures();
   const fxTex = createDioramaEffectTextures();
 
   const allTextures = [
-    ...treeTextures,
     shadowTex,
-    ...cloudTextures,
     archTex.terracottaRoofTex,
     archTex.seafoamRoofTex,
     archTex.ochreRoofTex,
@@ -3028,29 +2309,12 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
     fxTex.summitBadgeTex,
   ];
 
-  // 5 shared tree materials so tinting all 175+ trees per time-of-day is O(5)
-  const treeMaterials = treeTextures.map(
-    (tex) =>
-      new THREE.MeshBasicMaterial({
-        map: tex,
-        color: curTreeTint.clone(),
-        transparent: true,
-        alphaTest: 0.22,
-        depthWrite: true,
-        side: THREE.DoubleSide,
-      })
-  );
-
   const shadowMat = new THREE.MeshBasicMaterial({
     map: shadowTex,
     transparent: true,
     depthWrite: false,
   });
 
-  const sharedTreeGeo = new THREE.PlaneGeometry(1, 1);
-  sharedTreeGeo.translate(0, 0.48, 0);
-
-  const treeBillboards = [];
   const uprightBadges = [];
   const nightGlowEntries = [];
   const ocEoGlowEntries = [];
@@ -3058,10 +2322,6 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
   buildNuiNuaMassifAndSummit(
     worldGroup,
     toLocal,
-    treeMaterials,
-    shadowMat,
-    sharedTreeGeo,
-    treeBillboards,
     uprightBadges,
     fxTex
   );
@@ -3071,10 +2331,7 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
     toLocal,
     archTex,
     fxTex,
-    treeMaterials,
     shadowMat,
-    sharedTreeGeo,
-    treeBillboards,
     nightGlowEntries
   );
 
@@ -3083,22 +2340,10 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
     toLocal,
     archTex,
     fxTex,
-    treeMaterials,
-    shadowMat,
-    sharedTreeGeo,
-    treeBillboards,
     ocEoGlowEntries
   );
 
-  const egrets = buildRungDuocAndEgrets(
-    worldGroup,
-    toLocal,
-    archTex,
-    treeMaterials,
-    shadowMat,
-    sharedTreeGeo,
-    treeBillboards
-  );
+  const egrets = buildRungDuocAndEgrets(worldGroup, toLocal, archTex);
 
   const { rafts, ferries, ripples } = buildBridgeRaftsAndFerries(
     worldGroup,
@@ -3108,22 +2353,17 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
     nightGlowEntries
   );
 
-  buildIslandAmbientLife(
+  buildIslandLandmarkModels(
     worldGroup,
     toLocal,
     archTex,
     fxTex,
-    treeMaterials,
-    shadowMat,
-    sharedTreeGeo,
-    treeBillboards,
     nightGlowEntries
   );
 
   const waterStreams = buildFlowingWaterCurrents(worldGroup, toLocal);
   allTextures.push(waterStreams.tex);
 
-  const clouds = buildClouds(worldGroup, toLocal, cloudTextures);
 
   const rotationX = new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(1, 0, 0), Math.PI / 2);
   const modelMatrix = new THREE.Matrix4()
@@ -3179,31 +2419,17 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
       fillLight.color.lerp(preset.fillColor, alpha);
       fillLight.intensity += (preset.fillIntensity - fillLight.intensity) * alpha;
 
-      curTreeTint.lerp(preset.treeTint, alpha);
-      for (let i = 0; i < treeMaterials.length; i += 1) {
-        treeMaterials[i].color.copy(curTreeTint);
-      }
-
-      curCloudTint.lerp(preset.cloudTint, alpha);
       curNightGlow += (preset.nightGlow - curNightGlow) * alpha;
       curOcEoGlow += (preset.ocEoGlow - curOcEoGlow) * alpha;
 
       applyGlowVisuals(elapsed);
 
-      // 2. Drifting horizon clouds
-      clouds.forEach((cloud, idx) => {
-        const span = 3400;
-        const offset = ((elapsed * cloud.speed + idx * 620) % span) - span / 2;
-        cloud.mesh.position.x = cloud.baseX + offset;
-        cloud.mat.color.copy(curCloudTint);
-      });
-
-      // 3. Gently bobbing floating oyster rafts
+      // 2. Gently bobbing floating oyster rafts
       rafts.forEach((raft, idx) => {
         raft.position.y = Math.sin(elapsed * 1.45 + idx * 0.95) * 1.05;
       });
 
-      // 4. Cruising wooden ferry boats back and forth between Cầu Chà Và dock & Làng bè with V-wakes
+      // 3. Cruising wooden ferry boats back and forth between Cầu Chà Và dock & Làng bè with V-wakes
       ferries.forEach((ferry, idx) => {
         const cycle = elapsed * ferry.speed + ferry.phase;
         // Smooth ping-pong parameter u in [0, 1] with gentle ease at dock turnarounds
@@ -3228,7 +2454,7 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
         ferry.wakeMat.opacity = 0.22 + 0.56 * speedFactor;
       });
 
-      // 5. Animated 3D white egrets circling & flapping above Rừng đước ngập mặn
+      // 4. Animated 3D white egrets circling & flapping above Rừng đước ngập mặn
       egrets.forEach((bird) => {
         const a = elapsed * bird.speed + bird.phase;
         const x = Math.cos(a) * bird.rx;
@@ -3249,7 +2475,7 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
         bird.wingR.rotation.z = -flap;
       });
 
-      // 6. Water ripple rings & flowing river currents across Sông Chà Và / Vịnh Gành Rái / Sông Rạng
+      // 5. Water ripple rings & flowing river currents across Sông Chà Và / Vịnh Gành Rái / Sông Rạng
       waterStreams.items.forEach((st) => {
         const travel = ((elapsed * st.speed + st.phase * 140) % st.span) - st.span / 2;
         const progress = (travel + st.span / 2) / st.span;
@@ -3303,8 +2529,8 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
         rafId = null;
       }
       mapInstance = null;
-      const geometries = new Set([sharedTreeGeo]);
-      const materials = new Set([shadowMat, ...treeMaterials]);
+      const geometries = new Set();
+      const materials = new Set([shadowMat]);
       worldGroup.traverse((obj) => {
         if (obj.geometry) geometries.add(obj.geometry);
         if (obj.material) {
@@ -3323,28 +2549,14 @@ export function createLongSon3DLayer(initialTimeOfDay = 'day') {
     render(_gl, matrix) {
       if (!renderer || !visible) return;
 
-      // Orient upright botanical billboards, summit badge, lantern halos & sky clouds toward camera
+      // Keep the summit badge and lantern halos facing the camera
       if (mapInstance) {
         const bearingRad = (mapInstance.getBearing() * Math.PI) / 180;
         const pitchDeg = mapInstance.getPitch();
         const pitchRad = (pitchDeg * Math.PI) / 180;
 
         const treeTiltX = -Math.min(0.95, Math.max(0, (Math.PI / 2 - pitchRad) * 0.62));
-        const lowPitchScale = pitchDeg < 18 ? 0.68 + (pitchDeg / 18) * 0.32 : 1;
-
-        for (let i = 0; i < treeBillboards.length; i += 1) {
-          const tb = treeBillboards[i];
-          tb.billboard.rotation.y = -bearingRad;
-          tb.billboard.rotation.x = treeTiltX;
-          tb.billboard.scale.y = tb.baseScaleY * lowPitchScale;
-        }
-
         const fullFaceTiltX = -(Math.PI / 2 - pitchRad);
-        for (let i = 0; i < clouds.length; i += 1) {
-          clouds[i].mesh.rotation.y = -bearingRad;
-          clouds[i].mesh.rotation.x = fullFaceTiltX;
-        }
-
         for (let i = 0; i < uprightBadges.length; i += 1) {
           uprightBadges[i].rotation.y = -bearingRad;
           uprightBadges[i].rotation.x = treeTiltX * 0.85;
