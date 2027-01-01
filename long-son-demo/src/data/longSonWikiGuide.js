@@ -1,8 +1,9 @@
+import { localize } from '../i18n';
 // Du lieu muc "An uong & Check-in" tren trang chu Long Son.
 // Noi dung ngan gon, than thien cho khach tham quan — tap trung vao mon an,
 // khong gian, khung gio dep va goc chup hinh goi y. Khong gan link Wikipedia.
 
-export const DINING_SPOTS = [
+const RAW_DINING_SPOTS = [
   {
     id: 'lang-be-song-cha-va',
     featured: true,
@@ -76,7 +77,7 @@ export const DINING_SPOTS = [
   },
 ];
 
-export const CHECKIN_SPOTS = [
+const RAW_CHECKIN_SPOTS = [
   {
     id: 'nha-lon-long-son',
     featured: true,
@@ -95,16 +96,28 @@ export const CHECKIN_SPOTS = [
   {
     id: 'cau-cha-va',
     category: 'Toàn cảnh & Hoàng hôn',
-    name: 'Cầu Chà Và & Gò Găng',
-    subtitle: 'Góc nhìn biểu tượng ôm trọn làng bè trên sông',
+    name: 'Cầu Chà Và',
+    subtitle: 'Nhịp cầu nối đảo với làng bè',
     timing: '16:30 – 18:00 chiều',
-    location: 'Đường Trường Sa · Dài 1.152 m',
-    summary:
-      'Từ thành cầu nhìn xuống là hàng chục cụm bè nổi bập bềnh giữa dòng nước xanh ngọc, phía xa là bóng núi Nứa trầm mặc dưới ánh nắng hoàng hôn.',
-    highlights: ['Chụp rộng từ lề an toàn', 'Hoàng hôn vàng đồng'],
-    image: '/images/places/cau-go-gang.jpg',
-    caption: 'Toàn cảnh làng bè và núi Nứa nhìn từ cầu Gò Găng',
+    location: 'Đường Trường Sa · Long Sơn',
+    summary: 'Cầu Chà Và bắc qua dòng sông cùng tên. Từ khu vực chân cầu, bạn có thể quan sát làng bè và tìm bến đò ra các lồng nuôi hàu.',
+    highlights: ['Ngắm cảnh từ vị trí được phép', 'Làng bè sông Chà Và'],
+    image: '/images/places/cau-cha-va-long-son.jpg',
+    caption: 'Cầu Chà Và trên đường Trường Sa · trungydang / CC BY 3.0',
     mapSlug: 'cau-cha-va',
+  },
+  {
+    id: 'cau-go-gang',
+    category: 'Toàn cảnh & Hoàng hôn',
+    name: 'Cầu Gò Găng',
+    subtitle: 'Góc nhìn về làng bè và núi Nứa',
+    timing: '16:30 – 18:00 chiều',
+    location: 'Đường Trường Sa · Gò Găng',
+    summary: 'Từ khu vực cầu Gò Găng, có thể nhìn về những cụm bè nổi trên sông Dinh và dãy núi Nứa ở phía xa.',
+    highlights: ['Toàn cảnh sông Dinh', 'Nắng chiều trên làng bè'],
+    image: '/images/places/cau-go-gang.jpg',
+    caption: 'Toàn cảnh làng bè và núi Nứa nhìn từ cầu Gò Găng · trungydang / CC BY 3.0',
+    mapSlug: 'cau-go-gang',
   },
   {
     id: 'diem-ngam-song-rang',
@@ -163,3 +176,6 @@ export const CHECKIN_SPOTS = [
     mapSlug: 'diem-ngam-ba-trao',
   },
 ];
+
+export const DINING_SPOTS = localize(RAW_DINING_SPOTS);
+export const CHECKIN_SPOTS = localize(RAW_CHECKIN_SPOTS);

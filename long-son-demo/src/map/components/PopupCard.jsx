@@ -1,4 +1,5 @@
-import { BadgeCheck, BookOpen, Camera, Check, MapPin, Navigation, Plus, RotateCw, X } from 'lucide-react';
+import { tr } from "../../i18n";
+import { BadgeCheck, BookOpen, Camera, MapPin, Navigation, X } from 'lucide-react';
 import { getCategoryMeta } from './CategoryIcon';
 
 // Curated archival fallback photography keyed by destination slug for richer field-note cards
@@ -14,17 +15,13 @@ const ARCHIVE_PHOTO_FALLBACKS = {
 export default function PopupCard({
   item,
   indexNumber = null,
-  itineraryIndex = -1,
   checkInEntry = null,
   onClose,
   onOpenArticle,
-  onToggleItinerary,
-  onOrbit360,
   onToggleCheckIn,
 }) {
   if (!item) return null;
   const meta = getCategoryMeta(item.category);
-  const inItinerary = itineraryIndex >= 0;
   const isCheckedIn = Boolean(checkInEntry);
   const formattedIndex = indexNumber ? String(indexNumber).padStart(2, '0') : '01';
   const coverSrc =
@@ -55,7 +52,7 @@ export default function PopupCard({
           type="button"
           className="fieldnote-card__close"
           onClick={onClose}
-          aria-label="Đóng phiếu tư liệu"
+          aria-label={tr("Đóng phiếu tư liệu")}
         >
           <X size={14} strokeWidth={2.2} />
         </button>
@@ -91,7 +88,7 @@ export default function PopupCard({
             onClick={() => onOpenArticle(item.id)}
           >
             <BookOpen size={14} strokeWidth={1.9} />
-            <span>Đọc hồ sơ chi tiết</span>
+            <span>{tr("Đọc hồ sơ chi tiết")}</span>
           </button>
 
           {onToggleCheckIn && (
@@ -107,25 +104,6 @@ export default function PopupCard({
             </button>
           )}
 
-          <button
-            type="button"
-            className="fieldnote-btn fieldnote-btn--orbit"
-            onClick={() => onOrbit360?.(item)}
-            title="Xoay camera 360° quanh mô hình 3D"
-          >
-            <RotateCw size={13} strokeWidth={2} />
-            <span>Orbit 360°</span>
-          </button>
-
-          <button
-            type="button"
-            className={`fieldnote-btn fieldnote-btn--route ${inItinerary ? 'is-added' : ''}`}
-            onClick={() => onToggleItinerary(item.id)}
-            title={inItinerary ? 'Bỏ khỏi lịch trình' : 'Thêm vào lịch trình'}
-          >
-            {inItinerary ? <Check size={14} /> : <Plus size={14} />}
-            <span>{inItinerary ? `Chặng ${itineraryIndex + 1}` : 'Lịch trình'}</span>
-          </button>
         </div>
       </div>
     </aside>

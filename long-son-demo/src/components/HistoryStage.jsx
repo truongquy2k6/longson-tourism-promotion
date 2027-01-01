@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -868,7 +869,7 @@ export default function HistoryStage({ onScrollToY }) {
                         >
                           <span className="station-archive-card__pin" aria-hidden="true" />
                           <div className="station-archive-card__header">
-                            <span className="station-archive-card__tag">Tư liệu thực địa</span>
+                            <span className="station-archive-card__tag">{tr("Tư liệu thực địa")}</span>
                             <span className="station-archive-card__code">{milestone.num}</span>
                           </div>
 
@@ -909,11 +910,9 @@ export default function HistoryStage({ onScrollToY }) {
               <span className="history-z-masthead__seal" aria-hidden="true">
                 <Compass size={13} strokeWidth={1.8} />
               </span>
-              <span>Biên niên đảo Nhà Lớn · Năm lớp phù sa</span>
+              <span>{tr("Biên niên đảo Nhà Lớn · Năm lớp phù sa")}</span>
             </div>
-            <h2 className="history-z-masthead__title">
-              Ngược dòng sông Chà Và về cội nguồn xã đảo
-            </h2>
+            <h2 className="history-z-masthead__title">{tr("Ngược dòng sông Chà Và về cội nguồn xã đảo")}</h2>
           </div>
 
           <div className="history-z-masthead__telemetry" aria-hidden="true">
@@ -921,9 +920,7 @@ export default function HistoryStage({ onScrollToY }) {
             <span ref={depthCoordRef} className="history-telemetry__depth">
               Z-DEPTH · 0000 / 4400
             </span>
-            <span className="history-telemetry__guide">
-              Cuộn dọc để tiến sâu qua 5 tầng lịch sử
-            </span>
+            <span className="history-telemetry__guide">{tr("Cuộn dọc để tiến sâu qua 5 tầng lịch sử")}</span>
           </div>
         </header>
 
@@ -932,7 +929,7 @@ export default function HistoryStage({ onScrollToY }) {
             ===================================================================== */}
         <aside className="history-chronicle-rail" aria-label="Thước niên biểu chiều sâu 5 thời kỳ">
           <div className="history-chronicle-dial" aria-live="off">
-            <span className="history-chronicle-dial__kicker">Niên biểu trực tuyến</span>
+            <span className="history-chronicle-dial__kicker">{tr("Niên biểu trực tuyến")}</span>
             <strong ref={yearDialRef} className="history-chronicle-dial__year">
               {current.shortEra}
             </strong>
@@ -950,7 +947,7 @@ export default function HistoryStage({ onScrollToY }) {
               />
             </div>
 
-            <div className="history-rail-nodes" role="tablist" aria-label="Chọn lớp phù sa lịch sử">
+            <div className="history-rail-nodes" role="tablist" aria-label={tr("Chọn lớp phù sa lịch sử")}>
               {HISTORY_MILESTONES.map((item, idx) => {
                 const isCurrent = idx === activeIndex;
                 const isPassed = idx < activeIndex;
@@ -986,7 +983,7 @@ export default function HistoryStage({ onScrollToY }) {
           <div
             className="history-mobile-pills"
             role="tablist"
-            aria-label="Chọn giai đoạn lịch sử xã đảo"
+            aria-label={tr("Chọn giai đoạn lịch sử xã đảo")}
           >
             {HISTORY_MILESTONES.map((item, idx) => (
               <button
@@ -1068,10 +1065,10 @@ export default function HistoryStage({ onScrollToY }) {
                   className="history-ledger-nav-btn"
                   onClick={() => handleSelectStep(activeIndex - 1)}
                   disabled={activeIndex === 0}
-                  aria-label="Lùi về tầng lịch sử trước"
+                  aria-label={tr("Lùi về tầng lịch sử trước")}
                 >
                   <ArrowLeft size={14} strokeWidth={1.8} />
-                  <span>Trước</span>
+                  <span>{tr("Trước")}</span>
                 </button>
                 <span className="history-ledger-nav-count" aria-hidden="true">
                   {current.num} / 05
@@ -1081,9 +1078,9 @@ export default function HistoryStage({ onScrollToY }) {
                   className="history-ledger-nav-btn"
                   onClick={() => handleSelectStep(activeIndex + 1)}
                   disabled={activeIndex === HISTORY_MILESTONES.length - 1}
-                  aria-label="Tiến tới tầng lịch sử tiếp theo"
+                  aria-label={tr("Tiến tới tầng lịch sử tiếp theo")}
                 >
-                  <span>Tiếp</span>
+                  <span>{tr("Tiếp")}</span>
                   <ArrowRight size={14} strokeWidth={1.8} />
                 </button>
               </div>
@@ -1115,7 +1112,7 @@ export default function HistoryStage({ onScrollToY }) {
                 type="button"
                 className="history-archive-modal__close"
                 onClick={() => setInspectedMilestone(null)}
-                aria-label="Đóng hộp xem ảnh tư liệu"
+                aria-label={tr("Đóng hộp xem ảnh tư liệu")}
               >
                 <X size={18} strokeWidth={1.8} />
               </button>
@@ -1144,9 +1141,7 @@ export default function HistoryStage({ onScrollToY }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{ color: '#9C422B', textDecoration: 'underline', fontSize: '12px' }}
-                    >
-                      Nguồn ảnh trên Wikimedia Commons
-                    </a>
+                    >{tr("Nguồn ảnh trên Wikimedia Commons")}</a>
                   </p>
                 )}
               </div>

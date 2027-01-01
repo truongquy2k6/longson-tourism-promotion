@@ -1,0 +1,4 @@
+.language-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid currentColor; border-radius: 999px; flex: 0 0 auto; color: inherit; }
+.language-switch button { border: 0; border-radius: 999px; padding: .35rem .48rem; color: inherit; background: transparent; font: 700 .7rem/1 system-ui, sans-serif; cursor: pointer; }
+.language-switch button[aria-pressed="true"] { background: #d9b879; color: #1d291e; }
+.language-switch button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

@@ -1,0 +1,45 @@
+.journey-atlas { background: #183b32; color: #f7edd7; }
+.journey-atlas__inner { padding: clamp(40px, 6vw, 90px) 5vw; }
+.journey-atlas__heading, .journey-atlas__stage, .journey-atlas__stops { max-width: 1400px; margin-left: auto; margin-right: auto; }
+.journey-atlas__heading p { display: flex; align-items: center; gap: 9px; color: #edbd78; font: 700 12px/1.4 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; }
+.journey-atlas__heading h2 { font: 400 clamp(38px, 5.5vw, 82px)/1.04 var(--font-serif); margin: 12px 0 26px; }
+.journey-atlas__stage { position: relative; isolation: isolate; overflow: hidden; min-height: clamp(350px, 58svh, 680px); display: flex; align-items: flex-end; background: #23473c; }
+.journey-atlas__photos, .journey-atlas__photos::after, .journey-atlas__photos img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.journey-atlas__photos { z-index: -1; }
+.journey-atlas__photos img { object-fit: cover; opacity: 0; transform: translate3d(0, var(--journey-drift, 0px), 0) scale(1.08); transition: opacity .7s ease; }
+.journey-atlas__photos img.is-active { opacity: 1; }
+.journey-atlas__photos::after { content: ''; background: linear-gradient(0deg, #102c25ed, #102c2570 48%, transparent 85%), linear-gradient(90deg, #102c2540, transparent 70%); }
+.journey-atlas__content { padding: clamp(22px, 4vw, 60px); max-width: 670px; }
+.journey-atlas__content > span { font: 650 11px/1.5 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: #f1c580; }
+.journey-atlas__content h3 { font: 400 clamp(42px, 6vw, 94px)/1 var(--font-serif); margin: 8px 0 12px; }
+.journey-atlas__content p { font: 400 clamp(15px, 1.3vw, 19px)/1.6 var(--font-sans); max-width: 48ch; }
+.journey-atlas__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.journey-atlas__actions a, .journey-atlas__actions button { display: inline-flex; align-items: center; gap: 8px; color: inherit; font: 650 14px/1.4 var(--font-sans); }
+.journey-atlas__actions a { padding: 12px 16px; background: #edbd78; color: #19372d; }
+.journey-atlas__actions button { padding: 10px 0; border-bottom: 1px solid currentColor; }
+.journey-atlas__credit { position: absolute; right: 12px; bottom: 6px; margin: 0; color: #f5e8ce; font: 500 10px/1.5 var(--font-sans); }
+.journey-atlas__credit a { text-decoration: underline; }
+.journey-atlas__stops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid #78917c; border-top: 0; }
+.journey-atlas__stops button { display: flex; align-items: center; gap: 10px; padding: 14px clamp(8px, 1.5vw, 22px); color: #f5ead4; border-right: 1px solid #78917c; text-align: left; }
+.journey-atlas__stops button:last-child { border: 0; }
+.journey-atlas__stops button[aria-pressed=true] { background: #edbd78; color: #19372d; }
+.journey-atlas__stops button span { font: 700 11px var(--font-sans); }
+.journey-atlas__stops button strong { font: 400 clamp(17px, 1.7vw, 28px)/1.15 var(--font-serif); }
+.journey-atlas__stops button svg { margin-left: auto; flex-shrink: 0; }
+.journey-atlas :focus-visible { outline: 2px solid #fff2d7; outline-offset: -3px; }
+@media(min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .journey-atlas { height: 220svh; }
+  .journey-atlas__inner { position: sticky; top: 58px; padding: clamp(18px, 3svh, 36px) 5vw; }
+  .journey-atlas__heading h2 { font-size: clamp(36px, 4.5vw, 68px); margin: 6px 0 16px; }
+  .journey-atlas__stage { min-height: 0; height: min(48svh, 560px); }
+}
+@media(max-width: 700px) {
+  .journey-atlas__inner { padding: 36px 16px; }
+  .journey-atlas__stops { grid-template-columns: repeat(2, 1fr); }
+  .journey-atlas__stops button:nth-child(2) { border-right: 0; }
+  .journey-atlas__stops button:nth-child(-n+2) { border-bottom: 1px solid #78917c; }
+  .journey-atlas__stops button svg { display: none; }
+  .journey-atlas__credit { position: static; padding: 0 12px 8px; }
+  .journey-atlas__stage { flex-direction: column; align-items: stretch; justify-content: flex-end; }
+}
+@media(prefers-reduced-motion: reduce) { .journey-atlas__photos img { transition: none; transform: none; } }

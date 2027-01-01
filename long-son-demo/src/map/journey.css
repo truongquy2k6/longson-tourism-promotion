@@ -1,0 +1,278 @@
+/* The guided route keeps the map visible between a compact index and its postcards. */
+.is-journey-mode .filter-strip,
+.is-journey-mode .nautical-compass-wrap,
+.is-journey-mode .nautical-legend {
+  display: none;
+}
+
+.journey-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid #567365;
+  border-radius: 6px;
+  background: #f4eddd;
+  color: #244536;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.journey-mode-toggle.is-active {
+  background: #214539;
+  border-color: #d8ae67;
+  color: #f6d194;
+}
+.journey-settings { position: relative; }
+.journey-settings summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #8a967e;
+  border-radius: 6px;
+  background: #f4eddd;
+  color: #244536;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.journey-settings summary::-webkit-details-marker { display: none; }
+.journey-settings__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  width: 220px;
+  padding: 10px;
+  border: 1px solid #718473;
+  border-radius: 8px;
+  background: #f7efdf;
+  box-shadow: 0 10px 24px #182b2440;
+}
+.journey-settings__label { padding: 4px 6px 8px; color: #526653; font-size: 10px; font-weight: 700; }
+.journey-settings__panel button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #244536;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.journey-settings__panel button[aria-pressed=true],
+.journey-settings__panel button:hover { background: #e1d8bf; }
+.journey-dock {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  z-index: 12;
+  width: min(320px, calc(100% - 40px));
+  padding: 0 17px 14px;
+  overflow: hidden;
+  border: 1px solid #718473;
+  border-radius: 12px;
+  background: #193b30;
+  color: #f8eed8;
+  box-shadow: 0 12px 32px #182b2450;
+}
+.journey-dock__cover {
+  position: relative;
+  height: 124px;
+  margin: 0 -17px 14px;
+  display: flex;
+  align-items: flex-end;
+  background: #244536;
+  isolation: isolate;
+}
+.journey-dock__cover img, .journey-dock__cover::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.journey-dock__cover img { object-fit: cover; object-position: center 63%; }
+.journey-dock__credit { position: absolute; right: 8px; top: 6px; color: white; text-shadow: 0 1px 4px #142c22; z-index: 1; }
+.journey-dock__cover::after { content: ''; background: linear-gradient(0deg, #163529ef, #16352920 85%); }
+.journey-dock__cover > div { padding: 12px 17px; }
+.journey-dock__cover small {
+  color: #f4d396;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.journey-dock__cover h2 { margin: 3px 0 0; font: 400 24px/1.12 var(--font-display, Georgia, serif); }
+.journey-dock__note { margin: 8px 0 0; color: #c2cfb9; font-size: 10px; line-height: 1.4; }
+.journey-dock.has-selection { display: none; }
+.journey-dock__top,
+.journey-dock__top span,
+.journey-dock__actions,
+.journey-dock__steps {
+  display: flex;
+  align-items: center;
+}
+.journey-dock__top { justify-content: space-between; gap: 8px; }
+.journey-dock__top span { gap: 7px; }
+.journey-dock__top span,
+.journey-dock__top strong {
+  color: #edc783;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.journey-dock__top strong { white-space: nowrap; }
+.journey-dock__stops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 9px; }
+.journey-dock__stops button {
+  height: 32px;
+  border: 1px solid #6f816a;
+  border-radius: 4px;
+  background: transparent;
+  color: #ebd8ae;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.journey-dock__stops button.is-explored,
+.journey-dock__stops button[aria-pressed=true] { background: #e8bd75; color: #213a2d; border-color: #e8bd75; }
+.journey-dock__actions { justify-content: space-between; gap: 8px; margin-top: 13px; }
+.journey-dock__actions button,
+.journey-dock__steps button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  border: 0;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.journey-dock__start { padding: 0 11px; background: #e8bd75; color: #213a2d; }
+.journey-dock__all { padding: 0 4px; background: transparent; color: #f2e6ce; }
+.journey-dock__steps { gap: 6px; }
+.journey-dock__steps button { width: 34px; background: #e8bd75; color: #213a2d; }
+.journey-dock button:disabled, .fieldnote-card__journey-nav button:disabled { opacity: .42; cursor: default; }
+.journey-dock button:focus-visible, .journey-mode-toggle:focus-visible,
+.fieldnote-card--journey button:focus-visible { outline: 2px solid #cf9b43; outline-offset: 3px; }
+
+.is-journey-mode .editorial-pin.is-journey-stop .editorial-pin__badge {
+  border: 2px solid #f2d18d;
+  background: #214537;
+  color: #fff1cf;
+  box-shadow: 0 2px 9px #172a2380;
+}
+.is-journey-mode .editorial-pin.is-journey-stop.is-selected .editorial-pin__badge {
+  background: #edc47d;
+  color: #203a2d;
+  border-color: #fff1cb;
+}
+.is-journey-mode .is-journey-stop .editorial-pin__icon,
+.is-journey-mode .is-journey-stop .editorial-pin__tick { display: none; }
+.is-journey-mode .is-journey-stop .editorial-pin__medallion-num { font-size: 13px; color: inherit; }
+.is-journey-mode .is-journey-stop .editorial-pin__label {
+  display: inline-flex;
+  background: #193a30;
+  color: #fff1d4;
+  border: 1px solid #9caa87;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px #172a2350;
+}
+.is-journey-mode .editorial-pin.is-journey-stop .editorial-pin__label { display: inline-flex !important; }
+.is-journey-mode .is-journey-stop .editorial-pin__index { display: none; }
+.is-journey-mode .is-journey-east .editorial-pin__label { left: auto; right: 42px; }
+.is-journey-mode .is-journey-stop .editorial-pin__index { color: #e8bd75; }
+.is-journey-mode .fieldnote-card--journey {
+  left: auto;
+  right: 20px;
+  bottom: 20px;
+  width: 340px;
+  max-height: calc(100% - 85px);
+  overflow-y: auto;
+  border: 1px solid #9b9d7c;
+  border-radius: 12px;
+  background: #f7efdf;
+  box-shadow: 0 12px 32px #182b2450;
+}
+.fieldnote-card--journey .fieldnote-card__media { height: 150px; }
+.fieldnote-card--journey .fieldnote-card__ribbon { background: #214539; color: #f5d092; }
+.fieldnote-card--journey .fieldnote-card__body { padding: 14px 16px 16px; }
+.fieldnote-card--journey .fieldnote-card__title { font: 400 26px/1.12 var(--font-display, Georgia, serif); color: #214539; }
+.fieldnote-card__credit { margin: 0 0 9px; color: #695e4d; font-size: 10px; line-height: 1.4; }
+.fieldnote-card__credit a { text-decoration: underline; }
+.fieldnote-card--journey .fieldnote-card__actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fieldnote-card--journey .fieldnote-btn--primary { grid-column: 1 / -1; }
+.fieldnote-card--journey .fieldnote-btn { padding: 5px 3px; font-size: 10.5px; }
+.fieldnote-card__journey-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #d4c5a8;
+}
+.fieldnote-card__journey-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #214539;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fieldnote-card__story-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  color: #214539;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.is-journey-mode .maplibregl-ctrl-bottom-left {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.is-clean-map .journey-dock { display: none; }
+body:has(.fieldnote-card--journey) .travel-chat-launcher { right: auto; left: 20px; }
+@media (max-width: 760px) {
+  .journey-mode-toggle { min-height: 32px; padding: 0 10px; }
+  .journey-dock { left: 12px; bottom: 12px; width: min(300px, calc(100% - 24px)); padding: 0 12px 10px; }
+  .journey-dock__cover { height: 85px; margin: 0 -12px 8px; }
+  .journey-dock__cover > div { padding: 7px 12px; }
+  .journey-dock__cover h2 { font-size: 20px; }
+  .is-journey-mode .fieldnote-card--journey {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-width: none;
+    max-height: 53%;
+  }
+  .fieldnote-card--journey .fieldnote-card__media { height: 100px; }
+  .journey-dock.has-selection { display: none; }
+  .is-journey-mode .editorial-pin.is-journey-stop .editorial-pin__label { display: none !important; }
+  .is-journey-mode .maplibregl-ctrl-bottom-left { left: 0; transform: none; }
+  .journey-settings summary { min-height: 32px; padding: 0 9px; }
+  body:has(.fieldnote-card--journey) .travel-chat-launcher { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-journey-mode .editorial-pin__pulse { animation: none; }
+}

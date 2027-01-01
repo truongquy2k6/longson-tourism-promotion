@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -18,30 +19,45 @@ import {
   TRAVEL_ROUTES,
 } from './data/longSonStory';
 import ChatAssistant from './components/ChatAssistant';
+import IslandPrologue from './components/IslandPrologue';
+import LanguageSwitch from './components/LanguageSwitch';
+import { CinematicHero } from './components/CinematicIntro';
+import { ChapterNotes, TripBuilder, HeritageSources } from './components/StoryExtras';
+import { LandscapeIntro, OysterStory } from './components/IslandFieldSections';
+import FieldMotion from './components/FieldMotion';
+import JourneyAtlas from './components/JourneyAtlas';
+import { ISLAND_JOURNEY } from './data/islandJourney';
+import './components/IslandArtDirection.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const NAV_LINKS = [
-  { id: 'history-timeline', label: 'Lịch sử' },
-  { id: 'chapter-nha-lon', label: 'Nhà Lớn' },
-  { id: 'chapter-be-hau', label: 'Làng bè' },
-  { id: 'chapter-rung-duoc', label: 'Rừng đước' },
-  { id: 'archive-lens', label: 'Tư liệu' },
-  { id: 'act-wayfinding', label: 'Đường đi' },
-  { id: 'cam-nang-wiki', label: 'Ăn uống & Check-in' },
+  { id: 'canh-quan', label: tr("Cảnh quan") },
+  { id: 'tu-be-den-ban', label: tr("Ẩm thực") },
+  { id: 'lich-trinh-ca-nhan', label: tr("Lịch trình") },
+  { id: 'history-timeline', label: tr("Lịch sử") },
+  { id: 'chapter-nha-lon', label: tr("Nhà Lớn") },
+  { id: 'chapter-be-hau', label: tr("Làng bè") },
+  { id: 'chapter-rung-duoc', label: tr("Rừng đước") },
+  { id: 'archive-lens', label: tr("Tư liệu") },
+  { id: 'act-wayfinding', label: tr("Đường đi") },
+  { id: 'cam-nang-wiki', label: tr("Ăn uống & Check-in") },
 ];
 
 const TIDE_STOPS = [
-  { id: 'top', label: 'Đầu trang', depth: '0.8 m' },
-  { id: 'opening-essay', label: 'Cửa sông Chà Và', depth: '1.2 m' },
-  { id: 'chapter-nha-lon', label: 'Nhà Lớn 1910', depth: '1.8 m' },
-  { id: 'chapter-be-hau', label: 'Làng bè', depth: '2.6 m' },
-  { id: 'chapter-rung-duoc', label: 'Rừng đước', depth: '3.1 m' },
-  { id: 'history-timeline', label: 'Biên niên sử', depth: '2.9 m' },
-  { id: 'act-gallery', label: 'Ẩm thực bè', depth: '2.4 m' },
-  { id: 'archive-lens', label: 'Tư liệu thực địa', depth: '2.1 m' },
-  { id: 'act-sunset', label: 'Hoàng hôn', depth: '3.3 m' },
-  { id: 'act-wayfinding', label: 'Đường đi', depth: '1.6 m' },
+  { id: 'top', label: tr("Đầu trang"), depth: '0.8 m' },
+  { id: 'opening-essay', label: tr("Cửa sông Chà Và"), depth: '1.2 m' },
+  { id: 'canh-quan', label: tr("Cảnh quan"), depth: '' },
+  { id: 'chapter-nha-lon', label: tr("Nhà Lớn 1910"), depth: '1.8 m' },
+  { id: 'chapter-be-hau', label: tr("Làng bè"), depth: '2.6 m' },
+  { id: 'chapter-rung-duoc', label: tr("Rừng đước"), depth: '3.1 m' },
+  { id: 'history-timeline', label: tr("Biên niên sử"), depth: '2.9 m' },
+  { id: 'tu-be-den-ban', label: tr("Từ bè đến bàn ăn"), depth: '' },
+  { id: 'act-gallery', label: tr("Ẩm thực bè"), depth: '2.4 m' },
+  { id: 'archive-lens', label: tr("Tư liệu thực địa"), depth: '2.1 m' },
+  { id: 'act-sunset', label: tr("Hoàng hôn"), depth: '3.3 m' },
+  { id: 'lich-trinh-ca-nhan', label: tr("Lịch trình"), depth: '' },
+  { id: 'act-wayfinding', label: tr("Đường đi"), depth: '1.6 m' },
 ];
 
 const SKY_FLOCK = [
@@ -53,9 +69,9 @@ const SKY_FLOCK = [
 ];
 
 const HERO_HIGHLIGHTS = [
-  { num: '01', title: 'Nhà Lớn 1910', sub: 'Quần thể gỗ cổ dưới chân núi Nứa', target: 'chapter-nha-lon' },
-  { num: '02', title: 'Làng bè Chà Và', sub: 'Hàu sữa tươi giữa dòng nước lợ', target: 'chapter-be-hau' },
-  { num: '03', title: 'Rừng đước ngập mặn', sub: 'Rạch nhỏ và bãi phù sa yên ả', target: 'chapter-rung-duoc' },
+  { num: '01', title: tr("Nhà Lớn 1910"), sub: tr("Quần thể gỗ cổ dưới chân núi Nứa"), target: 'chapter-nha-lon' },
+  { num: '02', title: tr("Làng bè Chà Và"), sub: tr("Hàu sữa tươi giữa dòng nước lợ"), target: 'chapter-be-hau' },
+  { num: '03', title: tr("Rừng đước ngập mặn"), sub: tr("Rạch nhỏ và bãi phù sa yên ả"), target: 'chapter-rung-duoc' },
 ];
 
 // De trong href ('#') cho toi khi nhom co duong dan chinh thuc.
@@ -101,10 +117,8 @@ function SocialIcon({ id }) {
 export default function App() {
   const rootRef = useRef(null);
   const lenisRef = useRef(null);
-  const heroStageRef = useRef(null);
   const navBrandRef = useRef(null);
   const galleryFillRef = useRef(null);
-  const heroProgressRef = useRef(0);
 
   const lastHeroDarkRef = useRef(true);
   const tourStopRef = useRef(null);
@@ -294,7 +308,7 @@ export default function App() {
     const ctx = gsap.context(() => {
       // Unified navbar contrast: starts dark ink on #F5F1E8 paper, turns light when river expands behind navbar
       ScrollTrigger.create({
-        trigger: '.opening-essay',
+        trigger: '.island-prologue',
         start: 'top 58px',
         onEnter: () => setHeroDark(false),
         onLeaveBack: () => setHeroDark(true),
@@ -304,86 +318,6 @@ export default function App() {
         gsap.set('.quote-word', { opacity: 1 });
         return;
       }
-
-      // 1. Entrance Choreography: Warm paper #F5F1E8 opens radially from the boat bow -> Long Son rises behind treeline
-      gsap.fromTo(
-        '.hero-cinema-layer',
-        { clipPath: 'circle(0% at 43.5% 51%)' },
-        { clipPath: 'circle(150% at 43.5% 51%)', duration: 1.55, ease: 'power3.inOut', delay: 0.08 }
-      );
-
-      gsap.fromTo(
-        '.hero-cinema-enter',
-        { scale: 1.12 },
-        { scale: 1, duration: 1.65, ease: 'power3.out', delay: 0.08 }
-      );
-
-      gsap.fromTo(
-        '.hero-title',
-        { yPercent: 72, opacity: 0, letterSpacing: '0.02em', filter: 'blur(7px)' },
-        {
-          yPercent: 0,
-          opacity: 1,
-          letterSpacing: '-0.035em',
-          filter: 'blur(0px)',
-          duration: 1.45,
-          ease: 'power3.out',
-          delay: 0.38,
-        }
-      );
-
-      gsap.fromTo(
-        '.hero-title-reflection',
-        { opacity: 0, yPercent: -35 },
-        { opacity: 0.16, yPercent: 0, duration: 1.35, ease: 'power3.out', delay: 0.48 }
-      );
-
-      gsap.fromTo(
-        '.hero-bottom-enter',
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.95, stagger: 0.1, ease: 'power2.out', delay: 0.65 }
-      );
-
-      // Gentle living river ripple directly on the masked river water surface (auto-pauses offscreen)
-      const turbEl = document.getElementById('riverRippleTurb');
-      let rippleTween = null;
-      if (turbEl) {
-        rippleTween = gsap.to(turbEl, {
-          attr: { baseFrequency: '0.011 0.068' },
-          duration: 3.2,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
-
-        ScrollTrigger.create({
-          trigger: '.hero-stage',
-          start: 'top bottom',
-          end: 'bottom top',
-          onEnter: () => rippleTween?.play(),
-          onLeave: () => rippleTween?.pause(),
-          onEnterBack: () => rippleTween?.play(),
-          onLeaveBack: () => rippleTween?.pause(),
-        });
-      }
-
-      // 2. Act 2: Opening essay soft upward reveal
-      gsap.fromTo(
-        '.essay-reveal',
-        { y: 36, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.95,
-          stagger: 0.14,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: '.opening-essay',
-            start: 'top 78%',
-            once: true,
-          },
-        }
-      );
 
       const mm = gsap.matchMedia();
 
@@ -407,112 +341,6 @@ export default function App() {
             setIsScrolled(self.scroll() > 20);
           },
         });
-
-        const bgParX = gsap.quickTo('.hero-photo-bg', 'x', { duration: 0.9, ease: 'power3.out' });
-        const bgParY = gsap.quickTo('.hero-photo-bg', 'y', { duration: 0.9, ease: 'power3.out' });
-        const titleParX = gsap.quickTo('.hero-title-par', 'x', { duration: 0.85, ease: 'power3.out' });
-        const titleParY = gsap.quickTo('.hero-title-par', 'y', { duration: 0.85, ease: 'power3.out' });
-        const fgParX = gsap.quickTo('.hero-photo-fg', 'x', { duration: 0.75, ease: 'power3.out' });
-        const fgParY = gsap.quickTo('.hero-photo-fg', 'y', { duration: 0.75, ease: 'power3.out' });
-
-        const onHeroMouseMove = (e) => {
-          if (heroProgressRef.current > 0.12) {
-            bgParX(0); bgParY(0);
-            titleParX(0); titleParY(0);
-            fgParX(0); fgParY(0);
-            return;
-          }
-          const nx = (e.clientX / window.innerWidth - 0.5) * 2;
-          const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-          bgParX(nx * -4);
-          bgParY(ny * -3);
-          titleParX(nx * -10);
-          titleParY(ny * -6);
-          fgParX(nx * 9);
-          fgParY(ny * 6);
-        };
-
-        window.addEventListener('mousemove', onHeroMouseMove, { passive: true });
-        cleanupMouseMove = () => window.removeEventListener('mousemove', onHeroMouseMove);
-
-        const heroTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: '.hero-stage',
-            start: 'top top',
-            end: '+=90%',
-            pin: true,
-            scrub: 0.6,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              heroProgressRef.current = self.progress;
-              if (self.progress > 0.12) {
-                bgParX(0); bgParY(0);
-                titleParX(0); titleParY(0);
-                fgParX(0); fgParY(0);
-              }
-            },
-          },
-        });
-
-        heroTl
-          // Kinetic word split: "Long" & "Sơn" part cleanly outward above the boat wake while sinking behind trees
-          .fromTo(
-            '.hero-word-left',
-            { xPercent: 0 },
-            { xPercent: -12, ease: 'power2.inOut', duration: 0.58, immediateRender: false },
-            0
-          )
-          .fromTo(
-            '.hero-word-right',
-            { xPercent: 0 },
-            { xPercent: 12, ease: 'power2.inOut', duration: 0.58, immediateRender: false },
-            0
-          )
-          .fromTo(
-            '.hero-title-depth',
-            { yPercent: 0, opacity: 1 },
-            { yPercent: 115, opacity: 0.08, ease: 'power2.inOut', duration: 0.62, immediateRender: false },
-            0
-          )
-          .fromTo(
-            '.hero-title-reflection',
-            { opacity: 0.16, yPercent: 0 },
-            { opacity: 0, yPercent: -24, ease: 'power2.in', duration: 0.45, immediateRender: false },
-            0
-          )
-          // Foreground treeline, river boat & rippling water glide subtly closer while sky stays calm
-          .fromTo(
-            '.hero-photo-bg',
-            { scale: 1.03 },
-            { scale: 1.06, ease: 'none', duration: 0.9 },
-            0
-          )
-          .fromTo(
-            ['.hero-photo-fg', '.hero-photo-water'],
-            { scale: 1.03 },
-            { scale: 1.12, ease: 'none', duration: 0.9 },
-            0
-          )
-          // Bottom editorial bar swaps out smoothly for the 3 highlights
-          .fromTo(
-            '.hero-intro-footer',
-            { opacity: 1, y: 0 },
-            { opacity: 0, y: 12, ease: 'power1.in', duration: 0.28, immediateRender: false },
-            0
-          )
-          .fromTo(
-            '.hero-expanded-stage',
-            { autoAlpha: 0, y: 24 },
-            { autoAlpha: 1, y: 0, ease: 'power2.out', duration: 0.38 },
-            0.34
-          )
-          .fromTo(
-            '.hero-paper-rise',
-            { opacity: 0 },
-            { opacity: 1, ease: 'power1.inOut', duration: 0.34, immediateRender: false },
-            0.56
-          );
 
         // ACT 3 DESKTOP: Entrance reveal for Chapter 0 + Curtain wipe transitions
         gsap.fromTo(
@@ -943,6 +771,7 @@ export default function App() {
       ticking = false;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const y = window.scrollY;
+      setIsScrolled(y > 20);
       const progress = Math.max(0, Math.min(1, y / maxScroll));
       setScrollProgress(progress);
 
@@ -1005,7 +834,14 @@ export default function App() {
   const isNavLight = isHeroOverNav || isTwilight;
   const activeTide = TIDE_STOPS.find((s) => s.id === activeTideId) || TIDE_STOPS[0];
   const activeArchive = lightboxIdx !== null ? archiveItems[lightboxIdx] : null;
-  const tideLevelMeters = (0.8 + scrollProgress * 2.5).toFixed(1);
+  const tideLevelMeters = Math.round(scrollProgress * 100) + '%';
+
+  useEffect(() => {
+    const chapter = new URLSearchParams(window.location.search).get('chapter');
+    if (!ISLAND_JOURNEY.some((stop) => stop.story === chapter)) return undefined;
+    const timer = window.setTimeout(() => scrollToSection(chapter), 250);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <div
@@ -1017,11 +853,11 @@ export default function App() {
 
       {/* Thuoc Thuy Trieu: Scroll Progress Indicator (desktop >= 1024px) */}
       <aside
-        className={`tide-gauge ${isNavLight ? 'is-light' : ''} ${scrollProgress > 0.04 ? 'is-active' : ''}`}
-        aria-label="Thước thủy triều điều hướng hành trình"
+        className={`tide-gauge ${isNavLight || ['canh-quan', 'tu-be-den-ban'].includes(activeTideId) ? 'is-light' : ''} ${scrollProgress > 0.04 ? 'is-active' : ''}`}
+        aria-label={tr("Tiến độ điều hướng hành trình")}
       >
         <div className="tide-gauge__readout">
-          <span className="tide-gauge__meters">{tideLevelMeters} m</span>
+          <span className="tide-gauge__meters">{tideLevelMeters}</span>
           <span className="tide-gauge__chapter">{activeTide.label}</span>
         </div>
         <div className="tide-gauge__rail">
@@ -1039,7 +875,7 @@ export default function App() {
                 className={`tide-gauge__mark ${isCurrent ? 'is-current' : ''}`}
                 style={{ top: `${topPct}%` }}
                 onClick={() => scrollToSection(stop.id)}
-                title={`${stop.label} (${stop.depth})`}
+                title={stop.label}
                 aria-label={`Đi tới ${stop.label}`}
               >
                 <span className="tide-gauge__tooltip">{stop.label}</span>
@@ -1063,7 +899,7 @@ export default function App() {
           type="button"
           className="editorial-nav__brand is-visible"
           onClick={() => scrollToSection('top')}
-          aria-label="Long Sơn — Du lịch cộng đồng, về đầu trang"
+          aria-label={tr("Long Sơn — Du lịch cộng đồng, về đầu trang")}
         >
           <span className="editorial-nav__logos" aria-hidden="true">
             <img src="/images/logo-doan.png" alt="" />
@@ -1071,14 +907,15 @@ export default function App() {
           </span>
           <span className="editorial-nav__brand-text">
             <strong>Long Sơn</strong>
-            <small>Du lịch cộng đồng</small>
+            <small>{tr("Du lịch cộng đồng")}</small>
           </span>
         </button>
 
         <div className="editorial-nav__right">
+          <LanguageSwitch />
           <nav
             className={`editorial-nav__links ${mobileNavOpen ? 'is-open' : ''}`}
-            aria-label="Điều hướng chính"
+            aria-label={tr("Điều hướng chính")}
           >
             {NAV_LINKS.map((item) => (
               <button
@@ -1095,194 +932,27 @@ export default function App() {
           <a
             href="/ban-do/"
             className="nav-link-btn nav-link-btn--map"
-            title="Mở bản đồ số các điểm đến trên đảo"
-          >
-            Bản đồ số
-          </a>
+            title={tr("Mở bản đồ số các điểm đến trên đảo")}
+          >{tr("Bản đồ số")}</a>
 
           <button
             type="button"
             className="editorial-nav__menu-btn"
             onClick={() => setMobileNavOpen((prev) => !prev)}
             aria-expanded={mobileNavOpen}
-            aria-label={mobileNavOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
+            aria-label={mobileNavOpen ? tr("Đóng menu điều hướng") : tr("Mở menu điều hướng")}
           >
             {mobileNavOpen ? <X size={18} strokeWidth={1.8} /> : <Menu size={18} strokeWidth={1.8} />}
           </button>
         </div>
       </header>
 
-      {/* =====================================================================
-          ACT 1: FULL-BLEED 100VW 3-LAYER HORIZON DEPTH CINEMA
-         ===================================================================== */}
-      <section
-        ref={heroStageRef}
-        className="hero-stage"
-        aria-label="Xã đảo Long Sơn"
-      >
-        {/* SVG Water Ripple Filter (animated gently only while Hero is in viewport) */}
-        <svg className="hero-svg-defs" aria-hidden="true">
-          <defs>
-            <filter id="riverRipple" x="-5%" y="-10%" width="110%" height="120%">
-              <feTurbulence
-                id="riverRippleTurb"
-                type="fractalNoise"
-                baseFrequency="0.008 0.042"
-                numOctaves="2"
-                seed="5"
-                result="noise"
-              />
-              <feDisplacementMap
-                in="SourceGraphic"
-                in2="noise"
-                scale="11"
-                xChannelSelector="R"
-                yChannelSelector="G"
-              />
-            </filter>
-          </defs>
-        </svg>
-
-        {/* Full-bleed 3-Plane Depth Viewport: Sky -> Giant Long Son -> Masked Foreground Trees -> Rippling Water */}
-        <div className="hero-cinema-layer">
-          <div className="hero-cinema-enter">
-            <img
-              src="/images/hero-river.jpg"
-              alt="Ghe gỗ rẽ sóng trên dòng sông rộng tại xã đảo Long Sơn"
-              className="hero-photo hero-photo-bg"
-            />
-
-            {/* Slow drifting volumetric sunbeam, high clouds & distant plane behind title */}
-            <div className="hero-sunbeam" aria-hidden="true" />
-            <div className="hero-cloud-drift" aria-hidden="true" />
-            {/* Subtle inverse contrast glaze behind Long Son on bright cumulus clouds */}
-            <div className="hero-title-backdrop" aria-hidden="true" />
-
-            {/* Distant airplane & coastal bird flock flying diagonally behind "Long Sơn" (z-index 1) */}
-            <div className="hero-sky-plane" aria-hidden="true">
-              <span className="hero-sky-plane__trail" />
-              <svg viewBox="0 0 24 24" className="hero-sky-plane__icon">
-                <path d="M21 15.5v-1.8l-7.8-4.8V3.6c0-.8-.6-1.4-1.2-1.4s-1.2.6-1.2 1.4v5.3L3 13.7v1.8l7.8-2.4v5.1l-2 1.5V21l3.2-.9 3.2.9v-1.3l-2-1.5v-5.1l7.8 2.4z" />
-              </svg>
-            </div>
-            <div className="hero-sky-flock" aria-hidden="true">
-              {SKY_FLOCK.map((bird) => (
-                <svg
-                  key={bird.id}
-                  viewBox="0 0 32 16"
-                  className="hero-sky-bird"
-                  style={{
-                    left: `${bird.x}px`,
-                    top: `${bird.y}px`,
-                    '--bird-scale': bird.scale,
-                    '--wing-delay': bird.delay,
-                    '--wing-speed': bird.speed,
-                  }}
-                >
-                  <path
-                    className="hero-sky-bird__wings"
-                    d="M2 10 Q9 2 16 9 Q23 2 30 10 Q23 6 16 11 Q9 6 2 10 Z"
-                  />
-                </svg>
-              ))}
-            </div>
-            <div className="hero-cloud-shadow" aria-hidden="true" />
-            <div className="hero-morning-mist" aria-hidden="true" />
-
-            {/* Layer 2: Giant Luminous Ivory Title rising from behind the island treeline */}
-            <div className="hero-title-depth">
-              <div className="hero-title-par">
-                <h1 className="hero-title">
-                  <span className="hero-word-left">Long</span>{' '}
-                  <span className="hero-word-right">Sơn</span>
-                </h1>
-              </div>
-            </div>
-
-            {/* Layer 3: Pixel-accurate Foreground Trees, Stilt Houses & River Boat */}
-            <img
-              src="/images/hero-river-fg.png"
-              alt=""
-              aria-hidden="true"
-              className="hero-photo hero-photo-fg"
-            />
-
-            {/* Layer 4: Real masked river surface with living SVG wave displacement */}
-            <img
-              src="/images/hero-river.jpg"
-              alt=""
-              aria-hidden="true"
-              className="hero-photo hero-photo-water"
-            />
-
-            {/* Subtle sunlit shimmer gliding along the diagonal boat wake */}
-            <div className="hero-wake-glint" aria-hidden="true" />
-
-            {/* Rippling inverted reflection of Long Son on the water */}
-            <div className="hero-title-reflection" aria-hidden="true">
-              Long Sơn
-            </div>
-
-            <div className="hero-cinema-scrim" aria-hidden="true" />
-          </div>
-
-          {/* Clean Bottom Bar on Arrival */}
-          <div className="hero-intro-footer">
-            <div className="hero-bottom-enter hero-intro-footer__inner">
-              <p className="hero-intro-tagline">
-                Xã đảo · TP. Hồ Chí Minh — Hai giờ rời phố thị qua cầu Chà Và về miền nhà gỗ cổ, rừng đước và bè hàu nổi.
-              </p>
-              <button
-                type="button"
-                className="hero-explore-btn"
-                onClick={handleHeroExplore}
-              >
-                <span>Khám phá</span>
-                <svg
-                  className="hero-explore-btn__icon"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M8 2.5V13M8 13L3.75 8.75M8 13L12.25 8.75"
-                    stroke="currentColor"
-                    strokeWidth="1.25"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          {/* Revealed on Scroll: 3 Island Highlights over calm emerald water */}
-          <div className="hero-expanded-stage">
-            <div className="hero-highlights-bar">
-              {HERO_HIGHLIGHTS.map((item) => (
-                <button
-                  key={item.num}
-                  type="button"
-                  className="hero-highlight-item"
-                  onClick={() => scrollToSection(item.target)}
-                >
-                  <span className="hero-highlight-num">{item.num}</span>
-                  <span className="hero-highlight-text">
-                    <strong>{item.title}</strong>
-                    <span>{item.sub}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-          {/* Feathered warm-paper floor rising smoothly into Act 2 */}
-          <div className="hero-paper-rise" aria-hidden="true" />
-        </div>
-      </section>
+      <FieldMotion />
+      <CinematicHero onExplore={() => scrollToSection('opening-essay')} onChapter={scrollToSection} />
 
       {/* CONTINUOUS MARAUDER'S MAP BAREFOOT WALK STAGE: ACT 2 (ESSAY) -> ALL OF ACT 3 */}
       <div className="journey-walk-stage">
-        <div className="hero-mobile-highlights" aria-label="Điểm nhấn khám phá nhanh trên đảo">
+        <div className="hero-mobile-highlights" aria-label={tr("Điểm nhấn khám phá nhanh trên đảo")}>
           {HERO_HIGHLIGHTS.map((item) => (
             <button
               key={`mob-hl-${item.num}`}
@@ -1299,29 +969,18 @@ export default function App() {
           ))}
         </div>
 
-        <BarefootTrail variant="journey" stageSelector=".journey-walk-stage" />
 
-        {/* ACT 2: OPENING LITERARY ESSAY */}
-        <section id="opening-essay" className="opening-essay">
-          <div className="opening-essay-stage">
-            <div className="essay-inner">
-              <span className="chapter-time essay-reveal">Cửa sông Chà Và</span>
-              <p className="essay-lead essay-reveal">
-                Vừa qua hết dốc cầu Chà Và, tiếng còi xe Quốc lộ 51 lùi hẳn lại phía sau,
-                nhường chỗ cho mùi gió mặn và mặt sông trải rộng.
-              </p>
-              <p className="essay-body essay-reveal">
-                Long Sơn không có những con đường biển chen chúc khách sạn cao tầng. Ở đây,
-                nhịp sống của cả hòn đảo neo vào ba điều giản dị: mái ngói âm dương dưới
-                chân núi Nứa, dải rừng đước xanh thẫm ven sông, và những nhà bè nuôi hàu
-                bập bềnh theo con nước lớn ròng mỗi ngày.
-              </p>
-            </div>
-          </div>
-        </section>
+
+        <IslandPrologue onExplore={() => scrollToSection('canh-quan')} />
 
         {/* ACT 3: CLEAN UNOBSTRUCTED STICKY SPLIT SCROLLYTELLING */}
-        <section className="story-split" aria-label="Hành trình trong ngày trên đảo">
+        <LandscapeIntro />
+        <JourneyAtlas onStory={scrollToSection} onScrollTo={(top) => {
+          tourStopRef.current?.();
+          if (lenisRef.current) lenisRef.current.scrollTo(top, { duration: 1.1 });
+          else window.scrollTo({ top, behavior: 'smooth' });
+        }} />
+        <section className="story-split" aria-label={tr("Hành trình trong ngày trên đảo")}>
           <div
             className="ambient-time-wash"
             style={{
@@ -1341,6 +1000,7 @@ export default function App() {
                   style={{ zIndex: idx + 1 }}
                 >
                   <img src={chapter.image} alt={chapter.title} />
+                  <span className="story-photo-stamp" aria-hidden="true">LS / 0{idx + 1} <i /> {chapter.time}</span>
                   <figcaption>{chapter.imageCaption}</figcaption>
                 </figure>
               ))}
@@ -1372,6 +1032,7 @@ export default function App() {
                 data-index={idx}
                 className={`story-step ${activeChapterIdx === idx ? 'is-focused' : 'is-dimmed'}`}
               >
+                <p className="story-step__folio" aria-hidden="true">LS / 0{idx + 1} · FIELD NOTES</p>
                 <div className="story-step__meta">
                   <span className="story-step__time">{chapter.time}</span>
                   <span className="story-step__sep" aria-hidden="true">·</span>
@@ -1386,13 +1047,20 @@ export default function App() {
                   <figcaption>{chapter.imageCaption}</figcaption>
                 </figure>
 
-                {chapter.paragraphs.map((text, pIdx) => (
+                {chapter.paragraphs.slice(0, 2).map((text, pIdx) => (
                   <p key={pIdx} className="story-step__prose">
                     {text}
                   </p>
                 ))}
+                {chapter.paragraphs.length > 2 && (
+                  <details className="story-step__reading" onToggle={() => requestAnimationFrame(() => ScrollTrigger.refresh())}>
+                    <summary>{tr("Đọc tiếp ghi chép")} <span aria-hidden="true">＋</span></summary>
+                    {chapter.paragraphs.slice(2).map((text, pIdx) => <p key={pIdx} className="story-step__prose">{text}</p>)}
+                  </details>
+                )}
 
                 <p className="story-step__footnote">{chapter.footnote}</p>
+                <ChapterNotes id={chapter.id} />
               </article>
             ))}
           </div>
@@ -1401,18 +1069,20 @@ export default function App() {
 
       {/* ACT 3B: 3D MULTI-PLANE PARALLAX HISTORICAL TIMELINE */}
       <HistoryStage onScrollToY={scrollToY} />
+      <HeritageSources />
+      <OysterStory />
 
       {/* ACT 4: PINNED HORIZONTAL BOAT-DRIFT GALLERY & TRADITIONAL PRINTED PAPER MENU */}
       <section
         id="act-gallery"
         className="gallery-pin-section"
-        aria-label="Làng bè và hương vị trên đảo"
+        aria-label={tr("Làng bè và hương vị trên đảo")}
       >
         <div className="gallery-intro-strip">
           <div className="gallery-intro-head">
             <div>
-              <span className="chapter-time">Làng bè sông Chà Và</span>
-              <h2 className="gallery-heading">Vị mặn sông nước và nếp đảo cũ</h2>
+              <span className="chapter-time">{tr("Làng bè sông Chà Và")}</span>
+              <h2 className="gallery-heading">{tr("Vị mặn sông nước và nếp đảo cũ")}</h2>
             </div>
             <div className="gallery-progress-track" aria-hidden="true">
               <div ref={galleryFillRef} className="gallery-progress-fill" />
@@ -1470,18 +1140,15 @@ export default function App() {
       <section
         id="archive-lens"
         className="archive-lens-section"
-        aria-label="Ống kính tư liệu thực địa xã đảo Long Sơn"
+        aria-label={tr("Ống kính tư liệu thực địa xã đảo Long Sơn")}
       >
         <div className="archive-lens-inner">
           <div className="archive-lens-header">
             <div>
-              <span className="chapter-time">Ống kính tư liệu thực địa</span>
-              <h2 className="archive-lens-title">Sáu khung hình lưu giữ hồn đất đảo</h2>
+              <span className="chapter-time">{tr("Ống kính tư liệu thực địa")}</span>
+              <h2 className="archive-lens-title">{tr("Sáu khung hình lưu giữ hồn đất đảo")}</h2>
             </div>
-            <p className="archive-lens-sub">
-              Tuyển chọn ảnh tư liệu thực địa về khảo cổ Óc Eo, ghe gỗ Nam Bộ, Nhà Lớn,
-              làng bè Chà Và và hệ sinh thái rừng ngập mặn. Nhấp từng khung phim để xem lớn và đọc chú thích nguồn.
-            </p>
+            <p className="archive-lens-sub">{tr("Tuyển chọn ảnh tư liệu thực địa về khảo cổ Óc Eo, ghe gỗ Nam Bộ, Nhà Lớn, làng bè Chà Và và hệ sinh thái rừng ngập mặn. Nhấp từng khung phim để xem lớn và đọc chú thích nguồn.")}</p>
           </div>
 
           <div className="archive-contact-grid">
@@ -1524,7 +1191,7 @@ export default function App() {
       </section>
 
       {/* ACT 5: WORD-BY-WORD CULTURAL STILLNESS + BAREFOOT RIVERBANK DESCENT */}
-      <section className="heritage-quote-section" aria-label="Nhịp sống xã đảo">
+      <section className="heritage-quote-section" aria-label={tr("Nhịp sống xã đảo")}>
         <div className="heritage-quote-stage">
           <BarefootTrail variant="quote" stageSelector=".heritage-quote-stage" />
 
@@ -1536,7 +1203,7 @@ export default function App() {
                 </span>
               ))}
             </p>
-            <span className="heritage-quote-source">Xã đảo Long Sơn</span>
+            <span className="heritage-quote-source">{tr("Xã đảo Long Sơn")}</span>
           </div>
         </div>
       </section>
@@ -1545,56 +1212,53 @@ export default function App() {
       <section
         id="act-sunset"
         className="sunset-section"
-        aria-label="Hoàng hôn trên sông Chà Và"
+        aria-label={tr("Hoàng hôn trên sông Chà Và")}
       >
         <div className="sunset-frame">
           <img
             src="/images/sunset-rafts.jpg"
-            alt="Hoàng hôn ánh đồng buông xuống dãy nhà bè ven sông"
+            alt={tr("Hoàng hôn ánh đồng buông xuống dãy nhà bè ven sông")}
             className="sunset-photo"
           />
           <div className="sunset-vignette" aria-hidden="true" />
+          <svg className="sunset-etching" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+            {Array.from({ length: 13 }, (_, i) => <path key={i} d={`M-20 ${100+i*17} Q240 ${60+i*17} 490 ${110+i*17} T1020 ${95+i*17}`} />)}
+          </svg>
 
           <div className="sunset-overlay sunset-caption-reveal">
             <div className="sunset-overlay__left">
-              <span className="sunset-kicker">Hoàng hôn trên sông Chà Và</span>
-              <h2>
-                Nước đầy lòng sông,
-                <br />
-                đèn nhà bè bắt đầu lên.
-              </h2>
+              <span className="sunset-kicker">{tr("Hoàng hôn trên sông Chà Và")}</span>
+              <h2>{tr("Nước đầy lòng sông,")}<br />{tr("đèn nhà bè bắt đầu lên.")}</h2>
             </div>
 
             <div className="sunset-overlay__right">
-              <p>
-                Khi mặt trời khuất sau triền núi Nứa, mặt nước sông Chà Và chuyển sang
-                sắc đồng trầm lắng. Một ngày trên đảo khép lại bằng nồi cháo hàu nóng
-                hổi giữa tiếng sóng vỗ nhẹ dưới sàn gỗ.
-              </p>
+              <p>{tr("Khi mặt trời khuất sau triền núi Nứa, mặt nước sông Chà Và chuyển sang sắc đồng trầm lắng. Một ngày trên đảo khép lại bằng nồi cháo hàu nóng hổi giữa tiếng sóng vỗ nhẹ dưới sàn gỗ.")}</p>
               <div className="sunset-moments">
-                <span>17:30 · Đỉnh triều lên</span>
-                <span>18:15 · Cháo hàu nóng trên bè</span>
-                <span>19:00 · Qua cầu Chà Và về phố</span>
+                <span>{tr("17:30 · Ngắm cảnh chiều")}</span>
+                <span>{tr("18:15 · Cháo hàu nóng trên bè")}</span>
+                <span>{tr("19:00 · Qua cầu Chà Và về phố")}</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
+      <TripBuilder />
+
       {/* ACT 7: CARTOGRAPHIC ROUTE ATLAS & PRINT TIMETABLE */}
       <section
         id="act-wayfinding"
         className="atlas-section"
-        aria-label="Bản đồ đường ra đảo Long Sơn và nhật trình một ngày"
+        aria-label={tr("Bản đồ đường ra đảo Long Sơn và nhật trình một ngày")}
       >
         <div className="atlas-inner">
           <div className="atlas-header atlas-reveal">
             <div>
-              <span className="chapter-time">Bản đồ đường ra đảo</span>
-              <h2 className="atlas-title">Hai giờ xuôi về cửa sông Chà Và</h2>
+              <span className="chapter-time">{tr("Bản đồ đường ra đảo")}</span>
+              <h2 className="atlas-title">{tr("Hai giờ xuôi về cửa sông Chà Và")}</h2>
             </div>
 
-            <div className="atlas-route-toggle" role="tablist" aria-label="Chọn tuyến đường">
+            <div className="atlas-route-toggle" role="tablist" aria-label={tr("Chọn tuyến đường")}>
               {Object.entries(TRAVEL_ROUTES).map(([key, route], index) => (
                 <span key={key} className="atlas-toggle-item">
                   {index > 0 && <span className="atlas-toggle-slash" aria-hidden="true">/</span>}
@@ -1605,7 +1269,7 @@ export default function App() {
                     className={`atlas-toggle-btn ${vehicle === key ? 'is-active' : ''}`}
                     onClick={() => setVehicle(key)}
                   >
-                    <span className="atlas-toggle-name">Đi {route.label}</span>
+                    <span className="atlas-toggle-name">{tr("Đi")} {route.label}</span>
                     <span className="atlas-toggle-sub">
                       {route.distance} · {route.duration}
                     </span>
@@ -1638,7 +1302,7 @@ export default function App() {
               </div>
             </div>
 
-            <aside className="atlas-dossier" aria-label="Chi tiết điểm dừng trên đảo">
+            <aside className="atlas-dossier" aria-label={tr("Chi tiết điểm dừng trên đảo")}>
               <div className="dossier-tabs">
                 {MAP_ISLAND_SPOTS.map((spot) => (
                   <button
@@ -1665,7 +1329,7 @@ export default function App() {
 
                 <div className="dossier-links">
                   <a href={`/ban-do/#dia-diem/${activeSpot.mapSlug}`} className="dossier-maps-link">
-                    <span>Xem trên Sa bàn số 3D</span>
+                    <span>{tr("Xem trên Sa bàn số 3D")}</span>
                     <span aria-hidden="true">→</span>
                   </a>
                   <a
@@ -1674,7 +1338,7 @@ export default function App() {
                     rel="noopener noreferrer"
                     className="dossier-maps-link"
                   >
-                    <span>Chỉ đường Google Maps</span>
+                    <span>{tr("Chỉ đường Google Maps")}</span>
                     <span aria-hidden="true">↗</span>
                   </a>
                 </div>
@@ -1686,24 +1350,21 @@ export default function App() {
           <div className="diorama-callout atlas-reveal">
             <div className="diorama-callout__badge">
               <Compass size={16} strokeWidth={1.7} aria-hidden="true" />
-              <span>Trải nghiệm tương tác mới</span>
+              <span>{tr("Trải nghiệm tương tác mới")}</span>
             </div>
             <div className="diorama-callout__text">
-              <h3>Sa bàn số 3D &amp; Ánh sáng hoàng hôn Chà Và</h3>
-              <p>
-                Xoay 360° quanh mô hình Nhà Lớn, Giồng Lớn, làng bè nổi, núi Nứa, rừng đước
-                có đàn cò bay và cầu Chà Và lên đèn lúc chiều buông.
-              </p>
+              <h3>{tr("Sa bàn số 3D & Ánh sáng hoàng hôn Chà Và")}</h3>
+              <p>{tr("Xoay 360° quanh mô hình Nhà Lớn, Giồng Lớn, làng bè nổi, núi Nứa, rừng đước có đàn cò bay và cầu Chà Và lên đèn lúc chiều buông.")}</p>
             </div>
             <a href="/ban-do/" className="diorama-callout__cta">
-              <span>Mở Sa bàn số 3D</span>
+              <span>{tr("Mở Sa bàn số 3D")}</span>
               <span aria-hidden="true">→</span>
             </a>
           </div>
 
           <div className="print-timetable atlas-reveal">
             <div className="timetable-main">
-              <span className="chapter-time">Nhật trình gợi ý trong ngày</span>
+              <span className="chapter-time">{tr("Nhật trình gợi ý trong ngày")}</span>
               <dl className="timetable-rows">
                 {DAY_ITINERARY.map((slot) => (
                   <div key={slot.time} className="timetable-row">
@@ -1718,7 +1379,7 @@ export default function App() {
             </div>
 
             <div className="timetable-notes">
-              <span className="chapter-time">Ghi chú trước chuyến đi</span>
+              <span className="chapter-time">{tr("Ghi chú trước chuyến đi")}</span>
               <div className="field-notes-list">
                 {ISLAND_PRACTICAL_NOTES.map((note) => (
                   <div key={note.label} className="field-note-entry">
@@ -1744,12 +1405,12 @@ export default function App() {
             <div className="postcard-composition" aria-hidden="true">
               <figure className="postcard-print postcard-print--back">
                 <img src="/images/hero-river.jpg" alt="" />
-                <figcaption>Sông Chà Và · Sáng nước ròng</figcaption>
+                <figcaption>{tr("Sông Chà Và · Sáng nước ròng")}</figcaption>
               </figure>
 
               <figure className="postcard-print postcard-print--front">
                 <img src="/images/nha-lon.jpg" alt="" />
-                <figcaption>Nhà Lớn · Chân núi Nứa</figcaption>
+                <figcaption>{tr("Nhà Lớn · Chân núi Nứa")}</figcaption>
               </figure>
 
               <svg viewBox="0 0 160 160" className="postmark-seal">
@@ -1763,9 +1424,7 @@ export default function App() {
                 <circle cx="80" cy="80" r="67" fill="none" stroke="#9C422B" strokeWidth="0.75" strokeDasharray="3 2" />
                 <circle cx="80" cy="80" r="44" fill="none" stroke="#9C422B" strokeWidth="1" />
                 <text fill="#9C422B" fontSize="9.2" fontWeight="500" letterSpacing="2.4">
-                  <textPath href="#sealCircleTop" startOffset="6%">
-                    XÃ ĐẢO LONG SƠN · TP. HỒ CHÍ MINH ·
-                  </textPath>
+                  <textPath href="#sealCircleTop" startOffset="6%">{tr("XÃ ĐẢO LONG SƠN · TP. HỒ CHÍ MINH ·")}</textPath>
                 </text>
                 <line x1="40" y1="68" x2="120" y2="68" stroke="#9C422B" strokeWidth="0.85" />
                 <text
@@ -1777,9 +1436,7 @@ export default function App() {
                   fontFamily="Newsreader, Georgia, serif"
                   fontStyle="italic"
                   letterSpacing="0.8"
-                >
-                  Sông Chà Và
-                </text>
+                >{tr("Sông Chà Và")}</text>
                 <line x1="40" y1="92" x2="120" y2="92" stroke="#9C422B" strokeWidth="0.85" />
                 <path
                   d="M 58 103 Q 69 99, 80 103 T 102 103"
@@ -1791,53 +1448,30 @@ export default function App() {
             </div>
 
             <div className="monograph-closing">
-              <span className="chapter-time">Bên kia nhịp cầu Chà Và</span>
-              <h2 className="monograph-closing__headline">
-                Một buổi sáng rời phố,
-                <br />
-                trưa ngồi nghe sóng vỗ dưới sàn bè.
-              </h2>
-              <p className="monograph-closing__prose">
-                Long Sơn không dành cho những chuyến đi vội. Chỉ cần một ngày cuối tuần
-                nắng ráo, ghé khoảng sân gạch tàu Nhà Lớn lúc gió còn mát, ra giữa dòng
-                Chà Và ăn mẻ hàu vừa kéo khỏi lồng, rồi thong thả về lại Sài Gòn khi
-                ánh chiều buông xuống rừng đước.
-              </p>
+              <span className="chapter-time">{tr("Bên kia nhịp cầu Chà Và")}</span>
+              <h2 className="monograph-closing__headline">{tr("Một buổi sáng rời phố,")}<br />{tr("trưa ngồi nghe sóng vỗ dưới sàn bè.")}</h2>
+              <p className="monograph-closing__prose">{tr("Long Sơn không dành cho những chuyến đi vội. Chỉ cần một ngày cuối tuần nắng ráo, ghé khoảng sân gạch tàu Nhà Lớn lúc gió còn mát, ra giữa dòng Chà Và ăn mẻ hàu vừa kéo khỏi lồng, rồi thong thả về lại Sài Gòn khi ánh chiều buông xuống rừng đước.")}</p>
 
-              <nav className="monograph-inline-index" aria-label="Mục lục các chương">
-                <button type="button" onClick={() => scrollToSection('history-timeline')}>
-                  Lịch sử Long Sơn
-                </button>
+              <nav className="monograph-inline-index" aria-label={tr("Mục lục các chương")}>
+                <button type="button" onClick={() => scrollToSection('history-timeline')}>{tr("Lịch sử Long Sơn")}</button>
                 <span aria-hidden="true">·</span>
-                <button type="button" onClick={() => scrollToSection('chapter-nha-lon')}>
-                  Nhà Lớn 1910
-                </button>
+                <button type="button" onClick={() => scrollToSection('chapter-nha-lon')}>{tr("Nhà Lớn 1910")}</button>
                 <span aria-hidden="true">·</span>
-                <button type="button" onClick={() => scrollToSection('chapter-be-hau')}>
-                  Làng bè Chà Và
-                </button>
+                <button type="button" onClick={() => scrollToSection('chapter-be-hau')}>{tr("Làng bè Chà Và")}</button>
                 <span aria-hidden="true">·</span>
-                <button type="button" onClick={() => scrollToSection('chapter-rung-duoc')}>
-                  Rừng đước ngập mặn
-                </button>
+                <button type="button" onClick={() => scrollToSection('chapter-rung-duoc')}>{tr("Rừng đước ngập mặn")}</button>
                 <span aria-hidden="true">·</span>
-                <button type="button" onClick={() => scrollToSection('act-gallery')}>
-                  Thực đơn nhà bè
-                </button>
+                <button type="button" onClick={() => scrollToSection('act-gallery')}>{tr("Thực đơn nhà bè")}</button>
                 <span aria-hidden="true">·</span>
-                <button type="button" onClick={() => scrollToSection('archive-lens')}>
-                  Tư liệu thực địa
-                </button>
+                <button type="button" onClick={() => scrollToSection('archive-lens')}>{tr("Tư liệu thực địa")}</button>
                 <span aria-hidden="true">·</span>
-                <button type="button" onClick={() => scrollToSection('act-sunset')}>
-                  Hoàng hôn
-                </button>
+                <button type="button" onClick={() => scrollToSection('act-sunset')}>{tr("Hoàng hôn")}</button>
               </nav>
 
               <div className="monograph-actions">
                 <div className="monograph-action-group">
                   <a href="/ban-do/" className="monograph-primary-link">
-                    <span>Khám phá Sa bàn số 3D &amp; Hoàng hôn</span>
+                    <span>{tr("Khám phá Sa bàn số 3D & Hoàng hôn")}</span>
                     <span aria-hidden="true">→</span>
                   </a>
                   {/* Diem den: cau Cha Va, cua ngo vao dao (toa do OpenStreetMap way 241414214) */}
@@ -1847,7 +1481,7 @@ export default function App() {
                     rel="noopener noreferrer"
                     className="monograph-primary-link"
                   >
-                    <span>Dẫn đường Google Maps đến đảo</span>
+                    <span>{tr("Dẫn đường Google Maps đến đảo")}</span>
                     <span aria-hidden="true">↗</span>
                   </a>
                 </div>
@@ -1857,14 +1491,14 @@ export default function App() {
                   className="monograph-top-link"
                   onClick={() => scrollToSection('top')}
                 >
-                  <span>Đọc lại từ đầu trang</span>
+                  <span>{tr("Đọc lại từ đầu trang")}</span>
                   <span aria-hidden="true">↑</span>
                 </button>
               </div>
 
               <div className="monograph-connect">
                 <div className="monograph-connect__channels">
-                  <span className="monograph-connect__label">Kết nối &amp; Khảo sát ý kiến</span>
+                  <span className="monograph-connect__label">{tr("Kết nối & Khảo sát ý kiến")}</span>
                   <div className="social-links-row">
                     {SOCIAL_LINKS.map((item) => {
                       const isPlaceholder = !item.href || item.href === '#';
@@ -1891,7 +1525,7 @@ export default function App() {
                       onClick={() => setSurveyModalOpen(true)}
                     >
                       <QrCode size={15} strokeWidth={1.9} aria-hidden="true" />
-                      <span>Khảo sát ý kiến</span>
+                      <span>{tr("Khảo sát ý kiến")}</span>
                     </button>
                   </div>
                   {socialNotice && (
@@ -1905,13 +1539,13 @@ export default function App() {
                   type="button"
                   className="survey-qr-card"
                   onClick={() => setSurveyModalOpen(true)}
-                  aria-label="Mở mã QR khảo sát ý kiến du khách"
+                  aria-label={tr("Mở mã QR khảo sát ý kiến du khách")}
                 >
-                  <img src="/images/khao-sat-qr.png" alt="Mã QR khảo sát ý kiến" />
+                  <img src="/images/khao-sat-qr.png" alt={tr("Mã QR khảo sát ý kiến")} />
                   <span className="survey-qr-card__text">
-                    <strong>Quét mã QR</strong>
-                    <span>Khảo sát ý kiến</span>
-                    <small>Nhấp để phóng to ↗</small>
+                    <strong>{tr("Quét mã QR")}</strong>
+                    <span>{tr("Khảo sát ý kiến")}</span>
+                    <small>{tr("Nhấp để phóng to ↗")}</small>
                   </span>
                 </button>
               </div>
@@ -1945,7 +1579,7 @@ export default function App() {
               type="button"
               className="archive-lightbox__close"
               onClick={() => setLightboxIdx(null)}
-              aria-label="Đóng ảnh tư liệu"
+              aria-label={tr("Đóng ảnh tư liệu")}
             >
               <X size={20} strokeWidth={1.8} />
             </button>
@@ -1973,11 +1607,10 @@ export default function App() {
               <p className="archive-lightbox__caption">{activeArchive.caption}</p>
               <div className="archive-lightbox__credit">
                 {activeArchive.sourceUrl ? (
-                  <a href={activeArchive.sourceUrl} target="_blank" rel="noopener noreferrer">
-                    Nguồn: {activeArchive.credit} ↗
+                  <a href={activeArchive.sourceUrl} target="_blank" rel="noopener noreferrer">{tr("Nguồn:")} {activeArchive.credit} ↗
                   </a>
                 ) : (
-                  <span>Nguồn: {activeArchive.credit}</span>
+                  <span>{tr("Nguồn:")} {activeArchive.credit}</span>
                 )}
               </div>
 
@@ -1987,10 +1620,10 @@ export default function App() {
                   onClick={() =>
                     setLightboxIdx((idx) => (idx - 1 + archiveItems.length) % archiveItems.length)
                   }
-                  aria-label="Ảnh trước"
+                  aria-label={tr("Ảnh trước")}
                 >
                   <ChevronLeft size={18} />
-                  <span>Trước</span>
+                  <span>{tr("Trước")}</span>
                 </button>
                 <span className="archive-lightbox__counter">
                   {String(lightboxIdx + 1).padStart(2, '0')} / {String(archiveItems.length).padStart(2, '0')}
@@ -1998,7 +1631,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setLightboxIdx((idx) => (idx + 1) % archiveItems.length)}
-                  aria-label="Ảnh sau"
+                  aria-label={tr("Ảnh sau")}
                 >
                   <span>Sau</span>
                   <ChevronRight size={18} />
@@ -2027,21 +1660,17 @@ export default function App() {
               type="button"
               className="survey-qr-modal__close"
               onClick={() => setSurveyModalOpen(false)}
-              aria-label="Đóng mã QR khảo sát"
+              aria-label={tr("Đóng mã QR khảo sát")}
             >
               <X size={18} strokeWidth={1.9} />
             </button>
             <span className="survey-qr-modal__kicker">
               Đoàn – Hội Trường Cao đẳng Công nghệ Thủ Đức
             </span>
-            <h2 id="surveyQrTitle" className="survey-qr-modal__title">
-              Khảo sát ý kiến du khách
-            </h2>
-            <p className="survey-qr-modal__desc">
-              Dùng camera điện thoại hoặc Zalo quét mã QR bên dưới để tham gia khảo sát.
-            </p>
+            <h2 id="surveyQrTitle" className="survey-qr-modal__title">{tr("Khảo sát ý kiến du khách")}</h2>
+            <p className="survey-qr-modal__desc">{tr("Dùng camera điện thoại hoặc Zalo quét mã QR bên dưới để tham gia khảo sát.")}</p>
             <div className="survey-qr-modal__frame">
-              <img src="/images/khao-sat-qr.png" alt="Mã QR khảo sát ý kiến Long Sơn" />
+              <img src="/images/khao-sat-qr.png" alt={tr("Mã QR khảo sát ý kiến Long Sơn")} />
             </div>
           </div>
         </div>

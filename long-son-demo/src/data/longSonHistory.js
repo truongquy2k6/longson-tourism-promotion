@@ -1,7 +1,8 @@
+import { localize } from '../i18n';
 // Biên niên đảo Nhà Lớn · Năm lớp phù sa (3D Z-Depth River-of-Time Corridor).
 // Toàn bộ mốc thời gian, số liệu và sự kiện đối chiếu nghiêm ngặt từ longSonFacts.js & public/data/destinations.json.
 
-export const HISTORY_BACKDROP = {
+const RAW_HISTORY_BACKDROP = {
   mountainsImage: '/images/history/bg-mountains.png',
   mountainsAlt: 'Dãy núi Nứa (cao khoảng 183 m) mờ sương phía chân trời xã đảo Long Sơn',
   coordinates: '10°27′16″B · 107°05′46″Đ',
@@ -9,7 +10,7 @@ export const HISTORY_BACKDROP = {
 };
 
 // Các mốc nội suy niên biểu trực tiếp trên đồng hồ chiều sâu khi máy quay tiến dọc trục Z (0 -> 1)
-export const CHRONICLE_DIAL_STOPS = [
+const RAW_CHRONICLE_DIAL_STOPS = [
   { at: 0.0, year: 'TK I TCN', depth: 'Tầng phù sa I · -2.000 năm' },
   { at: 0.08, year: 'TK II SCN', depth: 'Giao thương ven biển cổ' },
   { at: 0.17, year: 'TK XVII', depth: 'Rừng ngập mặn cửa vịnh' },
@@ -24,7 +25,7 @@ export const CHRONICLE_DIAL_STOPS = [
   { at: 1.0, year: '01/07/2025', depth: 'Tầng phù sa V · Xã đảo TP.HCM' },
 ];
 
-export const HISTORY_MILESTONES = [
+const RAW_HISTORY_MILESTONES = [
   {
     id: 'giong-lon',
     num: '01',
@@ -172,3 +173,7 @@ export const HISTORY_MILESTONES = [
     plateSide: 'right',
   },
 ];
+
+export const HISTORY_BACKDROP = localize(RAW_HISTORY_BACKDROP);
+export const CHRONICLE_DIAL_STOPS = localize(RAW_CHRONICLE_DIAL_STOPS);
+export const HISTORY_MILESTONES = localize(RAW_HISTORY_MILESTONES);

@@ -1,26 +1,29 @@
-export const STORY_CHAPTERS = [
+import { localize } from '../i18n';
+const RAW_STORY_CHAPTERS = [
   {
     id: 'nha-lon',
     time: '08:30',
-    tide: '1.8 m · Nước đang lên',
+    tide: 'Buổi sáng · Di sản',
     place: 'Nhà Lớn Long Sơn · Chân Núi Nứa',
     title: 'Hàng cột gỗ lim và khoảng sân gạch tàu',
     bgTone: '#F4EFE6',
     washColor: 'rgba(218, 178, 118, 0.24)',
-    image: '/images/nha-lon.jpg',
-    imageCaption: 'Dãy hành lang ngói âm dương tại Nhà Lớn Long Sơn, xây dựng từ năm 1910.',
+    image: '/images/places/nha-ngoi-ls.jpg',
+    imageCaption: 'Hành lang mái ngói Nhà Lớn Long Sơn · trungydang / CC BY 3.0',
     insetImage: '/images/nha-lon-gate.jpg',
     insetCaption: 'Cổng tam quan dưới chân núi Nứa',
     paragraphs: [
       'Nắng sớm chưa kịp gắt thì khoảng sân trước Nhà Lớn đã quét sạch bóng. Quần thể rộng gần hai hecta nép mình dưới triền Đông núi Nứa, nối liền nhau bằng những mái ngói âm dương nhuốm màu thời gian và dãy cột cao đều tăm tắp.',
-      'Người dân trên đảo gọi nơi này bằng hai tiếng thân thương: Đền Ông Trần. Không hàng quán chèo kéo, không vé vào cổng — chỉ có mùi nhang trầm thoang thoảng và nếp sống cộng đồng giữ nguyên vẹn suốt hơn một thế kỷ.'
+      'Người dân trên đảo gọi nơi này bằng hai tiếng thân thương: Đền Ông Trần. Không hàng quán chèo kéo, không vé vào cổng — chỉ có mùi nhang trầm thoang thoảng và nếp sống cộng đồng giữ nguyên vẹn suốt hơn một thế kỷ.',
+      "Nhìn toàn cảnh, các nếp nhà nối tiếp nhau quanh sân và hành lang. Nhà Lớn được cộng đồng đạo Ông Trần xây dựng trong giai đoạn 1910–1929; bên cạnh không gian thờ tự còn có những hạng mục dành cho sinh hoạt chung.",
+      "Hãy dành một lúc nhìn lên những đường mái rồi trở lại khoảng sân. Bố cục nhiều lớp và các chi tiết chạm gỗ là những điểm đáng quan sát khi tìm hiểu kiến trúc Nam Bộ."
     ],
     footnote: 'Trang phục kín đáo, bước chân nhẹ và giữ yên lặng khi đi qua khu chánh điện.',
   },
   {
     id: 'be-hau',
     time: '12:00',
-    tide: '2.6 m · Nước lớn êm dòng',
+    tide: 'Buổi trưa · Làng bè',
     place: 'Làng Bè Sông Chà Và',
     title: 'Mũi ghe rẽ sóng ra giữa dòng nước lợ',
     bgTone: '#ECEEE9',
@@ -31,14 +34,16 @@ export const STORY_CHAPTERS = [
     insetCaption: 'Hàu sữa nướng ngay tại lồng bè',
     paragraphs: [
       'Gần trưa, nước từ cửa biển dâng đầy lòng sông Chà Và. Đứng từ mũi chiếc đò gỗ sơn xanh đỏ, trước mắt mở ra hai dãy nhà bè san sát nổi bập bềnh trên mặt nước xanh ngọc — nơi nuôi loại hàu sữa béo ngọt nức tiếng khắp vùng Đông Nam Bộ.',
-      'Bữa trưa trên đảo không cần bàn ghế cầu kỳ. Ngồi trên sàn gỗ lộng gió, nghe tiếng sóng vỗ đều dưới chân và chờ những vỉ hàu vừa kéo từ lồng lên bếp than hồng.'
+      'Bữa trưa trên đảo không cần bàn ghế cầu kỳ. Ngồi trên sàn gỗ lộng gió, nghe tiếng sóng vỗ đều dưới chân và chờ những vỉ hàu vừa kéo từ lồng lên bếp than hồng.',
+      "Ở làng bè, cảnh quan và công việc gắn liền với nhau. Những lồng nuôi trên mặt nước là nơi người dân chăm sóc thủy sản; ngoài hàu còn có các loại cá nuôi. Mỗi bè có cách đón khách riêng, vì vậy nên hỏi trước khi ghé.",
+      "Nếu có dịp trò chuyện với chủ bè, hãy hỏi về một ngày làm nghề và cách lựa chọn thời điểm chăm lồng. Câu chuyện ấy giúp bữa trưa trên sông có thêm bối cảnh."
     ],
     footnote: 'Mùa khô từ tháng 11 đến tháng 4 là lúc hàu chắc thịt và đậm vị nhất.',
   },
   {
     id: 'rung-duoc',
     time: '15:30',
-    tide: '3.1 m · Đỉnh triều chiều',
+    tide: 'Buổi chiều · Sinh thái',
     place: 'Rạch Nhỏ & Rừng Đước Ngập Mặn',
     title: 'Nơi tán đước soi bóng xuống mặt nước lặng',
     bgTone: '#E3E9E4',
@@ -49,13 +54,15 @@ export const STORY_CHAPTERS = [
     insetCaption: 'Bộ rễ đước lộ ra khi nước ròng',
     paragraphs: [
       'Rời trục đường chính, những con rạch nhỏ dẫn vào vùng rừng ngập mặn hoàn toàn tách biệt với phố thị. Gió từ phía biển thổi qua tầng lá đước dày mang theo mùi mặn nhè nhẹ của phù sa và bùn non.',
-      'Chính dải rừng ngập mặn này là lớp áo giáp lọc nước tự nhiên, nuôi sống cả những bè hàu, vựa sò huyết lẫn nhịp sống chậm rãi của xóm chài quanh đảo.'
+      'Chính dải rừng ngập mặn này là lớp áo giáp lọc nước tự nhiên, nuôi sống cả những bè hàu, vựa sò huyết lẫn nhịp sống chậm rãi của xóm chài quanh đảo.',
+      "Rừng ngập mặn nằm ở vùng chuyển tiếp giữa sông và biển. Khi mực nước thay đổi, phần rễ và bãi bùn hiện ra khác nhau, cho phép người quan sát nhận ra những lớp cảnh quan thường bị nước che khuất.",
+      "Một chuyến dạo ven rạch nên dành chỗ cho việc quan sát yên lặng. Hãy giữ rác mang theo, tránh làm xáo trộn bãi bùn và chỉ vào những khu vực được phép."
     ],
     footnote: 'Buổi chiều sau 15 giờ là khoảng thời gian dịu nắng nhất để men theo bờ đê ngắm rừng đước.',
   },
 ];
 
-export const HORIZONTAL_GALLERY = [
+const RAW_HORIZONTAL_GALLERY = [
   {
     id: 'oyster-grill',
     type: 'photo',
@@ -99,10 +106,10 @@ export const HORIZONTAL_GALLERY = [
   },
 ];
 
-export const HERITAGE_QUOTE =
+const RAW_HERITAGE_QUOTE =
   'Ở Long Sơn, người ta không vội vã tính giờ bằng đồng hồ phố thị. Cứ nhìn mực nước dưới chân cọc đước mà biết khi nào ghe ra bè, khi nào bếp than lên khói, và khi nào mặt trời sắp chạm nhịp cầu Chà Và.';
 
-export const TRAVEL_ROUTES = {
+const RAW_TRAVEL_ROUTES = {
   car: {
     label: 'Ô tô',
     duration: '~2 giờ',
@@ -161,14 +168,14 @@ export const TRAVEL_ROUTES = {
   },
 };
 
-export const DAY_ITINERARY = [
+const RAW_DAY_ITINERARY = [
   { time: '07:00', title: 'Xuất phát từ Sài Gòn', detail: 'Đi sớm để tránh nắng gắt trên Quốc lộ 51.' },
   { time: '09:00', title: 'Thăm Nhà Lớn Long Sơn', detail: 'Dạo sân gạch, nghe chuyện khẩn hoang dưới chân núi Nứa.' },
   { time: '11:30', title: 'Đi đò ra làng bè ăn trưa', detail: 'Thưởng thức hàu sữa nướng, sò huyết và cháo hàu nóng.' },
   { time: '15:30', title: 'Rừng đước & hoàng hôn', detail: 'Chạy dọc bờ đê ngắm triều lên rồi về lại Sài Gòn lúc 18:00.' },
 ];
 
-export const MAP_ISLAND_SPOTS = [
+const RAW_MAP_ISLAND_SPOTS = [
   {
     id: 'nha-lon',
     mapSlug: 'nha-lon-long-son',
@@ -219,7 +226,7 @@ export const MAP_ISLAND_SPOTS = [
   },
 ];
 
-export const ISLAND_PRACTICAL_NOTES = [
+const RAW_ISLAND_PRACTICAL_NOTES = [
   {
     label: 'Mùa hàu ngon nhất',
     category: 'lang-be-am-thuc',
@@ -239,7 +246,7 @@ export const ISLAND_PRACTICAL_NOTES = [
 
 // Bo tu lieu anh thuc dia dung cho muc "Ong kinh tu lieu thuc dia" tren trang chu.
 // Metadata chinh thuc duoc dong bo tu /images/archive/manifest.json khi tai trang.
-export const ARCHIVE_CONTACT_SHEET = [
+const RAW_ARCHIVE_CONTACT_SHEET = [
   {
     id: 'oc-eo',
     frame: 'LS-01',
@@ -307,3 +314,12 @@ export const ARCHIVE_CONTACT_SHEET = [
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:V%E1%BB%8Bnh_G%C3%A0nh_R%C3%A1i.JPG',
   },
 ];
+
+export const STORY_CHAPTERS = localize(RAW_STORY_CHAPTERS);
+export const HORIZONTAL_GALLERY = localize(RAW_HORIZONTAL_GALLERY);
+export const HERITAGE_QUOTE = localize(RAW_HERITAGE_QUOTE);
+export const TRAVEL_ROUTES = localize(RAW_TRAVEL_ROUTES);
+export const DAY_ITINERARY = localize(RAW_DAY_ITINERARY);
+export const MAP_ISLAND_SPOTS = localize(RAW_MAP_ISLAND_SPOTS);
+export const ISLAND_PRACTICAL_NOTES = localize(RAW_ISLAND_PRACTICAL_NOTES);
+export const ARCHIVE_CONTACT_SHEET = localize(RAW_ARCHIVE_CONTACT_SHEET);

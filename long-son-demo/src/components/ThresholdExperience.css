@@ -1,0 +1,44 @@
+.tide-atlas { --atlas-progress: 0; height: 220svh; background: #efe9d9; color: #233d32; }
+.tide-atlas__stage { position: sticky; top: 0; min-height: 100svh; box-sizing: border-box; padding: 82px 5vw 24px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+.tide-atlas__header, .tide-atlas__footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.tide-atlas__header { border-top: 1px solid #a4aa92; padding-top: 10px; font: 700 11px/1.4 system-ui, sans-serif; letter-spacing: .15em; }
+.tide-atlas__body { display: grid; grid-template-columns: .8fr 1.5fr; gap: 4vw; align-items: center; padding: 24px 0; }
+.tide-atlas__copy h2 { font: 400 clamp(38px, 5.4vw, 90px)/.99 var(--font-serif); letter-spacing: normal; margin: .15em 0; }
+.tide-atlas__copy > p:not(.tide-atlas__number) { max-width: 37ch; line-height: 1.6; }
+.tide-atlas__number { font: 400 42px/1 var(--font-serif); color: #647a60; margin: 0; }
+.tide-atlas__number span { font: 500 12px system-ui, sans-serif; }
+.tide-atlas__copy a, .tide-atlas__footer a { color: inherit; text-decoration: underline; text-underline-offset: .25em; }
+.tide-atlas__plates { display: flex; gap: 6px; height: min(62svh, 590px); min-height: 260px; }
+.tide-atlas__plate { position: relative; flex: 1; min-width: 0; overflow: hidden; border: 0; padding: 0; background: #567261; cursor: pointer; transition: flex .7s cubic-bezier(.2,.7,.2,1); }
+.tide-atlas__plate.is-active { flex: 5; }
+.tide-atlas__plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: filter .6s, transform .8s; }
+.tide-atlas__plate:not(.is-active) img { filter: saturate(.65) brightness(.7); transform: scale(1.08); }
+.tide-atlas__plate-label { position: absolute; bottom: 10px; left: 8px; color: white; font: 600 11px system-ui, sans-serif; writing-mode: vertical-rl; text-shadow: 0 1px 5px #000; }
+.tide-atlas__footer { border-top: 1px solid #a4aa92; padding-top: 12px; flex-wrap: wrap; }
+.tide-atlas__footer a { font-size: 11px; }
+.tide-atlas__choices { display: flex; flex-wrap: wrap; gap: 5px; }
+.tide-atlas__choices button { color: inherit; background: transparent; border: 1px solid #a4aa92; padding: 9px 12px; cursor: pointer; font: 500 12px system-ui, sans-serif; }
+.tide-atlas__choices button[aria-pressed=true] { background: #244337; color: #fff2d8; border-color: #244337; }
+.tide-atlas__choices button span { margin-right: 4px; opacity: .8; }
+.tide-atlas__progress { position: absolute; bottom: 0; left: 0; height: 3px; width: 100%; background: #728868; transform: scaleX(var(--atlas-progress)); transform-origin: left; }
+@media(max-width: 760px) {
+ .tide-atlas { height: 190svh; }
+ .tide-atlas__stage { padding: 70px 20px 16px; }
+ .tide-atlas__header span:last-child { display: none; }
+ .tide-atlas__body { grid-template-columns: 1fr; gap: 14px; padding: 12px 0; }
+ .tide-atlas__plates { grid-row: 1; height: 32svh; min-height: 140px; }
+ .tide-atlas__number { font-size: 24px; }
+ .tide-atlas__copy h2 { font-size: clamp(34px, 9vw, 54px); }
+ .tide-atlas__copy > p:not(.tide-atlas__number) { margin: 8px 0; font-size: 14px; }
+ .tide-atlas__choices button { padding: 8px; min-height: 40px; }
+}
+@media(prefers-reduced-motion: reduce) {
+ .tide-atlas { height: auto; }
+ .tide-atlas__stage { position: relative; min-height: auto; }
+ .tide-atlas__plate, .tide-atlas__plate img { transition: none; }
+ .tide-atlas__progress { display: none; }
+}
+
+.tide-atlas__etch { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: #f7dfaa; stroke-width: .8; opacity: 0; transition: opacity .6s; }
+.tide-atlas__plate.is-active .tide-atlas__etch { opacity: .55; }
+@media(prefers-reduced-motion: reduce) { .tide-atlas__etch { transition: none; } }

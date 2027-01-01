@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 // Tro ly du lich Long Son: dung chung cho trang chu va trang ban do.
 // Co server (/api/chat) -> Gemini tra loi tren du lieu website; mat ket noi -> tra cuu ngay tren trinh duyet
 // bang cung bo du lieu va logic (src/chatbot/core.js).
@@ -234,17 +235,17 @@ export default function ChatAssistant({ destinations = null, revealAfterHero = f
           aria-label="Mở trợ lý du lịch Long Sơn"
         >
           <MessageCircle size={20} strokeWidth={1.8} />
-          <span>Hỏi trợ lý du lịch</span>
+          <span>{tr("Hỏi trợ lý du lịch")}</span>
         </button>
       )}
       {open && (
-        <section className="travel-chat" role="dialog" aria-label="Trợ lý du lịch Long Sơn" data-lenis-prevent>
+        <section className="travel-chat" role="dialog" aria-label={tr("Trợ lý du lịch Long Sơn")} data-lenis-prevent>
           <header className="travel-chat__header">
             <div className="travel-chat__avatar" aria-hidden="true">
               <Bot size={20} strokeWidth={1.8} />
             </div>
             <div className="travel-chat__heading">
-              <strong>Trợ lý du lịch Long Sơn</strong>
+              <strong>{tr("Trợ lý du lịch Long Sơn")}</strong>
               <small>
                 {online ? <Wifi size={12} /> : <WifiOff size={12} />}
                 {online ? 'Trực tuyến' : 'Mất mạng · tra cứu trên thiết bị'}
@@ -260,8 +261,7 @@ export default function ChatAssistant({ destinations = null, revealAfterHero = f
 
           <div className="travel-chat__messages" aria-live="polite">
             <p className="travel-chat__scope">
-              <Sparkles size={13} /> Ưu tiên dữ liệu của website, có thể tham khảo thêm Internet khi cần.
-            </p>
+              <Sparkles size={13} /> {tr("Ưu tiên dữ liệu của website, có thể tham khảo thêm Internet khi cần.")}</p>
             {messages.map((message, index) => (
               <div
                 key={`${index}-${message.role}`}
@@ -277,7 +277,7 @@ export default function ChatAssistant({ destinations = null, revealAfterHero = f
                   {message.notice && <p className="travel-chat__notice">{message.notice}</p>}
                   {message.sources?.length > 0 && (
                     <div className="travel-chat__sources">
-                      <strong>Nguồn tham khảo</strong>
+                      <strong>{tr("Nguồn tham khảo")}</strong>
                       {message.sources.slice(0, 5).map((source) => (
                         <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">
                           {source.title}
@@ -293,8 +293,7 @@ export default function ChatAssistant({ destinations = null, revealAfterHero = f
               <div className="travel-chat__typing">
                 <span />
                 <span />
-                <span /> Đang tìm câu trả lời...
-              </div>
+                <span /> {tr("Đang tìm câu trả lời...")}</div>
             )}
             {messages.length === 1 && !busy && (
               <div className="travel-chat__suggestions">
@@ -329,9 +328,7 @@ export default function ChatAssistant({ destinations = null, revealAfterHero = f
               <Send size={17} />
             </button>
           </form>
-          <p className="travel-chat__footnote">
-            AI có thể nhầm lẫn. Hãy xác nhận giá, giờ mở cửa và thông tin quan trọng trước chuyến đi.
-          </p>
+          <p className="travel-chat__footnote">{tr("AI có thể nhầm lẫn. Hãy xác nhận giá, giờ mở cửa và thông tin quan trọng trước chuyến đi.")}</p>
         </section>
       )}
     </>
